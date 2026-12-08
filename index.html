@@ -88,14 +88,13 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .newb{display:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(0,0,0,.25);font-weight:800;font-size:14px}
 .newb svg{width:18px;height:18px}
 .inf .newb{display:flex}.inf .timer{display:none}
-.card{margin-top:clamp(36px,15vh,150px);width:min(100%,370px);background:linear-gradient(180deg,color-mix(in srgb,var(--card),#fff 45%),var(--card) 70%,color-mix(in srgb,var(--card),#000 6%));color:#14201f;padding:16px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 24px rgba(0,0,0,.3);
- -webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
- mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
-.card .ava{width:62px;height:62px;flex:none;border-radius:50%;overflow:hidden}
-.card .w{font:800 14px Archivo;letter-spacing:.02em}
+.card{margin-top:clamp(36px,15vh,150px);width:min(100%,370px);color:#111;padding:22px 18px 20px;display:flex;align-items:center;gap:12px;clip-path:var(--torn);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='120' filter='url(%23p)'/%3E%3C/svg%3E"),linear-gradient(180deg,color-mix(in srgb,var(--card),#fff 30%),var(--card) 55%,color-mix(in srgb,var(--card),#000 4%));background-size:220px 120px,100% 100%}
+.card .ava{width:66px;height:66px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.card .w{font:800 15px/1.05 Archivo;letter-spacing:0}
 .card .s{font:400 clamp(24px,7.4vw,32px)/1 "Archivo Black";font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-block;transform-origin:left center}
 .card .s.pulse{animation:spulse .45s cubic-bezier(.3,1.6,.5,1)}@keyframes spulse{40%{transform:scale(1.07)}}
-.cardwrap{position:relative;width:min(100%,370px);margin-top:clamp(36px,15vh,150px)}.cardwrap .card{margin-top:0;width:100%}
+.cardwrap{position:relative;width:min(100%,370px);margin-top:clamp(36px,15vh,150px);filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}.cardwrap .card{margin-top:0;width:100%}
 .ptpop{position:absolute;right:14px;top:-6px;z-index:4;pointer-events:none;font:400 18px/1 "Archivo Black";color:#1d1b3a;background:#ffd76a;padding:6px 10px;border-radius:99px;box-shadow:0 3px 0 #c99a2e,0 6px 14px rgba(0,0,0,.25);animation:ptpop calc(1.6s * var(--sp)) cubic-bezier(.22,.61,.36,1) forwards}
 @keyframes ptpop{0%{opacity:0;transform:translateY(14px) scale(.4)}18%{opacity:1;transform:translateY(-4px) scale(1.12)}30%{transform:translateY(-8px) scale(1)}75%{opacity:1;transform:translateY(-22px)}100%{opacity:0;transform:translateY(-34px) scale(.9)}}
 .info{margin-top:10px;font-weight:800;font-size:14px;opacity:.9;text-align:center;min-height:20px}
@@ -112,7 +111,6 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .cell{width:var(--ts);height:var(--ts);border-radius:calc(var(--ts)*.16);flex:none;display:grid;place-items:center;position:relative}
 .slots .cell{background:var(--slot);box-shadow:inset 0 4px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.18)}
 .slots .cell::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none}
-.slots.bad .cell::after{background:#e0645a;animation:tint calc(1.6s * var(--sp)) cubic-bezier(.22,.61,.36,1)}
 @keyframes tint{0%{opacity:.55}100%{opacity:0}}
 .rack .cell{background:rgba(0,0,0,.08);box-shadow:inset 0 2px 5px rgba(0,0,0,.18)}
 .cell .t{--s:var(--ts);cursor:pointer;transition:filter .1s}
@@ -438,6 +436,10 @@ const need=l=>300+150*l;
 
 const SPECKS=(()=>{let c='';for(let i=0;i<70;i++){const x=Math.random()*400,y=Math.random()*800,r=(Math.random()*1.3+.4).toFixed(1),o=(Math.random()*.35+.1).toFixed(2);c+=`<circle cx='${x.toFixed(0)}' cy='${y.toFixed(0)}' r='${r}' fill='white' fill-opacity='${o}'/>`}
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'>${c}</svg>`)}")`})();
+const TORN=(()=>{const pts=[];let x=0;while(x<100){pts.push(`${x.toFixed(1)}% ${(Math.random()*5+(Math.random()<.25?3:0)).toFixed(1)}px`);x+=Math.random()*2.4+.8}
+  pts.push('100% 3px');const bot=[];x=100;while(x>0){bot.push(`${x.toFixed(1)}% calc(100% - ${(Math.random()*5+(Math.random()<.25?3:0)).toFixed(1)}px)`);x-=Math.random()*2.4+.8}bot.push('0% calc(100% - 3px)');
+  return `polygon(${pts.concat(bot).join(',')})`})();
+document.documentElement.style.setProperty('--torn',TORN);
 function applyLook(){
   const th=THEMES.find(t=>t.id===prof.theme)||THEMES[0],tl=TILES.find(t=>t.id===prof.tile)||TILES[0],r=document.documentElement.style;
   r.setProperty('--bg',th.bg);r.setProperty('--bg2',th.bg2);r.setProperty('--hi',th.hi);r.setProperty('--slot',th.slot);r.setProperty('--pat',th.pat??.07);r.setProperty('--card',th.card||'#fbf5e6');r.setProperty('--enter',th.enter||'#ffffff');r.setProperty('--btn',th.btn||'#ff6a4d');r.setProperty('--btnE',th.btnE||'#b8432d');r.setProperty('--btnI',th.btnI||'#2a0d06');r.setProperty('--specks',th.specks?SPECKS:'none');
@@ -668,12 +670,12 @@ function submit(){
   const sl=$('#slots');
   G.slots=[];render(false,260);
   sl.classList.remove('bad','good');void sl.offsetWidth;
-  if(G.found.includes(lw)){say(word+' (Already used)','bad');sl.classList.add('bad');sfx.bad()}
+  if(G.found.includes(lw)){say(word+' (Already used)','bad');sfx.bad()}
   else if(DICT.has(lw)){
     const p=PTS[word.length];G.found.push(lw);G.score+=p;sl.classList.add('good');sfx.good(word.length);
     if(G.mode.inf)infWord(lw,p,word);else say(`${word} (+${p})`,'good');
     updCard();countUp();ptPop(p);
-  }else{say(word+' (Not in the vocabulary)','bad');sl.classList.add('bad');sfx.bad()}
+  }else{say(word+' (Not in the vocabulary)','bad');sfx.bad()}
 }
 function infWord(lw,p,word){
   const xp=Math.round(p/10)+5,coins={3:1,4:1,5:2,6:3,7:5,8:10}[lw.length];
