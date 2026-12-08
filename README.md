@@ -1,10 +1,13 @@
 # Word Rack
 
-Single-player anagram word game. Open `index.html` in a browser.
+Single-player anagram word game: https://iloverhythia.github.io/is-the-wordle-in-here/
 
 - **Normal**: 6 letters, 60 seconds
 - **3 Minutes**: 6 letters, 3 minutes
 - **7 Letters**: 7 letters, 60 seconds
 
 Scoring: 3 letters 100, 4 letters 400, 5 letters 1200, 6 letters 2000, 7 letters 3000.
-Stats and settings are saved in your browser.
+
+Earn XP and coins each round to level up. Build your avatar, and spend coins in the shop on accessories, tile styles and table themes (some unlock at higher levels).
+On a PC you can type: letters, Enter, Backspace, Space to shuffle, Esc to clear.
+Progress is saved in your browser.
