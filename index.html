@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Word Rack</title>
-<meta name="claude:search" content="A single-player anagram word game: tap or drag lettered tiles into slots to spell as many words as possible before the timer runs out. Modes include a classic 60-second six-letter round, a three-minute round and a seven-letter round, with a stats screen and settings. Ivory letterpress tiles on a deep teal table with a ticket-style scoreboard.">
+<meta name="claude:search" content="A single-player anagram word game: tap or drag lettered tiles into slots to spell as many words as possible before the timer runs out. Modes include a classic 60-second six-letter round, a three-minute round and a seven-letter round, with a stats screen and settings. Wooden letter tiles on a bright green table with a ticket-style scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -13,11 +13,11 @@
    PICTURE: the tile rack and slots themselves, big, under a ticket-stub scoreboard.
    COLOUR and TYPE: deep teal table, ivory tiles with ink letters, coral accent; Archivo Black + Archivo.
    LAYOUT: one phone-shaped column: top bar, scoreboard, enter, slots, rack. */
-:root{color-scheme:dark;--bg:#0e4a4b;--bg2:#0a3a3b;--ink:#f6efe1;--tile:#f4e7c8;--tile2:#e2cf9f;--tileInk:#1d2a2a;--slot:#08302f;--coral:#ff6a4d;--bad:#ff8577;--good:#fff6dc;--card:#fbf5e6}
+:root{color-scheme:dark;--bg:#4f9a5c;--bg2:#3f8550;--ink:#f6efe1;--tile:#f4e7c8;--tile2:#e2cf9f;--tileInk:#1d2a2a;--slot:#2f6a3b;--coral:#ff6a4d;--bad:#ff8577;--good:#fff6dc;--card:#fbf5e6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 80% at 50% 30%,#12595a 0%,var(--bg) 45%,var(--bg2) 100%);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;background-image:radial-gradient(#fff 1px,transparent 1.4px);background-size:22px 22px}
+body{margin:0;background:radial-gradient(130% 90% at 50% 35%,#5aa767 0%,var(--bg) 50%,var(--bg2) 100%);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:radial-gradient(#fff 1.2px,transparent 1.6px),radial-gradient(#fff 1.2px,transparent 1.6px);background-size:28px 28px;background-position:0 0,14px 14px}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
@@ -53,17 +53,21 @@ h2{font:400 32px/1.05 "Archivo Black",sans-serif;margin:0 0 6px}
 .scroll{overflow-y:auto;width:100%;flex:1;padding-bottom:20px}
 .danger{color:var(--bad);background:rgba(255,133,119,.12);min-height:44px;padding:0 14px;border-radius:12px;font-weight:700}
 /* tiles */
-.t{--s:56px;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.16);background:linear-gradient(180deg,#fbf1d8,var(--tile));color:var(--tileInk);display:grid;place-items:center;font:400 calc(var(--s)*.58)/1 "Archivo Black",sans-serif;box-shadow:inset 0 calc(var(--s)*-.09) 0 var(--tile2),0 4px 8px rgba(0,0,0,.3);flex:none;position:relative}
-.t::after{content:"";position:absolute;inset:3px 3px auto;height:30%;border-radius:inherit;background:linear-gradient(rgba(255,255,255,.6),transparent);opacity:.6;pointer-events:none}
+.t{--s:56px;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.16);color:#2b1808;text-shadow:0 1px 0 rgba(255,230,170,.55);
+ background:radial-gradient(ellipse 30% 12% at 72% 34%,rgba(140,80,25,.35),transparent 70%),
+  repeating-linear-gradient(97deg,rgba(150,90,30,0) 0 5px,rgba(150,90,30,.16) 5px 6px,rgba(150,90,30,0) 6px 9px,rgba(120,70,20,.1) 9px 11px),
+  repeating-linear-gradient(94deg,rgba(255,225,160,.18) 0 3px,transparent 3px 14px),
+  linear-gradient(180deg,#f3c97e,#e2a95a 60%,#d49a4c);display:grid;place-items:center;font:400 calc(var(--s)*.58)/1 "Archivo Black",sans-serif;box-shadow:inset 0 calc(var(--s)*-.09) 0 #a8692a,inset 0 2px 0 rgba(255,236,190,.7),0 4px 8px rgba(0,0,0,.3);flex:none;position:relative}
+.t::after{content:"";position:absolute;inset:3px 3px auto;height:28%;border-radius:inherit;background:linear-gradient(rgba(255,240,205,.5),transparent);opacity:.6;pointer-events:none}
 /* game */
 #game .col{justify-content:flex-start}
-.top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top{width:100%;display:flex;align-items:center;gap:8px}.top .timer{margin-left:auto}
 .icon{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center}
 .icon svg{width:22px;height:22px}
 .timer{font:400 15px "Archivo Black";background:rgba(0,0,0,.3);padding:8px 14px;border-radius:99px;font-variant-numeric:tabular-nums;min-width:76px;text-align:center}
 .timer.low{background:var(--coral);color:#2a0d06;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
-.card{margin-top:clamp(20px,9vh,90px);width:min(100%,330px);background:var(--card);color:#14201f;padding:18px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 24px rgba(0,0,0,.35);position:relative;
+.card{margin-top:clamp(40px,17vh,170px);width:min(100%,330px);background:var(--card);color:#14201f;padding:18px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 24px rgba(0,0,0,.35);position:relative;
  -webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
  mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
 .card .ava{width:58px;height:58px;flex:none}
@@ -71,20 +75,23 @@ h2{font:400 32px/1.05 "Archivo Black",sans-serif;margin:0 0 6px}
 .card .s{font:400 clamp(24px,7.4vw,32px)/1 "Archivo Black";font-variant-numeric:tabular-nums;white-space:nowrap}
 .card.bump{animation:bump .3s}
 @keyframes bump{40%{transform:scale(1.05) rotate(-1deg)}}
-.enter{margin-top:auto;width:min(60%,240px);min-height:52px;border-radius:12px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.55);font:400 17px "Archivo Black";transition:.15s}
+.enter{margin-top:clamp(40px,13vh,130px);width:min(60%,240px);min-height:52px;border-radius:12px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.55);font:400 17px "Archivo Black";transition:.15s}
 .enter.ready{background:var(--card);color:#14201f;box-shadow:0 5px 0 #c9bc9a}
 .enter.ready:active{transform:translateY(3px);box-shadow:0 2px 0 #c9bc9a}
 .msg{height:30px;margin-top:22px;font:800 16px Archivo;text-align:center;white-space:nowrap;transition:opacity .4s}
 .msg.bad{color:var(--bad)}.msg.good{color:var(--good)}
 .slots,.rack{display:flex;gap:var(--g);justify-content:center;width:100%}
-.slots{margin-top:4px}.rack{margin-top:12px;margin-bottom:clamp(30px,12vh,110px)}
+.slots{margin-top:4px}.rack{margin-top:10px}
 .cell{width:var(--ts);height:var(--ts);border-radius:calc(var(--ts)*.16);flex:none;display:grid;place-items:center}
 .slots .cell{background:var(--slot);box-shadow:inset 0 3px 6px rgba(0,0,0,.4)}
 .rack .cell{border:2px dashed rgba(255,255,255,.14)}
 .cell .t{--s:var(--ts);cursor:pointer;transition:transform .12s}
 .cell .t:active{transform:scale(.94)}
 .slots.flash .cell{animation:flash .5s}
-@keyframes flash{30%{background:#a8392e}}
+@keyframes flash{30%{background:#c0574b}}
+.slots.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.t.pop{animation:pop .18s}@keyframes pop{50%{transform:scale(1.15)}}
 .slots.win .cell .t{animation:hop .4s}
 @keyframes hop{40%{transform:translateY(-10px)}}
 .drag{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) scale(1.12);box-shadow:0 14px 24px rgba(0,0,0,.45)}
@@ -153,11 +160,11 @@ h2{font:400 32px/1.05 "Archivo Black",sans-serif;margin:0 0 6px}
 <section class="screen" id="game"><div class="col">
   <div class="top">
     <button class="icon" id="shuffleBtn" aria-label="Shuffle letters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
-    <div class="timer" id="timer">01:00</div>
     <button class="icon" id="quitBtn" aria-label="Quit to menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="timer" id="timer">01:00</div>
   </div>
   <div class="card" id="card">
-    <svg class="ava" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="#0e4a4b"/><rect x="14" y="16" width="32" height="30" rx="7" fill="#f4e7c8"/><rect x="14" y="40" width="32" height="6" rx="3" fill="#e2cf9f"/><circle cx="24" cy="28" r="3.2" fill="#1d2a2a"/><circle cx="36" cy="28" r="3.2" fill="#1d2a2a"/><path d="M23 36q7 6 14 0" stroke="#1d2a2a" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="19" cy="34" r="2.6" fill="#ff6a4d" opacity=".55"/><circle cx="41" cy="34" r="2.6" fill="#ff6a4d" opacity=".55"/></svg>
+    <svg class="ava" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="#2f6a3b"/><rect x="14" y="16" width="32" height="30" rx="7" fill="#f4e7c8"/><rect x="14" y="40" width="32" height="6" rx="3" fill="#e2cf9f"/><circle cx="24" cy="28" r="3.2" fill="#1d2a2a"/><circle cx="36" cy="28" r="3.2" fill="#1d2a2a"/><path d="M23 36q7 6 14 0" stroke="#1d2a2a" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="19" cy="34" r="2.6" fill="#ff6a4d" opacity=".55"/><circle cx="41" cy="34" r="2.6" fill="#ff6a4d" opacity=".55"/></svg>
     <div><div class="w" id="wordsLbl">WORDS: 0</div><div class="s" id="scoreLbl">SCORE: 0000</div></div>
   </div>
   <button class="enter" id="enterBtn">ENTER</button>
@@ -185,7 +192,7 @@ const SEEDS={6:WORDS.s6.split(' '),7:WORDS.s7.split(' ')};
 /* ---------- storage ---------- */
 const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k))||{})}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const settings=load('wr-settings',{sound:true,haptics:true,howto:true,missed:true,hint:true});
+const settings=load('wr-settings',{sound:true,haptics:true,howto:true,missed:true,hint:false});
 const blank=()=>({played:0,best:0,bestWords:0,total:0,words:0,longest:'',fulls:0,last:[]});
 const stats=load('wr-stats',{});
 MODES.forEach(m=>{stats[m.id]=Object.assign(blank(),stats[m.id]||{})});
@@ -262,7 +269,7 @@ function prepare(mode){
   seed=pool[Math.random()*pool.length|0];
   do{letters=shuffle(seed.toUpperCase().split(''))}while(letters.join('').toLowerCase()===seed);
   G={mode,seed,tiles:letters.map((ch,i)=>({id:i,ch})),home:letters.map((_,i)=>i),slots:[],found:[],score:0,shown:0,left:mode.time,timer:null,over:false};
-  $('#slots').classList.remove('flash','win');show('game');layout();render();$('#timer').textContent=fmt(mode.time);$('#timer').classList.remove('low');
+  $('#slots').classList.remove('flash','win','shake');show('game');layout();render();$('#timer').textContent=fmt(mode.time);$('#timer').classList.remove('low');
   $('#wordsLbl').textContent='WORDS: 0';$('#scoreLbl').textContent='SCORE: 0000';$('#msg').textContent='';
   $('#kbHint').style.display=settings.hint?'':'none';
   if(settings.howto){
@@ -287,11 +294,15 @@ function layout(){
 }
 addEventListener('resize',()=>G&&layout());
 function render(){
+  const before={};document.querySelectorAll('#game .t[data-tile]').forEach(t=>before[t.dataset.tile]=t.getBoundingClientRect());
   const n=G.mode.len,inSlot=new Set(G.slots);
   let s='';for(let i=0;i<n;i++){const id=G.slots[i];s+=`<div class="cell" data-slot="${i}">${id!=null?`<div class="t" data-tile="${id}">${G.tiles[id].ch}</div>`:''}</div>`}
   $('#slots').innerHTML=s;
   $('#rack').innerHTML=G.home.map(id=>`<div class="cell">${inSlot.has(id)?'':`<div class="t" data-tile="${id}">${G.tiles[id].ch}</div>`}</div>`).join('');
   $('#enterBtn').classList.toggle('ready',G.slots.length>=3);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  document.querySelectorAll('#game .t[data-tile]').forEach(t=>{const b=before[t.dataset.tile];if(!b)return;const a=t.getBoundingClientRect(),dx=b.left-a.left,dy=b.top-a.top;
+    if(dx||dy)t.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:180,easing:'cubic-bezier(.2,.8,.3,1.2)'})});
 }
 function place(id,at){if(!G.running||G.over||G.slots.includes(id))return;
   if(at==null||at>G.slots.length)G.slots.push(id);else G.slots.splice(at,0,id);sfx.tap();render()}
@@ -328,13 +339,13 @@ function say(text,cls){const m=$('#msg');m.textContent=text;m.className='msg '+c
 function submit(){
   if(!G||!G.running||G.over||G.slots.length<3)return;
   const word=G.slots.map(id=>G.tiles[id].ch).join(''),lw=word.toLowerCase();
-  const sl=$('#slots');sl.classList.remove('flash','win');void sl.offsetWidth;
-  if(G.found.includes(lw)){say(word+' (Already used)','bad');sl.classList.add('flash');sfx.bad()}
+  const sl=$('#slots');sl.classList.remove('flash','win','shake');void sl.offsetWidth;
+  if(G.found.includes(lw)){say(word+' (Already used)','bad');sl.classList.add('flash','shake');sfx.bad()}
   else if(DICT.has(lw)){
     const p=PTS[word.length];G.found.push(lw);G.score+=p;say(`${word} (+${p})`,'good');sl.classList.add('win');sfx.good(word.length);
     $('#wordsLbl').textContent='WORDS: '+G.found.length;countUp();const c=$('#card');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
-  }else{say(word+' (Not in the vocabulary)','bad');sl.classList.add('flash');sfx.bad()}
-  setTimeout(()=>{sl.classList.remove('flash','win');if(G&&!G.over){G.slots=[];render()}},word&&DICT.has(lw)?380:300);
+  }else{say(word+' (Not in the vocabulary)','bad');sl.classList.add('flash','shake');sfx.bad()}
+  setTimeout(()=>{sl.classList.remove('flash','win','shake');if(G&&!G.over){G.slots=[];render()}},word&&DICT.has(lw)?380:300);
 }
 let raf;
 function countUp(){cancelAnimationFrame(raf);const from=G.shown,to=G.score,t0=performance.now();
