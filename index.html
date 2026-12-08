@@ -23,7 +23,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:var
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 button:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
-.screen.on{display:flex;animation:scr .45s cubic-bezier(.22,.61,.36,1)}
+.screen.on{display:flex;animation:scr calc(.45s * var(--sp)) cubic-bezier(.22,.61,.36,1)}
 @keyframes scr{from{opacity:0;transform:translateY(10px)}}
 .col{width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;height:100%}
 h1{font:400 clamp(38px,11vw,52px)/1.05 "Archivo Black",sans-serif;margin:0;text-align:center}
@@ -76,7 +76,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .t::after{content:"";position:absolute;left:8%;right:8%;top:5%;height:32%;border-radius:calc(var(--s)*.12) calc(var(--s)*.12) 40% 40%;background:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,0));pointer-events:none}
 .logo .t{animation:drop .6s cubic-bezier(.3,1.5,.5,1) backwards}.logo .t:nth-child(2){animation-delay:.07s}.logo .t:nth-child(3){animation-delay:.14s}.logo .t:nth-child(4){animation-delay:.21s}
 @keyframes drop{from{transform:translateY(-40px) scale(.6);opacity:0}}
-.deal{animation:deal .6s cubic-bezier(.3,1.3,.5,1) backwards}
+.deal{animation:deal calc(.6s * var(--sp)) cubic-bezier(.3,1.3,.5,1) backwards}
 @keyframes deal{from{transform:translateY(24px) scale(.4);opacity:0}}
 /* game */
 .top{width:100%;display:flex;align-items:center;gap:8px}
@@ -96,15 +96,15 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .card .s{font:400 clamp(24px,7.4vw,32px)/1 "Archivo Black";font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-block;transform-origin:left center}
 .card .s.pulse{animation:spulse .45s cubic-bezier(.3,1.6,.5,1)}@keyframes spulse{40%{transform:scale(1.07)}}
 .cardwrap{position:relative;width:min(100%,370px);margin-top:clamp(36px,15vh,150px)}.cardwrap .card{margin-top:0;width:100%}
-.ptpop{position:absolute;right:14px;top:-6px;z-index:4;pointer-events:none;font:400 18px/1 "Archivo Black";color:#1d1b3a;background:#ffd76a;padding:6px 10px;border-radius:99px;box-shadow:0 3px 0 #c99a2e,0 6px 14px rgba(0,0,0,.25);animation:ptpop 1.6s cubic-bezier(.22,.61,.36,1) forwards}
+.ptpop{position:absolute;right:14px;top:-6px;z-index:4;pointer-events:none;font:400 18px/1 "Archivo Black";color:#1d1b3a;background:#ffd76a;padding:6px 10px;border-radius:99px;box-shadow:0 3px 0 #c99a2e,0 6px 14px rgba(0,0,0,.25);animation:ptpop calc(1.6s * var(--sp)) cubic-bezier(.22,.61,.36,1) forwards}
 @keyframes ptpop{0%{opacity:0;transform:translateY(14px) scale(.4)}18%{opacity:1;transform:translateY(-4px) scale(1.12)}30%{transform:translateY(-8px) scale(1)}75%{opacity:1;transform:translateY(-22px)}100%{opacity:0;transform:translateY(-34px) scale(.9)}}
 .info{margin-top:10px;font-weight:800;font-size:14px;opacity:.9;text-align:center;min-height:20px}
-.enter{margin-top:clamp(30px,10vh,110px);width:min(60%,240px);min-height:50px;border-radius:12px;background:rgba(255,255,255,.1);color:rgba(10,10,30,.55);font:400 17px "Archivo Black";box-shadow:0 3px 8px rgba(0,0,0,.12);transition:background .3s,color .3s,box-shadow .3s,transform .15s}
+.enter{margin-top:clamp(30px,10vh,110px);width:min(60%,240px);min-height:50px;border-radius:12px;background:rgba(255,255,255,.1);color:rgba(10,10,30,.55);font:400 17px "Archivo Black";box-shadow:0 3px 8px rgba(0,0,0,.12);transition:background calc(.3s * var(--sp)),color calc(.3s * var(--sp)),box-shadow calc(.3s * var(--sp)),transform .15s}
 .enter.ready{background:linear-gradient(color-mix(in srgb,var(--enter),#fff 25%),var(--enter));color:#1d1b3a;box-shadow:0 4px 0 rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.18)}
 .enter.ready:active{transform:scale(1.05)}
 .play{position:relative;width:100%;margin-top:clamp(62px,9vh,90px)}
 .msg{position:absolute;left:0;right:0;top:-20px;text-align:center;font:800 15px/20px Archivo;text-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none;z-index:3;opacity:0}
-.msg.go{animation:floatup 2s cubic-bezier(.22,.61,.36,1) forwards}
+.msg.go{animation:floatup calc(2s * var(--sp)) cubic-bezier(.22,.61,.36,1) forwards}
 .msg.bad{color:#ff9d9d}.msg.good{color:#fff}
 @keyframes floatup{0%{opacity:0;transform:translateY(6px)}10%{opacity:1;transform:translateY(0)}70%{opacity:1}100%{opacity:0;transform:translateY(-44px)}}
 .slots,.rack{display:flex;gap:var(--g);justify-content:center;width:100%}
@@ -112,8 +112,8 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .cell{width:var(--ts);height:var(--ts);border-radius:calc(var(--ts)*.16);flex:none;display:grid;place-items:center;position:relative}
 .slots .cell{background:var(--slot);box-shadow:inset 0 4px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.18)}
 .slots .cell::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none}
-.slots.bad .cell::after{background:#e0645a;animation:tint 1.6s cubic-bezier(.22,.61,.36,1)}
-.slots.good .cell{animation:soft 1s cubic-bezier(.22,.61,.36,1)}
+.slots.bad .cell::after{background:#e0645a;animation:tint calc(1.6s * var(--sp)) cubic-bezier(.22,.61,.36,1)}
+.slots.good .cell{animation:soft calc(1s * var(--sp)) cubic-bezier(.22,.61,.36,1)}
 @keyframes soft{0%,35%{filter:blur(3px) brightness(1.25)}100%{filter:none}}
 @keyframes tint{0%{opacity:.55}100%{opacity:0}}
 .rack .cell{background:rgba(0,0,0,.08);box-shadow:inset 0 2px 5px rgba(0,0,0,.18)}
@@ -126,13 +126,13 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:end center;z-index:40}
 .veil.mid{place-items:start center;background:transparent;padding:21vh 20px 20px}
 #game.hide .col{visibility:hidden}
-.veil.mid .sheet{border-radius:3px;width:min(100%,330px);padding:20px 18px 26px;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:pop .45s cubic-bezier(.3,1.25,.5,1)}
+.veil.mid .sheet{border-radius:3px;width:min(100%,330px);padding:20px 18px 26px;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:pop calc(.45s * var(--sp)) cubic-bezier(.3,1.25,.5,1)}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 .veil.mid .pts{display:none}.veil.mid .demo{margin-bottom:26px}.veil.mid .demo .t{--s:40px}.veil.mid h2{font-size:30px}.veil.mid p{font-size:14px;margin:6px 0 16px}
 .small{min-width:110px;min-height:42px;padding:0 22px;border-radius:10px;font:800 16px Archivo;background:var(--btn);color:var(--btnI);box-shadow:0 4px 0 var(--btnE),0 6px 14px rgba(0,0,0,.2)}
 .small:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btnE)}
-.veil.on{display:grid;animation:fade .4s}@keyframes fade{from{opacity:0}}
-.sheet{background:var(--card);color:#14201f;border-radius:22px 22px 0 0;padding:26px 22px max(22px,env(safe-area-inset-bottom));width:min(100%,480px);text-align:center;box-shadow:0 -10px 40px rgba(0,0,0,.4);max-height:92vh;overflow:auto;animation:up .55s cubic-bezier(.2,1.1,.35,1)}
+.veil.on{display:grid;animation:fade calc(.4s * var(--sp))}@keyframes fade{from{opacity:0}}
+.sheet{background:var(--card);color:#14201f;border-radius:22px 22px 0 0;padding:26px 22px max(22px,env(safe-area-inset-bottom));width:min(100%,480px);text-align:center;box-shadow:0 -10px 40px rgba(0,0,0,.4);max-height:92vh;overflow:auto;animation:up calc(.55s * var(--sp)) cubic-bezier(.2,1.1,.35,1)}
 @keyframes up{from{transform:translateY(100%)}}
 .sheet p{margin:8px 0 18px;font-weight:700}
 .sheet .demo{display:flex;gap:6px;justify-content:center;margin-bottom:22px}
@@ -178,7 +178,8 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .opt[aria-pressed=true]{border-color:#ffd76a}
 .sw2{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.25)}
 .sw2[aria-pressed=true]{border-color:#ffd76a;box-shadow:0 0 0 3px rgba(0,0,0,.2)}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+:root{--sp:1}
+:root.still *{animation-duration:.01s!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -376,7 +377,10 @@ function avatarSVG(a,eq,cls=''){
 const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k))||{})}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const PC=matchMedia('(hover:hover) and (pointer:fine)').matches;
-const settings=load('wr-settings',{sound:true,haptics:true,howto:true,missed:true,hint:null});
+const settings=load('wr-settings',{sound:true,haptics:true,howto:true,missed:true,hint:null,anim:'normal'});
+const SPEEDS={slow:1.8,normal:1,fast:.6,off:1};const SP=()=>SPEEDS[settings.anim]||1;
+function applyAnim(){const r=document.documentElement;r.style.setProperty('--sp',SP());r.classList.toggle('still',settings.anim==='off')}
+applyAnim();
 const blank=()=>({played:0,best:0,bestWords:0,total:0,words:0,longest:'',fulls:0,last:[]});
 const stats=load('wr-stats',{});
 MODES.forEach(m=>{stats[m.id]=Object.assign(blank(),stats[m.id]||{})});
@@ -465,9 +469,10 @@ const SET=[['sound','Sound effects','Clicks, chimes and the countdown tick'],['h
   ['hint','Keyboard controls','Show the typing keys under the tiles']];
 const setVal=k=>k==='hint'?(settings.hint??PC):settings[k];
 function renderSettings(){
-  $('#setBody').innerHTML=SET.map(s=>`<div class="row"><div><b>${s[1]}</b><small>${s[2]}</small></div><button class="sw" role="switch" aria-label="${s[1]}" aria-checked="${!!setVal(s[0])}" data-set="${s[0]}"></button></div>`).join('');
+  $('#setBody').innerHTML=`<div class="row" style="flex-wrap:wrap;padding:10px 0"><div><b>Animation speed</b><small>Slow makes every animation longer</small></div><div class="tabs" style="margin:0;width:auto;flex-wrap:nowrap">${['slow','normal','fast','off'].map(k=>`<button style="flex:none;min-height:38px" aria-selected="${settings.anim===k}" data-anim="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div></div>`+SET.map(s=>`<div class="row"><div><b>${s[1]}</b><small>${s[2]}</small></div><button class="sw" role="switch" aria-label="${s[1]}" aria-checked="${!!setVal(s[0])}" data-set="${s[0]}"></button></div>`).join('');
 }
-$('#setBody').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const k=b.dataset.set;settings[k]=!setVal(k);save('wr-settings',settings);renderSettings();sfx.tap()});
+$('#setBody').addEventListener('click',e=>{const a=e.target.closest('[data-anim]');if(a){settings.anim=a.dataset.anim;save('wr-settings',settings);applyAnim();renderSettings();sfx.tap();return}
+  const b=e.target.closest('[data-set]');if(!b)return;const k=b.dataset.set;settings[k]=!setVal(k);save('wr-settings',settings);renderSettings();sfx.tap()});
 $('#resetBtn').onclick=()=>modal(`<h2>Reset stats?</h2><p>This clears every score and record. Your level, coins and items stay.</p><button class="big" data-act="yesReset">Reset stats</button><button class="big ghost" data-act="close">Cancel</button>`);
 $('#resetAll').onclick=()=>modal(`<h2>Reset everything?</h2><p>This clears stats, level, coins, your avatar and everything you bought.</p><button class="big" data-act="yesAll">Reset everything</button><button class="big ghost" data-act="close">Cancel</button>`);
 
@@ -556,7 +561,7 @@ function prepare(mode){
 }
 function start(){
   sfx.tap();clearInterval(G.timer);G.running=true;
-  document.querySelectorAll('#rack .t').forEach((t,i)=>{t.classList.add('deal');t.style.animationDelay=i*70+'ms';t.addEventListener('animationend',()=>{t.classList.remove('deal');t.style.animationDelay=''},{once:true})});
+  document.querySelectorAll('#rack .t').forEach((t,i)=>{t.classList.add('deal');t.style.animationDelay=i*70*SP()+'ms';t.addEventListener('animationend',()=>{t.classList.remove('deal');t.style.animationDelay=''},{once:true})});
   if(G.mode.inf)return;
   G.timer=setInterval(()=>{if(!G||G.over||veil.classList.contains('on'))return;G.left--;const t=$('#timer');t.textContent=fmt(Math.max(0,G.left));
     t.classList.toggle('low',G.left<=10);if(G.left<=10&&G.left>0)sfx.tick();if(G.left<=0)finish()},1000);
@@ -567,7 +572,7 @@ function layout(){
   document.documentElement.style.setProperty('--ts',ts+'px');document.documentElement.style.setProperty('--g',g+'px');
 }
 addEventListener('resize',()=>G&&layout());
-function render(instant,dur=280,spin){
+function render(instant,dur=280,spin){dur*=SP();
   const before={};
   if(!instant)document.querySelectorAll('#game .t[data-tile]').forEach(t=>before[t.dataset.tile]=t.getBoundingClientRect());
   const n=G.mode.len,inSlot=new Set(G.slots);
@@ -575,7 +580,7 @@ function render(instant,dur=280,spin){
   $('#slots').innerHTML=s;
   $('#rack').innerHTML=G.home.map(id=>`<div class="cell">${inSlot.has(id)?'':`<div class="t" data-tile="${id}">${G.tiles[id].ch}</div>`}</div>`).join('');
   $('#enterBtn').classList.toggle('ready',G.slots.length>=3);
-  if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(instant||settings.anim==='off')return;
   document.querySelectorAll('#game .t[data-tile]').forEach(t=>{const b=before[t.dataset.tile];if(!b)return;const a=t.getBoundingClientRect(),dx=b.left-a.left,dy=b.top-a.top;
     if(dx||dy){t.style.zIndex=5;t.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:dur,easing:'cubic-bezier(.22,.61,.36,1)'}).onfinish=()=>t.style.zIndex=''}});
 }
@@ -650,7 +655,7 @@ function ptPop(p){const e=document.createElement('div');e.className='ptpop';e.te
 let raf;
 function countUp(){cancelAnimationFrame(raf);const from=G.shown,to=G.score,t0=performance.now();
   const el=$('#scoreLbl');
-  const step=now=>{const k=Math.min(1,(now-t0)/1300),e=1-(1-k)**3;G.shown=Math.round(from+(to-from)*e);el.textContent='SCORE: '+pad(G.shown);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+  const D=1300*SP();const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;G.shown=Math.round(from+(to-from)*e);el.textContent='SCORE: '+pad(G.shown);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 $('#enterBtn').onclick=submit;
 $('#shuffleBtn').onclick=()=>{if(!G||G.over)return;shuffle(G.home);sfx.tap();render(false,450,true)};
 $('#quitBtn').onclick=()=>{if(!G)return;
