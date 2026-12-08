@@ -95,6 +95,9 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .card .w{font:800 14px Archivo;letter-spacing:.02em}
 .card .s{font:400 clamp(24px,7.4vw,32px)/1 "Archivo Black";font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-block;transform-origin:left center}
 .card .s.pulse{animation:spulse .45s cubic-bezier(.3,1.6,.5,1)}@keyframes spulse{40%{transform:scale(1.07)}}
+.cardwrap{position:relative;width:min(100%,370px);margin-top:clamp(36px,15vh,150px)}.cardwrap .card{margin-top:0;width:100%}
+.ptpop{position:absolute;right:14px;top:-6px;z-index:4;pointer-events:none;font:400 18px/1 "Archivo Black";color:#1d1b3a;background:#ffd76a;padding:6px 10px;border-radius:99px;box-shadow:0 3px 0 #c99a2e,0 6px 14px rgba(0,0,0,.25);animation:ptpop 1s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes ptpop{0%{opacity:0;transform:translateY(14px) scale(.4)}18%{opacity:1;transform:translateY(-4px) scale(1.12)}30%{transform:translateY(-8px) scale(1)}75%{opacity:1;transform:translateY(-22px)}100%{opacity:0;transform:translateY(-34px) scale(.9)}}
 .info{margin-top:10px;font-weight:800;font-size:14px;opacity:.9;text-align:center;min-height:20px}
 .enter{margin-top:clamp(30px,10vh,110px);width:min(60%,240px);min-height:50px;border-radius:12px;background:rgba(255,255,255,.1);color:rgba(10,10,30,.55);font:400 17px "Archivo Black";box-shadow:0 3px 8px rgba(0,0,0,.12);transition:background .12s,color .12s,transform .1s}
 .enter.ready{background:linear-gradient(color-mix(in srgb,var(--enter),#fff 25%),var(--enter));color:#1d1b3a;box-shadow:0 4px 0 rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.18)}
@@ -235,10 +238,10 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
     <div class="timer" id="timer">01:00</div>
     <button class="newb" id="newBtn" aria-label="New letters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 1 0 17.7 17M20 4v7h-7"/></svg>New letters</button>
   </div>
-  <div class="card">
+  <div class="cardwrap" id="cardwrap"><div class="card">
     <div class="ava" id="gameAva"></div>
     <div><div class="w" id="wordsLbl">WORDS: 0</div><div class="s" id="scoreLbl">SCORE: 0000</div></div>
-  </div>
+  </div></div>
   <div class="info" id="info"></div>
   <button class="enter" id="enterBtn">ENTER</button>
   <div class="play">
@@ -622,7 +625,7 @@ function submit(){
   else if(DICT.has(lw)){
     const p=PTS[word.length];G.found.push(lw);G.score+=p;sl.classList.add('good');sfx.good(word.length);
     if(G.mode.inf)infWord(lw,p,word);else say(`${word} (+${p})`,'good');
-    updCard();countUp();
+    updCard();countUp();ptPop(p);
   }else{say(word+' (Not in the vocabulary)','bad');sl.classList.add('bad');sfx.bad()}
 }
 function infWord(lw,p,word){
@@ -643,6 +646,7 @@ function nextSet(){
   render(true);updCard();start();
 }
 $('#newBtn').onclick=()=>{if(G&&G.mode.inf&&G.running)nextSet()};
+function ptPop(p){const e=document.createElement('div');e.className='ptpop';e.textContent='+'+p;$('#cardwrap').appendChild(e);e.addEventListener('animationend',()=>e.remove())}
 let raf;
 function countUp(){cancelAnimationFrame(raf);const from=G.shown,to=G.score,t0=performance.now();
   const el=$('#scoreLbl');
