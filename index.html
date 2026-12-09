@@ -84,6 +84,10 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .icon{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
 .icon svg{width:22px;height:22px}
 .timer{font:400 15px "Archivo Black";background:rgba(0,0,0,.3);padding:8px 14px;border-radius:99px;font-variant-numeric:tabular-nums;min-width:76px;text-align:center}
+.infn{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}.infn button{flex:1;max-width:62px;padding:10px 0 8px;border-radius:12px;background:color-mix(in srgb,currentColor 9%,transparent);border:2px solid color-mix(in srgb,currentColor 18%,transparent);font-size:22px;font-weight:900;color:inherit;line-height:1}.infn button small{display:block;font-size:10px;font-weight:700;opacity:.7;margin-top:3px}.infn button.on{border-color:currentColor}.infn button:active{transform:scale(.95)}
+.infh{max-height:52vh;overflow:auto;text-align:left;margin:6px 0 10px;display:flex;flex-direction:column;gap:6px}.infh details{background:color-mix(in srgb,currentColor 7%,transparent);border-radius:12px;padding:8px 10px}.infh summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}.infh summary::-webkit-details-marker{display:none}
+.infl{display:flex;gap:3px;flex-wrap:wrap}.infl b{width:24px;height:26px;display:grid;place-items:center;border-radius:5px;background:#f4ead2;color:#2a2010;font-size:14px}.infm{font-size:12px;opacity:.75}
+.infw{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}.infw p{width:100%;margin:0 0 4px;font-size:13px}.infw i{font-style:normal;font-size:12px;font-weight:700;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent)}.infw i.full{background:var(--gold,#ffd76a);color:#3a2a00}.infw em{font-size:13px;opacity:.7}
 .timer.low{background:var(--coral);color:#2a0d06;animation:tpulse 1s ease-in-out infinite}@keyframes tpulse{50%{transform:scale(1.07)}}
 .newb{display:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(0,0,0,.25);font-weight:800;font-size:14px}
 .newb svg{width:18px;height:18px}
@@ -856,7 +860,7 @@ const MODES=[
   {id:'eight',name:'8 Letters',desc:'8 letters · 90 seconds',time:90,len:8,badge:'8'},
   {id:'nine',name:'9 Letters',desc:'9 letters · 2 minutes',time:120,len:9,badge:'9'},
   {id:'ten',name:'10 Letters',desc:'10 letters · 2 minutes',time:120,len:10,badge:'10'},
-  {id:'infinite',name:'Infinite',desc:'8 letters · no timer · earn XP every word',time:0,len:8,badge:'∞',inf:true}];
+  {id:'infinite',name:'Infinite',desc:'Pick 6 to 10 letters · no timer · earn XP every word',time:0,len:8,badge:'∞',inf:true}];
 const PTS={3:100,4:400,5:1200,6:2000,7:3000,8:4000,9:5500,10:7500};
 const DICT=new Set(WORDS.dict.split(' '));
 const DLIST=WORDS.dict.split(' ');
@@ -1101,7 +1105,24 @@ function renderGames(){$('#gameList').innerHTML=GAMES.games.map(g=>`<button clas
 $('#gameList').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)GAMES.open(b.dataset.game)});
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b){modeTab=b.dataset.mt;sfx.tap();renderModes()}});
 $('#otherList').addEventListener('click',e=>{if(e.target.closest('[data-other=mill]')){sfx.tap();show('idle')}if(e.target.closest('[data-other=dash]')){sfx.tap();show('dash')}if(e.target.closest('[data-other=plat]')){sfx.tap();show('plat')}if(e.target.closest('[data-other=pin]')){sfx.tap();show('pin')}if(e.target.closest('[data-other=merge]')){sfx.tap();show('merge')}});
-$('#modeList').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)prepare(MODES.find(m=>m.id===b.dataset.mode))});
+$('#modeList').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;const m=MODES.find(m=>m.id===b.dataset.mode);if(m.inf){sfx.tap();infPick();return}prepare(m)});
+/* ---------- infinite: choose a set size, and look back at old sets ---------- */
+const INFM=()=>MODES.find(m=>m.inf);
+const infHist=()=>prof.inf.hist||(prof.inf.hist=[]);
+function infArchive(){const I=prof.inf;if(!I.seed)return;
+  const h=infHist();h.unshift({s:I.seed,l:(I.letters||[]).join(''),f:(I.found||[]).slice(),n:allWords(I.seed).length,sc:I.setScore||0,d:Date.now()});if(h.length>100)h.length=100}
+function infPick(){const I=prof.inf,cur=I.seed?I.letters.length:0;
+  modal(`<h2>Infinite</h2><p>How many letters do you want?</p>
+    <div class="infn">${[6,7,8,9,10].map(n=>`<button data-act="infN${n}" class="${n===cur?'on':''}">${n}<small>letters</small></button>`).join('')}</div>
+    ${cur?`<button class="big" data-act="infGo">Keep playing your ${cur}-letter set<small style="display:block;font-size:12px;opacity:.75">${I.found.length} word${I.found.length===1?'':'s'} found so far</small></button>`:''}
+    <button class="big ghost" data-act="infHist">Past sets (${infHist().length})</button>
+    <button data-act="close" style="margin-top:10px;font-size:13px;font-weight:700;opacity:.55;min-height:32px">Back</button>`,true)}
+function infNew(n){infArchive();Object.assign(prof.inf,{seed:null,letters:null,found:[],len:n,setScore:0});saveP();close();prepare(Object.assign({},INFM(),{len:n}))}
+function infHistory(){const h=infHist(),day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  modal(`<h2>Past sets</h2>${h.length?'<p style="opacity:.8;font-size:14px">Tap a set to see the words you found.</p>':'<p>No past sets yet. When you get new letters, your old set shows up here.</p>'}
+    <div class="infh">${h.map(x=>{const best=x.f.reduce((a,w)=>w.length>a.length?w:a,'');return `<details><summary><span class="infl">${x.l.split('').map(c=>`<b>${c}</b>`).join('')}</span><span class="infm">${x.f.length} / ${x.n} words · ${day(x.d)}</span></summary>
+      <div class="infw"><p>Full word: <b>${x.s.toUpperCase()}</b>${best?` · Longest found: <b>${best.toUpperCase()}</b>`:''}</p>${x.f.length?[...x.f].sort((a,b)=>b.length-a.length||a.localeCompare(b)).map(w=>`<i class="${w.length===x.s.length?'full':''}">${w.toUpperCase()}</i>`).join(''):'<em>No words found</em>'}</div></details>`}).join('')}</div>
+    <button class="big ghost" data-act="infBack">Back</button>`,true)}
 
 let statTab='all';
 function renderStats(){
@@ -1215,7 +1236,7 @@ function prepare(mode){
   $('#game').classList.remove('hide');
   let seed,letters,found=[];
   if(mode.inf&&prof.inf.seed){seed=prof.inf.seed;letters=prof.inf.letters;found=prof.inf.found.slice()}
-  else{({seed,letters}=newLetters(mode.len));if(mode.inf){Object.assign(prof.inf,{seed,letters,found:[]});stats.infinite.played++;save('wr-stats',stats);saveP()}}
+  else{({seed,letters}=newLetters(mode.len));if(mode.inf){Object.assign(prof.inf,{seed,letters,found:[],len:mode.len,setScore:0});stats.infinite.played++;save('wr-stats',stats);saveP()}}
   G={mode,seed,tiles:letters.map((ch,i)=>({id:i,ch})),home:letters.map((_,i)=>i),slots:[],found,score:0,shown:0,left:mode.time,timer:null,over:false};
   if(mode.inf){G.score=prof.inf.score;G.shown=G.score;G.possible=allWords(seed).length}
   $('#game').classList.toggle('inf',!!mode.inf);
@@ -1310,7 +1331,7 @@ function infWord(lw,p,word){
   const xp=Math.round(p/10)+5,coins={3:1,4:1,5:2,6:3,7:5,8:10}[lw.length];
   say(`${word} (+${p}) · +${xp} XP`,'good');
   const I=prof.inf;I.total++;I.score=G.score;I.found=G.found.slice();
-  const st=stats.infinite;st.words++;st.total+=p;st.best=Math.max(st.best,I.score);if(lw.length>st.longest.length)st.longest=lw;if(lw.length===8)st.fulls++;
+  const st=stats.infinite;st.words++;st.total+=p;st.best=Math.max(st.best,I.score);if(lw.length>st.longest.length)st.longest=lw;if(lw.length===G.seed.length)st.fulls++;I.setScore=(I.setScore||0)+p;
   st.bestWords=Math.max(st.bestWords,G.found.length);save('wr-stats',stats);
   prof.xp+=xp;prof.coins+=coins;let up=false;
   while(prof.xp>=need(prof.level)){prof.xp-=need(prof.level);prof.level++;prof.coins+=25*prof.level;up=true}
@@ -1319,7 +1340,7 @@ function infWord(lw,p,word){
   saveP();
 }
 function nextSet(){
-  const {seed,letters}=newLetters(8);Object.assign(prof.inf,{seed,letters,found:[]});stats.infinite.played++;save('wr-stats',stats);saveP();
+  infArchive();const {seed,letters}=newLetters(G.mode.len);Object.assign(prof.inf,{seed,letters,found:[],len:G.mode.len,setScore:0});stats.infinite.played++;save('wr-stats',stats);saveP();
   G.seed=seed;G.tiles=letters.map((ch,i)=>({id:i,ch}));G.home=letters.map((_,i)=>i);G.slots=[];G.found=[];G.possible=allWords(seed).length;
   render(true);updCard();start();
 }
@@ -1381,6 +1402,8 @@ function finish(){
 
 /* modal actions */
 const ACTS=[];
+ACTS.push(a=>{if(a==='infGo'){close();prepare(Object.assign({},INFM(),{len:prof.inf.letters.length}));return true}
+  if(a.startsWith('infN')){infNew(+a.slice(4));return true}if(a==='infHist'){infHistory();return true}if(a==='infBack'){infPick();return true}});
 sheet.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(ACTS.some(f=>f(a)))return;
   if(a==='close')close();
   if(a==='start'){close();$('#game').classList.remove('hide');start()}
