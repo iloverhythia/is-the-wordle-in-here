@@ -106,6 +106,38 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .cs-glass{border-radius:18px;padding:18px;color:#fff;border:1px solid rgba(255,255,255,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:rgba(255,255,255,.16)!important}
 .pv .card{width:126px;margin:0;padding:9px 8px;gap:6px;font-size:0}.pv .card .ava{width:28px;height:28px}.pv .card .w{font-size:6.5px}.pv .card .s{font-size:10.5px}
 .pv .card.cs-note{padding-left:16px;background:linear-gradient(90deg,transparent 10px,#ff8a8a 10px 11px,transparent 11px),repeating-linear-gradient(transparent 0 8px,#9cc3e6aa 8px 9px),#fffef6!important}.pv .card.cs-chalk{border-width:4px}
+
+/* word mill */
+.ihud{width:100%;display:flex;flex-direction:column;align-items:center;margin:0 0 10px;background:rgba(0,0,0,.18);border-radius:16px;padding:10px;position:relative;text-align:center}
+.ihud b{font:400 32px/1.1 "Archivo Black"}.ihud .u{font-weight:800;opacity:.8;margin-left:6px}.ihud small{opacity:.8;font-weight:700;font-size:13px}
+.iwrite{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.icombo{width:100%;height:24px;border-radius:12px;background:rgba(0,0,0,.25);position:relative;overflow:hidden}
+.icombo i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffd76a,#ff9f5a);border-radius:12px;transition:width .25s linear}
+.icombo span{position:relative;display:block;text-align:center;font:800 12px/24px Archivo;color:#fff;text-shadow:0 1px 2px #0008}
+.iword{min-height:60px;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;border-radius:14px;background:var(--slot);padding:7px}
+.iword .t{--s:44px;cursor:pointer}.iword em{opacity:.6;font-style:normal;font-weight:700;font-size:14px}
+.iprev{min-height:20px;font-weight:800;font-size:14px;color:#ffd76a;text-align:center}
+.irack{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.irack .t{--s:clamp(40px,12vw,54px);cursor:pointer;transition:transform calc(.15s * var(--sp)),opacity calc(.15s * var(--sp))}
+.irack .t.used{opacity:.25;transform:scale(.88)}
+.irack .t,.iword .t,.lcard .t{position:relative}.t sub{position:absolute;right:calc(var(--s)*.08);bottom:calc(var(--s)*.04);font:800 calc(var(--s)*.2)/1 Archivo;opacity:.75;text-shadow:none}
+.t.gold{--tbg:linear-gradient(#ffeb99,#f2b52c);--tedge:#a87a06;--tink:#5a3c00;--tts:0 1px 0 #fff6;box-shadow:0 0 12px #ffd76a99}
+.ibtns{display:flex;gap:8px;width:100%}.ibtns button{flex:1;min-height:46px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:800;font-size:14px}.ibtns button:disabled{opacity:.45}
+.ilog{width:100%;display:flex;flex-direction:column;gap:4px}.ilog>div{display:flex;justify-content:space-between;background:rgba(0,0,0,.15);border-radius:10px;padding:6px 10px;font-weight:800;font-size:14px}
+.ilog i{font-style:normal;color:#ffd76a}.ilog .new{color:#7df0c4;font-size:11px;margin-left:6px}
+.irow{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.16);border-radius:14px;padding:10px;margin-bottom:8px}
+.irow .t{--s:42px;font-size:16px;flex:none}.irow>div{flex:1;min-width:0}.irow b{display:block;font-size:15px}.irow small{display:block;opacity:.75;font-size:12.5px;font-weight:700;line-height:1.35}
+.irow>button{min-width:96px;min-height:48px;border-radius:12px;background:#ffd76a;color:#3a2a00;font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:0 8px}
+.irow>button small{opacity:.75;font-size:11px}
+.irow>button:disabled{background:rgba(255,255,255,.12);color:inherit;opacity:.6}
+.lgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.lcard{background:rgba(0,0,0,.16);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}.lcard .t{--s:42px}.lcard small{font-weight:800;font-size:12px;opacity:.8}
+.lcard button{width:100%;min-height:36px;border-radius:9px;background:#ffd76a;color:#3a2a00;font-weight:800;font-size:12.5px}.lcard button:disabled{background:rgba(255,255,255,.12);color:inherit;opacity:.6}
+.isub{display:flex;gap:6px;margin-bottom:10px}.isub button{flex:1;min-height:36px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:800;font-size:13px}.isub button[aria-selected=true]{background:var(--card);color:#14201f}
+.perk{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.14);margin-bottom:6px;font-weight:700;font-size:14px;opacity:.7}.perk.on{background:rgba(47,181,138,.35);opacity:1}.perk b{min-width:64px}
+.ifloat{position:absolute;left:50%;top:26px;font:400 22px "Archivo Black";color:#ffd76a;text-shadow:0 2px 6px #0007;pointer-events:none;animation:ifl calc(1.6s * var(--sp)) cubic-bezier(.22,.61,.36,1) forwards}
+@keyframes ifl{0%{transform:translate(-50%,10px) scale(.6);opacity:0}15%{transform:translate(-50%,-6px) scale(1.1);opacity:1}100%{transform:translate(-50%,-30px) scale(1);opacity:0}}
+#idle .tabs button{font-size:13px;padding:0 4px}
 /* word games */
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;width:100%}
 .gcard{text-align:left;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:16px;background:rgba(255,255,255,.1);border:2px solid transparent;min-height:132px}
@@ -249,8 +281,8 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 <!-- MODES -->
 <section class="screen" id="modes"><div class="col">
   <div class="head"><button class="back" data-go="menu">‹ Back</button><h2>Game mode</h2></div>
-  <div class="scroll"><div id="modeList" style="width:100%"></div>
-  <h3 style="font:400 20px 'Archivo Black';margin:10px 0 12px;opacity:1">Word games</h3><div class="ggrid" id="gameList"></div></div>
+  <div class="tabs" id="modeTabs" role="tablist"></div>
+  <div class="scroll"><div id="modeList" style="width:100%"></div><div class="ggrid" id="gameList"></div><div id="otherList" style="width:100%"></div></div>
 </div></section>
 
 <!-- STATS -->
@@ -303,6 +335,14 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
     <div class="rack" id="rack"></div>
   </div>
   <div class="hint" id="kbHint"><kbd>A–Z</kbd> type letters · <kbd>Enter</kbd> submit · <kbd>Backspace</kbd> delete · <kbd>Space</kbd> shuffle · <kbd>Esc</kbd> clear</div>
+</div></section>
+
+<!-- WORD MILL -->
+<section class="screen" id="idle"><div class="col">
+  <div class="head"><button class="back" data-go="modes">‹ Back</button><h2>Word Mill</h2></div>
+  <div class="ihud"><div><b id="iInk">0</b><span class="u">ink</span></div><small id="iRate"></small><small id="iMult"></small></div>
+  <div class="tabs" id="iTabs" role="tablist"></div>
+  <div class="scroll" id="iPanel"></div>
 </div></section>
 
 <!-- WORD GAMES -->
@@ -834,7 +874,7 @@ const sfx={
 
 /* ---------- navigation & shared ---------- */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-  ({menu:renderMenu,modes:renderModes,stats:renderStats,settings:renderSettings,shop:renderShop,avatar:renderAvatar}[id]||(()=>{}))();}
+  ({menu:renderMenu,modes:renderModes,stats:renderStats,settings:renderSettings,shop:renderShop,avatar:renderAvatar,idle:()=>IDLE.open()}[id]||(()=>{}))();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){sfx.back();show(b.dataset.go)}});
 const veil=$('#veil'),sheet=$('#sheet');
 const modal=(html,mid)=>{sheet.innerHTML=html;veil.classList.toggle('mid',!!mid);veil.classList.add('on')};
@@ -849,12 +889,18 @@ function renderMenu(){
     <div class="lv"><b>Level ${prof.level}</b><div class="bar"><i style="width:${Math.min(100,prof.xp/need(prof.level)*100)}%"></i></div><small>${prof.xp} / ${need(prof.level)} XP</small></div>
     <div class="money">${COIN}${prof.coins}</div>`;
 }
+let modeTab='rack';
 function renderModes(){
   renderGames();
+  $('#modeTabs').innerHTML=[['rack','Word Rack'],['games','Word games'],['other','Other']].map(([k,v])=>`<button role="tab" aria-selected="${modeTab===k}" data-mt="${k}">${v}</button>`).join('');
+  $('#modeList').style.display=modeTab==='rack'?'':'none';$('#gameList').style.display=modeTab==='games'?'':'none';$('#otherList').style.display=modeTab==='other'?'':'none';
+  $('#otherList').innerHTML=`<button class="mode" data-other="mill"><div class="t">WM</div><div><b>Word Mill</b><span>Incremental · write words for ink, hire scribes, level up letters and publish books. Keeps going forever and earns while you're away.</span></div><div class="best">Progress<br><b style="font-size:13px">${IDLE.info()}</b></div></button>`;
   $('#modeList').innerHTML=MODES.map(m=>`<button class="mode" data-mode="${m.id}"><div class="t">${m.badge}</div><div><b>${m.name}</b><span>${m.desc}</span></div><div class="best">${m.inf?'Total words':'Best'}<br><b style="font-size:16px">${m.inf?prof.inf.total:stats[m.id].best}</b></div></button>`).join('');
 }
 function renderGames(){$('#gameList').innerHTML=GAMES.games.map(g=>`<button class="gcard" data-game="${g.id}"><div class="t">${g.icon}</div><b>${g.name}</b><span>${g.desc}</span><i>Best ${(stats.mg[g.id]||{}).best||0}</i></button>`).join('')}
 $('#gameList').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)GAMES.open(b.dataset.game)});
+$('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b){modeTab=b.dataset.mt;sfx.tap();renderModes()}});
+$('#otherList').addEventListener('click',e=>{if(e.target.closest('[data-other=mill]')){sfx.tap();show('idle')}});
 $('#modeList').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)prepare(MODES.find(m=>m.id===b.dataset.mode))});
 
 let statTab='all';
@@ -1157,6 +1203,177 @@ function reward(score,count,beat){
 }
 let GAMES={games:[],open(){}};try{GAMES=installGames({$,DICT,DLIST,COMMON:(WORDS.common||WORDS.s6+' '+WORDS.s7).split(' '),SEEDS,sfx,modal,close,show,toast,pad,fmt,me,settings,stats,SP,
   saveStats:()=>save('wr-stats',stats),reward,ptPop,applyCard,paused:()=>veil.classList.contains('on'),later:(f,ms)=>setTimeout(f,ms),onAct:f=>ACTS.push(f)})}catch(e){console.error(e)}
+/* ---------- Word Mill: incremental word game ---------- */
+const IDLE=(()=>{
+const KEY='wr-idle';
+const LV={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
+const VOW='aeiou',VF='eeeeeeeeeeeeaaaaaaaaaiiiiiiiiioooooooouuuu',CF='nnnnnnrrrrrrttttttllllssssddddgggbbccmmppffhhvvwwyykjxqz';
+const NAMES=['Pencil','Quill','Typewriter','Word Processor','Printing Press','Library','Publishing House','Bookshop Chain','Writers’ Guild','Ghostwriter Army','Story Engine','Novel Nebula','Galactic Gazette','Infinite Archive'];
+const roman=n=>{let s='';for(const[v,r]of[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=r;n-=v}return s};
+const tierName=i=>i<NAMES.length?NAMES[i]:NAMES[i%NAMES.length]+' '+roman(Math.floor(i/NAMES.length)+1);
+const tierIcon=i=>{const n=tierName(i);return n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()};
+const fresh=()=>({ink:0,run:0,all:0,pages:0,books:0,gen:[],up:{},lv:{},found:{},nfound:0,words:0,best:0,recent:[],rack:null,last:Date.now(),combo:0,lastW:0,log:[]});
+let S=Object.assign(fresh(),load(KEY,{}));
+const saveI=()=>{S.last=Date.now();save(KEY,S)};
+
+/* numbers */
+const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td','Qad','Qid','Sxd','Spd','Ocd','Nod','Vg'];
+function nf(n){if(!isFinite(n))return '∞';if(n<1000)return n<100&&n%1?n.toFixed(1):String(Math.floor(n));
+  const e=Math.floor(Math.log10(n)/3);if(e>=SUF.length)return n.toExponential(2).replace('e+','e');const m=n/10**(3*e);return (m<10?m.toFixed(2):m<100?m.toFixed(1):Math.floor(m))+SUF[e]}
+const x2=n=>n<1000?(+n.toFixed(2)).toString():nf(n);
+
+/* perks from books */
+const hasB=n=>S.books>=n;
+const PERKS=[[1,'Your rack starts with 7 letters'],[2,'Start every book with 10 Pencils'],[3,'New words are worth ×5 instead of ×3'],[4,'Golden Ink starts 2 levels higher'],
+  [5,'Scribes write twice as fast'],[7,'Inspiration gives 5 extra seconds'],[10,'Letter levels are kept when you publish'],[15,'Each page is worth +15% instead of +10%'],[20,'Your combo lasts 20 seconds'],[25,'Every 5 books from here: all ink ×2']];
+
+/* upgrades */
+const L=id=>S.up[id]||0;
+const rackBase=()=>6+(hasB(1)?1:0);
+const rackSize=l=>Math.min(12,rackBase()+l);
+const goldCh=l=>Math.min(40,3+3*(l+(hasB(4)?2:0)));
+const inspS=l=>2*l+(hasB(7)?5:0);
+const rrCd=l=>Math.max(1,5-l),hintCd=l=>Math.max(5,30-5*l);
+const comboCap=()=>5+5*L('combo'),comboWin=()=>hasB(20)?20:6;
+const UPS=[
+ {id:'pen',name:'Sharper Pen',icon:'SP',desc:l=>`Words are worth ×${x2(1.5**l)} → ×${x2(1.5**(l+1))}`,cost:l=>50*4**l},
+ {id:'rack',name:'Bigger Rack',icon:'BR',max:()=>12-rackBase(),desc:l=>`${rackSize(l)} → ${rackSize(l+1)} letters on your rack`,cost:l=>300*12**l},
+ {id:'gold',name:'Golden Ink',icon:'GI',max:()=>Math.max(0,Math.ceil((40-3)/3)-(hasB(4)?2:0)),desc:l=>`${goldCh(l)}% → ${goldCh(l+1)}% chance a new letter is golden (×5)`,cost:l=>250*5**l},
+ {id:'combo',name:'Momentum',icon:'MO',desc:l=>`Combo cap ${5+5*l} → ${10+5*l} words (+10% per word in a row)`,cost:l=>200*6**l},
+ {id:'insp',name:'Inspiration',icon:'IN',desc:l=>`Every word you write also adds ${inspS(l)}s → ${inspS(l+1)}s of scribe output`,cost:l=>500*8**l},
+ {id:'train',name:'Scribe Training',icon:'ST',desc:l=>`All scribes ×${x2(2**l)} → ×${x2(2**(l+1))}`,cost:l=>1000*15**l},
+ {id:'quick',name:'Quick Hands',icon:'QH',max:()=>5,desc:l=>`New letters every ${rrCd(l)}s → ${rrCd(l+1)}s · hints every ${hintCd(l)}s → ${hintCd(l+1)}s`,cost:l=>150*6**l},
+];
+const upMax=u=>u.max?u.max():Infinity;
+
+/* scribes */
+const GR=1.15,tCost=i=>15*11**i,tProd=i=>.5*8**i;
+const own=i=>S.gen[i]||0;
+const pageRate=()=>hasB(15)?.15:.1;
+const gMult=()=>(1+pageRate()*S.pages)*(1+.002*S.nfound)*2**Math.floor(Math.max(0,S.books-20)/5);
+const tierOut=i=>{const n=own(i);return n*tProd(i)*2**Math.floor(n/25)*2**L('train')*(hasB(5)?2:1)*gMult()};
+const ips=()=>{let r=0;for(let i=0;i<S.gen.length;i++)r+=tierOut(i);return r};
+const costN=(i,n)=>tCost(i)*GR**own(i)*(GR**n-1)/(GR-1);
+const maxN=i=>Math.max(0,Math.floor(Math.log(S.ink*(GR-1)/(tCost(i)*GR**own(i))+1)/Math.log(GR)));
+const visTiers=()=>{let v=1;while(v<200&&(own(v-1)>0||S.all>=tCost(v-1)*.5))v++;return Math.max(1,v)};
+const letCost=(c,l)=>25*(LV[c]+2)*1.7**l;
+
+/* rack */
+const pickC=(pool,r)=>{let c;for(let k=0;k<60;k++){c=pool[Math.random()*pool.length|0];if(r.filter(t=>t&&t.c===c).length>=2)continue;if(c==='q'&&!r.some(t=>t&&t.c==='u'))continue;return c}return 'e'};
+function fillSlots(r){const size=rackSize(L('rack'));while(r.length<size)r.push(null);const want=Math.round(size*.4);
+  for(let i=0;i<r.length;i++)if(!r[i]){const v=r.filter(t=>t&&VOW.includes(t.c)).length;r[i]={c:pickC(v<want?VF:CF,r),g:Math.random()*100<goldCh(L('gold'))}}return r}
+const countOf=r=>{const c={};r.forEach(t=>c[t.c]=(c[t.c]||0)+1);return c};
+const fits=(w,cnt)=>{const u={};for(const ch of w){u[ch]=(u[ch]||0)+1;if(u[ch]>(cnt[ch]||0))return false}return true};
+function findWords(r,limit){const cnt=countOf(r),out=[];for(const w of DLIST){if(w.length<=r.length&&fits(w,cnt)){out.push(w);if(limit&&out.length>=limit)break}}return out}
+function newRack(keep){let r;for(let k=0;k<12;k++){r=fillSlots(keep?keep.slice():[]);if(findWords(r,4).length>=4)return r;keep=null}return r}
+function ensureRack(){if(!S.rack||S.rack.length!==rackSize(L('rack'))){const k=(S.rack||[]).slice(0,rackSize(L('rack')));S.rack=newRack(k.length?k:null)}}
+
+/* word value */
+let sel=[],rrAt=0,hintAt=0,hintW='',tab='write',buyAmt=1;
+const nextCombo=()=>Date.now()-S.lastW<comboWin()*1000?Math.min(comboCap(),S.combo+1):0;
+function wordVal(w,idx,combo,isNew){let b=0;idx.forEach(i=>{const t=S.rack[i];b+=LV[t.c]*(1+(S.lv[t.c]||0))*(t.g?5:1)});
+  let v=b*1.45**(w.length-3)*1.5**L('pen')*(1+.1*combo)*(isNew?(hasB(3)?5:3):S.recent.includes(w)?.5:1)*gMult();
+  return v+ips()*inspS(L('insp'))*(w.length/4)}
+function gain(v){S.ink+=v;S.run+=v;S.all+=v}
+
+/* DOM */
+const ink=$('#iInk'),rate=$('#iRate'),mult=$('#iMult'),panel=$('#iPanel');
+function hud(){ink.textContent=nf(S.ink);rate.textContent=nf(ips())+' ink / sec';
+  mult.textContent=`×${x2(gMult())} all ink · ${S.nfound.toLocaleString()} words discovered · ${S.pages} pages`}
+function tabs(){$('#iTabs').innerHTML=[['write','Write'],['scribes','Scribes'],['ups','Upgrades'],['letters','Letters'],['publish','Publish']].map(([k,v])=>`<button role="tab" aria-selected="${tab===k}" data-itab="${k}">${v}</button>`).join('')}
+const tileHTML=(t,i,cls='')=>`<div class="t ${t.g?'gold':''} ${cls}" data-ri="${i}">${t.c.toUpperCase()}<sub>${nf(LV[t.c]*(1+(S.lv[t.c]||0))*(t.g?5:1))}</sub></div>`;
+function render(){tabs();hud();
+  if(tab==='write'){ensureRack();panel.innerHTML=`<div class="iwrite">
+    <div class="icombo"><i id="iCb"></i><span id="iCbT"></span></div>
+    <div class="iword" id="iWord"></div><div class="iprev" id="iPrev"></div>
+    <div class="irack" id="iRack"></div>
+    <div class="ibtns"><button data-i="clear">Clear</button><button data-i="reroll" id="iRR">New letters</button><button data-i="hint" id="iHint">Hint</button></div>
+    <button class="big" data-i="write" style="width:100%">Write it</button>
+    <div class="ilog" id="iLog"></div></div>`;drawWrite()}
+  else if(tab==='scribes'){const v=visTiers();panel.innerHTML=`<div class="isub">${[1,10,100,'max'].map(n=>`<button aria-selected="${buyAmt===n}" data-amt="${n}">${n==='max'?'Max':'×'+n}</button>`).join('')}</div>`+
+    Array.from({length:v},(_,i)=>{const n=own(i),nx=25*(Math.floor(n/25)+1);return `<div class="irow"><div class="t">${tierIcon(i)}</div><div><b>${tierName(i)} <span style="opacity:.6">×${n}</span></b><small>${nf(tierOut(i))} ink/s total · ${nf(n?tierOut(i)/n:tProd(i)*2**L('train')*(hasB(5)?2:1)*gMult())}/s each</small><small>${nx} owned → output ×2</small></div><button data-tier="${i}"></button></div>`}).join('')+
+    (v<200?`<p class="mgsub" style="opacity:.6;font-size:13px">Earn ${nf(tCost(v)*.5)} ink in total to reveal the next scribe</p>`:'');}
+  else if(tab==='ups'){panel.innerHTML=UPS.map(u=>{const l=L(u.id),mx=l>=upMax(u);return `<div class="irow"><div class="t">${u.icon}</div><div><b>${u.name} <span style="opacity:.6">Lv ${l}</span></b><small>${mx?'Maxed out':u.desc(l)}</small></div>${mx?'<button disabled>MAX</button>':`<button data-up="${u.id}" data-cost="${u.cost(l)}">${nf(u.cost(l))}<small style="opacity:.75">ink</small></button>`}</div>`}).join('')}
+  else if(tab==='letters'){panel.innerHTML=`<p class="mgsub" style="font-size:13px;margin:0 0 10px">Each level adds the letter’s base value again. Q and Z are worth a lot, E and S show up everywhere.</p><div class="lgrid2">`+
+    'abcdefghijklmnopqrstuvwxyz'.split('').map(c=>{const l=S.lv[c]||0;return `<div class="lcard"><div class="t">${c.toUpperCase()}<sub>${nf(LV[c]*(1+l))}</sub></div><small>Lv ${l}</small><button data-let="${c}" data-cost="${letCost(c,l)}">${nf(letCost(c,l))}</button></div>`}).join('')+'</div>'}
+  else {const target=pagesFor(S.all)+1,need=1e4*target**3,gainP=pagesFor(S.all)-S.pages;
+    panel.innerHTML=`<div class="irow" style="flex-direction:column;align-items:stretch;text-align:center"><b style="font:400 22px 'Archivo Black'">Books published: ${S.books}</b>
+      <small>Pages: ${S.pages} → every page gives +${Math.round(pageRate()*100)}% to all ink</small><small>Lifetime ink: ${nf(S.all)} · next page at ${nf(need)}</small>
+      <button class="big" data-i="publish" style="margin-top:10px;width:100%" ${gainP<1?'disabled':''}>${gainP<1?'Keep writing to earn pages':`Publish for +${gainP} page${gainP>1?'s':''}`}</button>
+      <small style="margin-top:6px">Publishing resets your ink, scribes and upgrades, keeps pages, discovered words and perks, and pays ${COIN} coins.</small></div>
+      <h3 style="font:400 18px 'Archivo Black';margin:14px 0 8px">Book perks</h3>`+PERKS.map(([n,t])=>`<div class="perk ${hasB(n)?'on':''}"><b>${n} book${n>1?'s':''}</b><span>${t}</span></div>`).join('')}
+  refresh()}
+function drawWrite(){
+  $('#iRack').innerHTML=S.rack.map((t,i)=>tileHTML(t,i,sel.includes(i)?'used':'')).join('');
+  $('#iWord').innerHTML=sel.length?sel.map((i,j)=>`<div class="t ${S.rack[i].g?'gold':''}" data-wi="${j}">${S.rack[i].c.toUpperCase()}</div>`).join(''):`<em>${hintW?`Hint: try <b>${hintW.toUpperCase()}</b>`:'Tap letters or type to spell a word'}</em>`;
+  const w=sel.map(i=>S.rack[i].c).join('');
+  $('#iPrev').innerHTML=w.length>=3&&DICT.has(w)?`+${nf(wordVal(w,sel,nextCombo(),!S.found[w]))} ink${!S.found[w]?' · NEW WORD':''}`:'';
+  $('#iLog').innerHTML=S.log.map(l=>`<div><span>${l.w.toUpperCase()}${l.n?'<span class="new">NEW</span>':''}</span><i>+${nf(l.v)}</i></div>`).join('');
+}
+function say(t){const p=$('#iPrev');if(p){p.innerHTML=`<span style="color:#ff9d9d">${t}</span>`}}
+function refresh(){if(!$('#idle').classList.contains('on'))return;hud();
+  panel.querySelectorAll('[data-cost]').forEach(b=>b.disabled=S.ink<+b.dataset.cost);
+  panel.querySelectorAll('[data-tier]').forEach(b=>{const i=+b.dataset.tier,n=buyAmt==='max'?Math.max(1,maxN(i)):buyAmt,c=costN(i,n);b.disabled=S.ink<c;b.innerHTML=`${nf(c)}<small style="opacity:.75">buy ${n}</small>`});
+  if(tab==='scribes'&&panel.querySelectorAll('[data-tier]').length!==visTiers())render();
+  if(tab==='write'&&$('#iCb')){const left=Math.max(0,comboWin()*1000-(Date.now()-S.lastW)),on=left>0&&S.combo>0;
+    $('#iCb').style.width=(on?left/(comboWin()*1000)*100:0)+'%';$('#iCbT').textContent=on?`Combo ${S.combo} · ×${(1+.1*S.combo).toFixed(1)}`:'Write words quickly to build a combo';
+    const now=Date.now(),rr=$('#iRR'),hb=$('#iHint');rr.disabled=now<rrAt;rr.textContent=now<rrAt?`New letters (${Math.ceil((rrAt-now)/1000)})`:'New letters';hb.disabled=now<hintAt;hb.textContent=now<hintAt?`Hint (${Math.ceil((hintAt-now)/1000)})`:'Hint'}
+  if(tab==='publish'){const b=panel.querySelector('[data-i=publish]'),g=pagesFor(S.all)-S.pages;if(b&&(g>=1)===b.disabled)render()}
+}
+function float(t){const e=document.createElement('div');e.className='ifloat';e.textContent=t;$('#idle .ihud').appendChild(e);setTimeout(()=>e.remove(),1700)}
+
+/* actions */
+function write(){const w=sel.map(i=>S.rack[i].c).join('');
+  if(w.length<3){say('Use at least 3 letters');sfx.bad();return}
+  if(!DICT.has(w)){say(w.toUpperCase()+' (Not in the vocabulary)');sfx.bad();return}
+  S.combo=nextCombo();S.lastW=Date.now();const isNew=!S.found[w],v=wordVal(w,sel,S.combo,isNew);
+  if(isNew){S.found[w]=1;S.nfound++}S.recent=[w].concat(S.recent.filter(x=>x!==w)).slice(0,20);
+  gain(v);S.words++;S.best=Math.max(S.best,v);S.log=[{w,v,n:isNew}].concat(S.log).slice(0,8);
+  float('+'+nf(v));sfx.good(Math.min(6,w.length-1));
+  const keep=S.rack.map((t,i)=>sel.includes(i)?null:t);sel=[];hintW='';
+  S.rack=fillSlots(keep);if(findWords(S.rack,3).length<3)S.rack=newRack(null);
+  drawWrite();refresh()}
+function tapRack(i){if(sel.includes(i))sel=sel.filter(x=>x!==i);else sel.push(i);sfx.tap();drawWrite()}
+function typeKey(k){const i=S.rack.findIndex((t,j)=>t.c===k&&!sel.includes(j));if(i>=0){sel.push(i);sfx.tap();drawWrite()}}
+function reroll(){if(Date.now()<rrAt)return;rrAt=Date.now()+rrCd(L('quick'))*1000;sel=[];hintW='';S.rack=newRack(null);S.combo=0;sfx.tap();drawWrite();refresh()}
+function hint(){if(Date.now()<hintAt)return;hintAt=Date.now()+hintCd(L('quick'))*1000;const ws=findWords(S.rack).sort((a,b)=>(!S.found[b])-(!S.found[a])||b.length-a.length);hintW=ws[0]||'';sel=[];sfx.tap();drawWrite();refresh()}
+const pagesFor=a=>Math.floor(Math.cbrt(a/1e4));
+function publish(){const g=pagesFor(S.all)-S.pages;if(g<1)return;S.pages+=g;S.books++;
+  const coins=25+10*g;prof.coins+=coins;saveP();
+  Object.assign(S,{ink:0,run:0,gen:[],up:{},combo:0,lastW:0,log:[],rack:null});if(!hasB(10))S.lv={};if(hasB(2))S.gen[0]=10;
+  sel=[];hintW='';ensureRack();saveI();sfx.level();toast(`Book ${S.books} published! +${g} page${g>1?'s':''} · ${COIN}+${coins}`);tab='publish';render()}
+
+panel.addEventListener('click',e=>{const t=e.target.closest('[data-ri],[data-wi],[data-i],[data-tier],[data-up],[data-let],[data-amt]');if(!t||t.disabled)return;const d=t.dataset;
+  if(d.ri!=null)tapRack(+d.ri);else if(d.wi!=null){sel.splice(+d.wi,1);sfx.tap();drawWrite()}
+  else if(d.i==='clear'){sel=[];drawWrite()}else if(d.i==='reroll')reroll();else if(d.i==='hint')hint();else if(d.i==='write')write();
+  else if(d.i==='publish')modal(`<h2>Publish a book?</h2><p>You get <b>+${pagesFor(S.all)-S.pages} pages</b> (each +${Math.round(pageRate()*100)}% to all ink forever) and ${COIN} ${25+10*(pagesFor(S.all)-S.pages)} coins. Ink, scribes and upgrades start over.</p><button class="big" data-act="iPub">Publish</button><button class="big ghost" data-act="close">Not yet</button>`,true);
+  else if(d.tier!=null){const i=+d.tier,n=buyAmt==='max'?Math.max(1,maxN(i)):buyAmt,c=costN(i,n);if(S.ink<c)return;S.ink-=c;S.gen[i]=own(i)+n;for(let k=0;k<i;k++)S.gen[k]=own(k);sfx.coin();render()}
+  else if(d.up){const u=UPS.find(x=>x.id===d.up),l=L(u.id),c=u.cost(l);if(S.ink<c||l>=upMax(u))return;S.ink-=c;S.up[u.id]=l+1;if(u.id==='rack')ensureRack();sfx.coin();render()}
+  else if(d.let){const l=S.lv[d.let]||0,c=letCost(d.let,l);if(S.ink<c)return;S.ink-=c;S.lv[d.let]=l+1;sfx.coin();render()}
+  else if(d.amt){buyAmt=d.amt==='max'?'max':+d.amt;render()}});
+$('#iTabs').addEventListener('click',e=>{const b=e.target.closest('[data-itab]');if(b){tab=b.dataset.itab;sfx.tap();render()}});
+ACTS.push(a=>{if(a==='iPub'){close();publish();return true}});
+document.addEventListener('keydown',e=>{if(!$('#idle').classList.contains('on')||veil.classList.contains('on')||tab!=='write'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(/^[a-z]$/.test(k)){typeKey(k);e.preventDefault()}
+  else if(e.key==='Enter'){write();e.preventDefault()}
+  else if(e.key==='Backspace'){sel.pop();drawWrite();e.preventDefault()}
+  else if(e.key==='Escape'){sel=[];drawWrite()}
+  else if(e.key===' '){reroll();e.preventDefault()}});
+
+/* time */
+let lastWall=Date.now();
+function tick(){const now=Date.now(),dt=Math.min(8*3600,(now-lastWall)/1000);lastWall=now;const r=ips();if(r>0&&dt>0)gain(r*dt);refresh()}
+setInterval(tick,250);setInterval(saveI,5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveI();else tick()});addEventListener('pagehide',saveI);
+// offline progress since last visit
+{const away=Math.min(8*3600,(Date.now()-(S.last||Date.now()))/1000),r=ips();if(r>0&&away>60){const got=r*away;gain(got);S.away={got,secs:away}}}
+
+return {open(){ensureRack();render();
+    if(S.away){const a=S.away;delete S.away;modal(`<h2>Welcome back!</h2><p>Your scribes wrote <b>${nf(a.got)} ink</b> while you were away (${Math.floor(a.secs/3600)}h ${Math.floor(a.secs%3600/60)}m).</p><button class="big" data-act="close">Nice</button>`,true)}},
+  info:()=>`Books ${S.books} · ${S.nfound} words`};
+})();
+
 applyLook();applyCard();renderMenu();
 }
 </script>
