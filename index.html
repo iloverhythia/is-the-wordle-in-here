@@ -171,6 +171,8 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .dmine{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.dmine .row{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px}
 .dmine .row>div{flex:1;min-width:0;display:flex;flex-direction:column}.dmine b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dmine small{opacity:.7;font-weight:700;font-size:12px}
 .dmine button{min-height:34px;padding:0 10px;border-radius:10px;background:rgba(0,0,0,.2);font-weight:800;font-size:12.5px}
+.dhts{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}.dhts .row{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.08);border-radius:12px;padding:6px 8px 6px 14px}
+.dhts b{flex:1;text-align:left}.dhts span{min-width:48px;font-weight:800}.dhts button{width:40px;height:36px;border-radius:10px;background:rgba(0,0,0,.14);font:800 20px Archivo}
 /* word games */
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;width:100%}
 .gcard{text-align:left;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:16px;background:rgba(255,255,255,.1);border:2px solid transparent;min-height:132px}
@@ -240,7 +242,8 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .hint kbd{font:700 12px Archivo;background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 /* modal */
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:end center;z-index:40}
-.veil.mid{place-items:start center;background:transparent;padding:21vh 20px 20px}
+.veil.mid{place-items:center;background:transparent;padding:16px 20px;overflow-y:auto}
+.veil.mid .sheet{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
 #game.hide .col{visibility:hidden}
 .veil.mid .sheet{border-radius:3px;width:min(100%,330px);padding:20px 18px 26px;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:pop calc(.45s * var(--sp)) cubic-bezier(.3,1.25,.5,1)}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
@@ -375,7 +378,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 <section class="screen" id="dash">
   <div id="dMenu"></div>
   <div id="dPlay" style="display:none"><canvas id="dCanvas"></canvas>
-    <div id="dEdit" style="display:none"><div class="detop"><button class="back" id="deBack">‹ Back</button><input id="deName" maxlength="24" aria-label="Level name"><div class="debtns"><button class="icon" id="deUndo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="small" id="deSong" style="min-width:0">♪ Song</button><input type="file" id="deFile" accept="audio/*" hidden><button class="small" id="deSave" style="min-width:0">Save</button><button class="small" id="deTest" style="min-width:0">Play</button></div></div>
+    <div id="dEdit" style="display:none"><div class="detop"><button class="back" id="deBack">‹ Back</button><input id="deName" maxlength="24" aria-label="Level name"><div class="debtns"><button class="icon" id="deUndo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="small" id="deH" style="min-width:0">↕ Heights</button><button class="small" id="deSong" style="min-width:0">♪ Song</button><input type="file" id="deFile" accept="audio/*" hidden><button class="small" id="deSave" style="min-width:0">Save</button><button class="small" id="deTest" style="min-width:0">Play</button></div></div>
       <div class="dehint">Tap to place · drag to scroll · pick ✕ Erase and drag to wipe</div><div id="dePal"></div></div>
     <div id="dHud" style="display:none"><div class="r"><button class="icon" id="dPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button class="icon" id="dRe" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg></button><button class="icon" id="dCP" aria-label="Place checkpoint (Z)" title="Place checkpoint (Z)" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 9-6 9-6-9z"/></svg></button><button class="icon" id="dCPx" aria-label="Remove checkpoint (X)" title="Remove checkpoint (X)" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l6 9-6 9-6-9z"/><path d="M4 4l16 16" stroke-linecap="round"/></svg></button><div class="dmid"><span id="dTitle"></span><div class="dbar"><i id="dBar"></i></div></div><div class="timer" id="dPct">0%</div></div><div id="dWord"></div></div>
   </div>
@@ -1507,7 +1510,7 @@ function Gen(seed,diff,opt){
     else if(k==='plat'){blk(x+1,1,5,.5);for(let i=1;i<6;i++)spk(x+i,0);g.x+=6}
     else if(k==='pad'){O({t:'p',x,y:0,w:1,k:'y'});const n=sp<1?2:3;for(let i=0;i<n;i++)spk(x+2+i,0);if(gemDue())gem(x+3.5,4.6);g.x+=2+n}
     else if(k==='orb'){const n=6;for(let i=0;i<n;i++)spk(x+i,0);circ('o',x+2.5,2.4,{k:'y'});if(dd>5&&R()<.5){for(let i=0;i<4;i++)spk(x+n+1.5+i,0);circ('o',x+n+2.8,2.4,{k:'y'});g.x+=n+6}else g.x+=n}
-    else if(k==='pink'){if(R()<.5){O({t:'p',x,y:0,w:1,k:'p'});spk(x+1.5,0);spk(x+2.5,0);g.x+=4}else{for(let i=0;i<4;i++)spk(x+i,0);circ('o',x+1.2,2.3,{k:'p'});g.x+=4}}
+    else if(k==='pink'){if(R()<.5){O({t:'p',x,y:0,w:1,k:'p'});spk(x+1.5,0);if(sp>=1)spk(x+2.5,0);g.x+=4}else{for(let i=0;i<4;i++)spk(x+i,0);circ('o',x+1.2,2.3,{k:'p'});g.x+=4}}
     else if(k==='saw'){O({t:'w',x:x,w:2,cx:x+1,cy:0,r:.9});g.x+=2}
     else if(k==='red'){for(let i=0;i<3;i++)spk(x+i,0);circ('o',x+1.5,2.2,{k:'r'});blk(x+4,0,1,4);if(gemDue())gem(x+4.5,6.4);g.x+=6.5}
     else if(k==='bounce'){blk(x,0,2,1);g.objs[g.objs.length-1].k='bounce';for(let i=0;i<3;i++)spk(x+2.6+i,0);if(gemDue())gem(x+4,5);g.x+=6.5}
@@ -1568,9 +1571,11 @@ const levelInfo=(wi,li)=>({id:`${wi}-${li}`,w:WORLDS[wi],wi,li,diff:wi*.95+li*.1
 const ETOOLS=[['b','Block'],['sl','Slab'],['s','Spike'],['sd','Spike down'],['sm','Mini spike'],['w','Saw'],
  ['py','Pad'],['pp','Pink pad'],['pb','Blue pad'],['oy','Ring'],['op','Pink ring'],['or','Red ring'],['ob','Blue ring'],['og','Green ring'],['ok','Black ring'],['od','Dash ring'],['bb','Bounce'],['fb','Crumble'],['wm','Moving saw'],['Gu','Gravity up'],['Gd','Gravity down'],['T','Teleport'],['Te','Exit'],
  ...MODES.map(m=>['P'+m,LABEL[m]]),['S0.85','Slow'],['S1','Normal'],['S1.25','Fast'],['S1.5','Faster'],['C','Colour'],['g','Gem'],['x','Erase']];
+const ceilFor=(L,m)=>L.ceil&&m in L.ceil?L.ceil[m]:CEIL[m];
+const cleanCeil=c=>{const o={};if(c&&typeof c==='object')MODES.forEach(m=>{const v=c[m];if(v===null||(Number.isInteger(v)&&v>=3&&v<=14))o[m]=v});return o};
 function fromEditor(L){const objs=[],secs=[];let mode='cube',speed=1;
   const items=L.o.slice().sort((a,b)=>a[1]-b[1]);let maxX=10;
-  secs.push({x0:-50,x1:1e9,mode,ceil:null,speed});
+  secs.push({x0:-50,x1:1e9,mode,ceil:ceilFor(L,'cube'),speed});
   items.forEach(([t,x,y,e])=>{maxX=Math.max(maxX,x+1);
     if(t==='b')objs.push({t:'b',x,y,w:1,h:1});else if(t==='sl')objs.push({t:'b',x,y,w:1,h:.5});
     else if(t==='bb'||t==='fb')objs.push({t:'b',x,y,w:1,h:t==='fb'?.5:1,k:t==='bb'?'bounce':'frag'});
@@ -1585,7 +1590,7 @@ function fromEditor(L){const objs=[],secs=[];let mode='cube',speed=1;
     else if(t==='C')objs.push({t:'C',x,w:1,col:e||TINTS[0]});
     else if(t[0]==='P'||t[0]==='S'){const nm=t[0]==='P'?t.slice(1):mode,ns=t[0]==='S'?+t.slice(1):speed;
       objs.push({t:'P',x,w:1,mode:nm,speed:ns,chg:nm!==mode,fast:ns>speed});mode=nm;speed=ns;
-      secs[secs.length-1].x1=x;secs.push({x0:x,x1:1e9,mode,ceil:CEIL[mode],speed})}});
+      secs[secs.length-1].x1=x;secs.push({x0:x,x1:1e9,mode,ceil:ceilFor(L,mode),speed})}});
   objs.sort((a,b)=>a.x-b.x);return {objs,secs,len:maxX+12,custom:true}}
 
 /* ---------- DOM ---------- */
@@ -1621,11 +1626,11 @@ menu.addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-lv],[
     else if(d.my==='del')modal(`<h2>Delete “${esc(L.name)}”?</h2><p>This can’t be undone.</p><button class="big" data-act="dDel${i}">Delete</button><button class="big ghost" data-act="close">Keep it</button>`,true);
     else if(d.my==='share'){const code=encodeLevel(L);modal(`<h2>Share “${esc(L.name)}”</h2><p>Send this code to a friend. They can paste it in My levels → Import code.</p><textarea readonly style="width:100%;height:90px;border-radius:12px;border:0;padding:10px;font:600 12px monospace;background:rgba(0,0,0,.1)">${esc(code)}</textarea><button class="big" data-act="dCopy">Copy code</button><button class="big ghost" data-act="close">Done</button>`,true);
       try{navigator.clipboard.writeText(code)}catch(e){}}}});
-const encodeLevel=L=>'WD1:'+btoa(unescape(encodeURIComponent(JSON.stringify({n:L.name,o:L.o}))));
+const encodeLevel=L=>'WD1:'+btoa(unescape(encodeURIComponent(JSON.stringify({n:L.name,o:L.o,c:L.ceil||undefined}))));
 function decodeLevel(s){try{s=s.trim();if(!s.startsWith('WD1:'))return null;const j=JSON.parse(decodeURIComponent(escape(atob(s.slice(4)))));
   if(!Array.isArray(j.o))return null;const ok=new Set(ETOOLS.map(t=>t[0]));
   const o=j.o.filter(a=>Array.isArray(a)&&ok.has(a[0])&&isFinite(a[1])&&isFinite(a[2])&&a[1]>=0&&a[1]<5000&&a[2]>=0&&a[2]<14).slice(0,20000).map(a=>[a[0],Math.round(a[1]),Math.round(a[2]),typeof a[3]==='string'&&/^#[0-9a-f]{6}$/i.test(a[3])?a[3]:undefined]);
-  return {id:Date.now().toString(36),name:String(j.n||'Imported level').slice(0,24),o,t:Date.now()}}catch(e){return null}}
+  return {id:Date.now().toString(36),name:String(j.n||'Imported level').slice(0,24),o,ceil:cleanCeil(j.c),t:Date.now()}}catch(e){return null}}
 function skinModal(){const ts=totalStars();
   modal(`<h2>Customize</h2><p style="margin:0 0 8px">Letter on your tile</p><input id="dSkinCh" maxlength="1" value="${esc(D.skin.ch)}" style="width:64px;height:56px;text-align:center;font:400 28px 'Archivo Black';border-radius:12px;border:0;background:rgba(0,0,0,.15);text-transform:uppercase">
    <p style="margin:10px 0 0;font-size:13px;opacity:.7">Your tile uses the tile style you have on in the Shop.</p>
@@ -1946,6 +1951,14 @@ $('#deUndo').addEventListener('click',()=>{sfx.tap();edUndo()});
 $('#deSave').addEventListener('click',()=>{edSave();sfx.coin();toast('Saved')});
 $('#deTest').addEventListener('click',()=>{edSave();ED.on=false;edUI.style.display='none';startCustom(ED.i,true)});
 $('#deName').addEventListener('change',edSave);
+const hLabel=v=>v===null?'Open':v;
+function heightsModal(){const L=MY.list[ED.i];
+  modal(`<h2>Mode heights</h2><p>How tall each mode’s play area is in this level, in blocks. Open means no ceiling (up to 14).</p>
+   <div class="dhts">${MODES.map(m=>{const v=ceilFor(L,m);return `<div class="row"><b>${LABEL[m]}</b><button data-act="dH:${m}:1" aria-label="Lower ${LABEL[m]}">−</button><span>${hLabel(v)}</span><button data-act="dH:${m}:-1" aria-label="Raise ${LABEL[m]}">+</button></div>`}).join('')}</div>
+   <button class="big ghost" data-act="dHreset">Reset to defaults</button><button class="big" data-act="close">Done</button>`,true)}
+$('#deH').addEventListener('click',()=>{sfx.tap();heightsModal()});
+ACTS.push(a=>{if(a.startsWith('dH:')){const [,m,d]=a.split(':'),L=MY.list[ED.i];let v=ceilFor(L,m);v=v===null?15:v;v-=+d;L.ceil=L.ceil||{};L.ceil[m]=v>=15?null:Math.max(3,v);L.ok=false;saveMY();sfx.tap();heightsModal();edDraw();return true}
+  if(a==='dHreset'){const L=MY.list[ED.i];delete L.ceil;L.ok=false;saveMY();heightsModal();edDraw();return true}});
 const songBtn=()=>{const L=MY.list[ED.i];$('#deSong').textContent=L&&L.song?'♪ Song ✓':'♪ Song'};
 $('#deSong').addEventListener('click',()=>{sfx.tap();const L=MY.list[ED.i];if(!L.song){$('#deFile').click();return}
   modal(`<h2>Level song</h2><p>“${esc(L.song)}” plays when this level is played on this device. Songs aren’t included in share codes.</p><button class="big" data-act="dSongNew">Choose another song</button><button class="big ghost" data-act="dSongDel">Remove song</button><button class="big ghost" data-act="close">Done</button>`,true)});
@@ -2051,6 +2064,8 @@ return {open(){if(!cur&&!ED.on){menu.style.display='';hud.style.display='none';e
       for(const h of (hold?[true,false]:[false,true])){rest(s);if(h&&!hold)pressT=simT;hold=h;for(let k=0;k<10&&!P.dead&&!P.won;k++)step();const r=dfs();if(r)return true;if(r===null)return null}
       return false};
     const r=dfs();SIM=false;parts=[];const out={ok:r,best:Math.round(best),len:Math.round(lv.len),nodes,objs:lv.objs.length};cur=null;return out},
+    endlessLevel(seed,len){const g=Gen(seed,1,{modes:MODES,feat:F7,len:0,gems:0});g.x=8;g.build(120);while(g.x<len){g.diff=Math.min(10,1+Math.max(0,g.x-60)/180);g.build(g.x+40)}g.objs.sort((a,b)=>a.x-b.x);return {objs:g.objs,secs:g.secs,len:g.x-10}},
+    dailyInfo(day){const s=+day.replace(/-/g,''),R=rng(s);return {id:'daily',w:WORLDS[6+Math.floor(R()*4)],diff:5.5,len:280,seed:s,daily:true}},
     levelInfo,buildLevel,fromEditor,encodeLevel,decodeLevel,get P(){return P},get cur(){return cur},get MY(){return MY}}};
 })();
 
