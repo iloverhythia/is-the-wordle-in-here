@@ -3456,7 +3456,7 @@ const SYL=['ka','lo','mi','ra','su','te','vo','zan','qui','el','or','ith','yu','
 function invName(t){let s=(t*40503)>>>0,o='';for(let i=0;i<2+t%2;i++){o+=SYL[s%SYL.length];s=Math.floor(s/SYL.length)+t*7}return o[0].toUpperCase()+o.slice(1)}
 const hue=t=>(t*47+10)%360;
 const LAT='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const tileHTML=(o,w)=>{const g=glyph(o.t);return `<div class="mt${o.g?' gold':''}${w?' word':''}" style="--h:${hue(o.t)}">${g.inv?`<img alt="${invName(o.t)}" src="${invImg(o.t)}">`:`<span>${g.ch}</span>`}${o.t>=26?`<i class="mlat">${LAT[o.t%26]}</i>`:''}<sub>${o.t+1}</sub></div>`};
+const tileHTML=(o,w)=>{const g=glyph(o.t);return `<div class="mt${o.g?' gold':''}${w?' word':''}" style="--h:${hue(o.t)}">${g.inv?`<img alt="${invName(o.t)}" src="${invImg(o.t)}">`:`<span>${g.ch}</span>`}${o.t>=26?`<i class="mlat">${LAT[o.t%26]}</i>`:''}<sub>${nf(o.t+1)}</sub></div>`};
 
 /* ---------- numbers ---------- */
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
