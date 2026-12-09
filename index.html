@@ -157,10 +157,22 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 #pnCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pnHud{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 12px 0;display:flex;gap:10px;align-items:stretch;max-width:640px;margin:0 auto;pointer-events:none}
 #pnHud button{pointer-events:auto;align-self:center}
-.pndmd{flex:1;min-width:0;border-radius:12px;padding:6px 12px;background:#140904;background-image:radial-gradient(rgba(0,0,0,.55) 35%,transparent 36%);background-size:3px 3px;border:2px solid #3a2414;box-shadow:inset 0 0 18px #000,0 4px 14px #0008;text-align:center;color:var(--dmd,#ff9a3c);text-shadow:0 0 6px var(--dmd,#ff9a3c)}
-#pnScore{font:400 clamp(22px,6.5vw,32px)/1.1 "Archivo Black";letter-spacing:1px;font-variant-numeric:tabular-nums}
-#pnInfo{font:800 12px/1.4 Archivo;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pnInfo b{font-weight:800}
-.pnw i{font-style:normal;opacity:.3;margin:0 1px}.pnw i.on{opacity:1}
+.pndmd{position:relative;flex:1;min-width:0;border-radius:14px;padding:6px 10px 7px;background:linear-gradient(#0c0603,#1a0d06);border:2px solid color-mix(in srgb,var(--dmd,#ff9a3c) 35%,#2a1a10);box-shadow:inset 0 0 0 1px #000,inset 0 0 22px #000,0 0 0 3px #0a0503,0 6px 18px #000a,0 0 18px color-mix(in srgb,var(--dmd,#ff9a3c) 25%,transparent);color:var(--dmd,#ff9a3c);overflow:hidden}
+.pndmd::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.6) 38%,transparent 40%);background-size:3px 3px;pointer-events:none;z-index:2}
+.pndmd::after{content:"";position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(#ffffff14,transparent);pointer-events:none;z-index:3}
+.pnTop{display:flex;align-items:center;gap:8px}
+#pnScore{flex:1;min-width:0;text-align:center;font:400 clamp(24px,7vw,36px)/1.05 "Archivo Black";letter-spacing:1.5px;font-variant-numeric:tabular-nums;text-shadow:0 0 4px var(--dmd,#ff9a3c),0 0 14px var(--dmd,#ff9a3c)}
+#pnScore.pop{animation:pnPop .25s ease-out}@keyframes pnPop{0%{transform:scale(1.12);filter:brightness(1.6)}100%{transform:none}}
+.pnBalls{display:flex;gap:4px;width:56px;align-items:center}.pnBalls i{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;opacity:.3}.pnBalls i.on{background:currentColor;opacity:1;box-shadow:0 0 6px currentColor}.pnBalls b{font:800 10px Archivo}
+.pnX{width:56px;text-align:right;font:400 18px/1 "Archivo Black";text-shadow:0 0 8px currentColor}.pnX small{display:block;font:800 8px/1.3 Archivo;letter-spacing:1px;opacity:.7}
+.pnBot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;font:800 10px/1 Archivo;letter-spacing:1px;white-space:nowrap}
+.pnw{display:flex;gap:3px}.pnw i{font:400 12px/1 "Archivo Black";font-style:normal;width:17px;height:18px;display:grid;place-items:center;border:1.5px solid currentColor;border-radius:4px;opacity:.28}.pnw i.on{opacity:1;background:var(--dmd,#ff9a3c);border-color:var(--dmd,#ff9a3c);color:#140904;box-shadow:0 0 8px var(--dmd,#ff9a3c)}
+.pnChips{display:flex;gap:4px;align-items:center;overflow:hidden}.pnChips em{font-style:normal;padding:3px 5px;border-radius:4px;border:1.5px solid currentColor}.pnChips em.hot{animation:pnBlink .6s steps(2) infinite;box-shadow:0 0 8px currentColor}
+@keyframes pnBlink{50%{opacity:.4}}
+.pnHi{opacity:.65}
+.pnMsg{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:4px 10px;background:#120803;font:400 clamp(15px,4.6vw,22px)/1.1 "Archivo Black";letter-spacing:1px;text-shadow:0 0 10px currentColor;z-index:1}
+.pnMsg.on{display:grid;animation:pnMsgIn .3s ease-out}.pnMsg.on span{animation:pnBlink .5s steps(2) 3}
+@keyframes pnMsgIn{0%{clip-path:inset(0 50% 0 50%)}100%{clip-path:inset(0)}}
 .pnrank{width:100%;max-width:420px;background:rgba(0,0,0,.2);border-radius:16px;padding:12px 14px;margin:0 0 12px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline}
 .pnrank b{font:400 22px "Archivo Black"}.pnrank span{font-weight:800;opacity:.85}.pnrank small{grid-column:1/-1;opacity:.75;font-weight:700;font-size:12px}
 .pnbar{grid-column:1/-1;height:10px;border-radius:5px;background:rgba(0,0,0,.3);overflow:hidden;margin:6px 0 2px}.pnbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd76a,#ff8f5a);border-radius:5px}
@@ -444,7 +456,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 <section class="screen" id="pin">
   <div id="pnMenu"></div>
   <div id="pnPlay" style="display:none"><canvas id="pnCanvas"></canvas>
-    <div id="pnHud"><button class="icon" id="pnPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><div class="pndmd"><div id="pnScore">0</div><div id="pnInfo"></div></div></div>
+    <div id="pnHud"><button class="icon" id="pnPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><div class="pndmd"><div class="pnTop"><div class="pnBalls" id="pnBalls"></div><div id="pnScore">0</div><div class="pnX" id="pnX"></div></div><div class="pnBot" id="pnInfo"></div><div class="pnMsg" id="pnMsg"></div></div></div>
   </div>
 </section>
 
@@ -3109,9 +3121,9 @@ function start(ti){const T=TABLES[ti];G={T,ti,score:0,ball:1,balls:[],bx:1,word:
   saveT:0,ramps:0,combo:0,comboT:0,bump:0,spins:0,extra:0,xbGot:false,msg:'',msgT:0,flash:{},fl:T.flippers.map(f=>({a:f.side<0?.52:Math.PI-.52,w:0})),plunge:0,state:'lane',drainT:0,tgt:T.targets.map(()=>1),
   spin:T.spinners.map(()=>({a:0,w:0})),bumpT:T.bumpers.map(()=>0),slingT:T.slings.map(()=>0),t:0,bonusLetters:0,jackpot:0,over:false,shake:0};
   G.balls.push(newBall(19.0,38.6));show('pin');menu.style.display='none';play.style.display='';resize();hud();say('Pull the plunger! Hold SPACE or hold the screen',3);
-  if(DASH.music)DASH.music.start(T.bpm,ti*31+7,T.style);cancelAnimationFrame(raf);last=performance.now();acc=0;paused=false;raf=requestAnimationFrame(loop);
+  play.style.setProperty('--dmd',T.th.dmd);lastS=-1;lastM='';lastH='';cancelAnimationFrame(raf);last=performance.now();acc=0;paused=false;raf=requestAnimationFrame(loop);
   D.played=D.played||{};D.played[T.id]=1}
-function quit(){cancelAnimationFrame(raf);if(DASH.music)DASH.music.stop();G=null;play.style.display='none';menu.style.display='';renderMenu()}
+function quit(){cancelAnimationFrame(raf);G=null;play.style.display='none';menu.style.display='';renderMenu()}
 function say(t,s=2){G.msg=t;G.msgT=s;hud()}
 function add(n){G.score+=n*(G.mbOn?2:1);if(!G.xbGot&&G.score>=G.T.xball){G.xbGot=true;G.extra++;say('EXTRA BALL!',2.5);blip(880,.4,'triangle',.08,2);ACHgot('xb')}}
 
@@ -3176,7 +3188,7 @@ function drained(b){G.balls=G.balls.filter(x=>x!==b);
 function endBall(){const bonus=(G.bonusLetters*1000+G.ramps*2000+G.bump*50)*G.bx;G.score+=bonus;say(`BONUS ${fmt(bonus)}  (×${G.bx})`,2.6);blip(200,.5,'triangle',.06,.5);G.state='bonus';G.drainT=2.4;G.bonusLetters=0;G.bx=1;G.combo=0}
 function nextBall(){if(G.extra>0){G.extra--;say('SHOOT AGAIN',2)}else G.ball++;if(G.ball>3)return gameOver();G.balls=[newBall(19.0,38.6)];G.state='lane';G.saveT=0;G.mbLit=G.mbLit&&false;hud()}
 function ACHgot(id){if(D.ach[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;D.ach[id]=Date.now();D.xp+=a.xp;G&&(G.newAch=(G.newAch||[]).concat(a));toast(`🏆 ${a.name} · +${a.xp} XP`);saveD()}
-function gameOver(){G.over=true;G.state='over';if(DASH.music)DASH.music.stop();const T=G.T,s=G.score,r0=rankOf(D.xp);
+function gameOver(){G.over=true;G.state='over';const T=G.T,s=G.score,r0=rankOf(D.xp);
   D.games++;D.st.score+=s;D.st.best=Math.max(D.st.best,s);D.st.bump+=G.bump;const best=s>(D.hi[T.id]||0);if(best)D.hi[T.id]=s;
   ACHgot('first');[10,50,200].forEach(n=>D.games>=n&&ACHgot('g'+n));[100000,500000,1000000,5000000,20000000].forEach(n=>s>=n&&ACHgot('s'+n));if(s>=2e6)ACHgot('m_'+T.id);
   if(G.bump>=100)ACHgot('bump100');if(G.spins>=200)ACHgot('spin200');if(D.st.score>=1e7)ACHgot('total10m');if(D.st.score>=1e8)ACHgot('total100m');if(TABLES.every(t=>D.played&&D.played[t.id]))ACHgot('allTables');
@@ -3248,9 +3260,15 @@ function draw(){const c=cx,T=G.T,cam=LY.cam,th=T.th;c.setTransform(DPR,0,0,DPR,0
 
 /* ---------- HUD ---------- */
 let lastH='';
-function hud(){if(!G)return;const T=G.T;$('#pnScore').textContent=fmt(G.score);
-  $('#pnInfo').innerHTML=G.msgT>0?`<b>${esc(G.msg)}</b>`:`BALL ${Math.min(G.ball,3)}/3${G.extra?' +'+G.extra:''} · ×${G.bx} · <span class="pnw">${T.word.split('').map((ch,i)=>`<i class="${G.word[i]?'on':''}">${ch}</i>`).join('')}</span>${G.mbOn?' · MULTIBALL':G.mbLit?' · MB LIT':''}`}
-function hudTick(){const k=`${G.score}|${G.msgT>0}|${G.word.join('')}|${G.bx}|${G.ball}|${G.extra}|${G.mbOn}|${G.mbLit}`;if(k!==lastH){lastH=k;hud()}}
+let lastS=-1,lastM='';
+function hud(){if(!G)return;const T=G.T,sc=$('#pnScore');sc.textContent=fmt(G.score);
+  if(G.score!==lastS){if(lastS>=0&&G.score>lastS){sc.classList.remove('pop');void sc.offsetWidth;sc.classList.add('pop')}lastS=G.score}
+  const left=Math.max(0,4-G.ball);$('#pnBalls').innerHTML=[0,1,2].map(i=>`<i class="${i<left?'on':''}"></i>`).join('')+(G.extra?`<b>+${G.extra}</b>`:'');
+  $('#pnX').innerHTML=`×${G.bx}<small>BONUS</small>`;
+  const ch=[];if(G.mbOn)ch.push('<em class="hot">MULTIBALL</em>');else if(G.mbLit)ch.push('<em class="hot">MB LIT</em>');if(G.saveT>0&&G.state==='play')ch.push('<em>SAVE</em>');
+  $('#pnInfo').innerHTML=`<span class="pnw">${T.word.split('').map((c,i)=>`<i class="${G.word[i]?'on':''}">${c}</i>`).join('')}</span><span class="pnChips">${ch.join('')}</span><span class="pnHi">HI ${fmt(D.hi[T.id]||0)}</span>`;
+  const m=$('#pnMsg'),on=G.msgT>0;if(on&&G.msg!==lastM){m.innerHTML=`<span>${esc(G.msg)}</span>`;m.classList.remove('on');void m.offsetWidth}m.classList.toggle('on',on);lastM=on?G.msg:''}
+function hudTick(){const k=`${G.score}|${G.msgT>0}|${G.msg}|${G.word.join('')}|${G.bx}|${G.ball}|${G.extra}|${G.mbOn}|${G.mbLit}|${G.saveT>0&&G.state==='play'}`;if(k!==lastH){lastH=k;hud()}}
 
 /* ---------- input ---------- */
 const KM={ArrowLeft:'L',z:'L',Z:'L',ShiftLeft:'L',KeyZ:'L',ArrowRight:'R','/':'R',m:'R',M:'R',ShiftRight:'R',' ':'P',ArrowDown:'P',Enter:'P'};
