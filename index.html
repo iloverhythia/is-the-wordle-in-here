@@ -88,8 +88,63 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .newb{display:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(0,0,0,.25);font-weight:800;font-size:14px}
 .newb svg{width:18px;height:18px}
 .inf .newb{display:flex}.inf .timer{display:none}
-.card{margin-top:clamp(36px,15vh,150px);width:min(100%,370px);color:#111;padding:22px 18px 20px;display:flex;align-items:center;gap:12px;clip-path:var(--torn);
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='120' filter='url(%23p)'/%3E%3C/svg%3E"),linear-gradient(180deg,color-mix(in srgb,var(--card),#fff 30%),var(--card) 55%,color-mix(in srgb,var(--card),#000 4%));background-size:220px 120px,100% 100%}
+.card{margin-top:clamp(36px,15vh,150px);width:min(100%,370px);color:#111;padding:22px 18px 20px;display:flex;align-items:center;gap:12px;position:relative;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--cardc),#fff 30%),var(--cardc) 55%,color-mix(in srgb,var(--cardc),#000 4%))}
+:root{--cardc:var(--card)}
+.card.dark{color:#f4f4f4}
+.cs-torn{clip-path:var(--torn);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='120' filter='url(%23p)'/%3E%3C/svg%3E"),linear-gradient(180deg,color-mix(in srgb,var(--cardc),#fff 30%),var(--cardc) 55%,color-mix(in srgb,var(--cardc),#000 4%))!important;background-size:220px 120px,100% 100%!important}
+.cs-ticket{padding:18px 22px;-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.cs-clean{border-radius:18px;padding:18px}
+.cs-sticker{border-radius:22px;padding:18px;box-shadow:0 0 0 5px #fff;transform:rotate(-1.5deg)}
+.cs-comic{border-radius:8px;padding:18px;border:3px solid #111;box-shadow:5px 5px 0 #111;background:radial-gradient(rgba(0,0,0,.13) 1px,transparent 1.6px) 0 0/7px 7px,var(--cardc)!important}
+.cs-note{border-radius:4px;padding:18px 18px 18px 34px;transform:rotate(-1deg);color:#1a2a4a;background:linear-gradient(90deg,transparent 22px,#ff8a8a 22px 24px,transparent 24px),repeating-linear-gradient(transparent 0 17px,#9cc3e6aa 17px 18px),#fffef6!important}
+.cs-pixel{padding:20px;clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));box-shadow:inset 0 0 0 4px rgba(0,0,0,.75);background:var(--cardc)!important}
+.cs-wood{border-radius:12px;padding:18px;color:#fff4e0;text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.25);background:radial-gradient(ellipse 20% 8% at 70% 40%,#5a2f1255,transparent 70%),repeating-linear-gradient(92deg,transparent 0 7px,#5a2f1233 7px 9px,transparent 9px 15px),linear-gradient(#b67a45,#94592c)!important}
+.cs-chalk{border-radius:6px;padding:16px;color:#f4f4ef;text-shadow:0 0 1px #fff;border:7px solid #9a6a3a;box-shadow:inset 0 0 20px rgba(0,0,0,.4);background:radial-gradient(circle at 30% 30%,#41504a,#2a3430)!important}
+.cs-neon{border-radius:14px;padding:18px;color:#9ffcff;text-shadow:0 0 8px #2ef0ff;border:2px solid #ff5fd2;box-shadow:0 0 14px #ff5fd2,inset 0 0 14px #ff5fd288;background:#140f26!important}
+.cs-gold{border-radius:10px;padding:18px;color:#4a3000;box-shadow:inset 0 0 0 2px #fff7,inset 0 0 0 5px #b8860b;background:linear-gradient(135deg,#fff3b0,#f5c542 40%,#c9951c 70%,#f8dc7a)!important}
+.cs-glass{border-radius:18px;padding:18px;color:#fff;border:1px solid rgba(255,255,255,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:rgba(255,255,255,.16)!important}
+.pv .card{width:126px;margin:0;padding:9px 8px;gap:6px;font-size:0}.pv .card .ava{width:28px;height:28px}.pv .card .w{font-size:6.5px}.pv .card .s{font-size:10.5px}
+.pv .card.cs-note{padding-left:16px;background:linear-gradient(90deg,transparent 10px,#ff8a8a 10px 11px,transparent 11px),repeating-linear-gradient(transparent 0 8px,#9cc3e6aa 8px 9px),#fffef6!important}.pv .card.cs-chalk{border-width:4px}
+/* word games */
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;width:100%}
+.gcard{text-align:left;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:16px;background:rgba(255,255,255,.1);border:2px solid transparent;min-height:132px}
+.gcard:hover{border-color:rgba(255,255,255,.25)}
+.gcard .t{--s:38px;font-size:15px}.gcard b{font:400 16px/1.1 "Archivo Black"}.gcard span{font-size:12.5px;opacity:.8;line-height:1.3}.gcard i{font-style:normal;font-size:12px;font-weight:800;opacity:.75;margin-top:auto}
+.mgtitle{flex:1;text-align:center;font:400 18px "Archivo Black";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .cardwrap{margin-top:14px}
+.mgbody{width:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0;margin-top:10px;overflow-y:auto}
+.mgword{font:400 clamp(28px,9vw,44px)/1.1 "Archivo Black";letter-spacing:.06em;text-align:center;word-break:break-all}
+.mgsub{opacity:.85;font-weight:700;text-align:center}
+.mgmsg{height:24px;font:800 15px Archivo;text-align:center;white-space:nowrap}
+.mgmsg span{display:inline-block;animation:floatup calc(2s * var(--sp)) cubic-bezier(.22,.61,.36,1) forwards;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mgmsg .bad{color:#ff9d9d}
+.mgform{display:flex;gap:8px;width:100%;margin:6px 0 4px}
+.mgform input{flex:1;min-width:0;min-height:52px;border-radius:12px;border:0;padding:0 14px;font:400 20px "Archivo Black";letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.25);color:#fff;outline:none}
+.mgform input::placeholder{text-transform:none;letter-spacing:0;font:700 15px Archivo;color:rgba(255,255,255,.5)}
+.mgform input:focus{box-shadow:0 0 0 3px var(--enter)}
+.mgform button{min-width:92px;border-radius:12px;background:var(--enter);color:#1d1b3a;font:400 16px "Archivo Black"}
+.hist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:110px;overflow:auto;width:100%}
+.hist span{background:rgba(0,0,0,.2);border-radius:8px;padding:3px 8px;font-weight:800;font-size:13px}
+.cw{display:flex;flex-direction:column;gap:5px}.cwr{display:flex;gap:5px}
+.cwc{width:46px;height:46px;border-radius:8px;display:grid;place-items:center;font:400 22px "Archivo Black";background:rgba(0,0,0,.2);border:2px solid rgba(255,255,255,.14)}
+.cwc.g,.kb .g{background:#2fb58a;border-color:#2fb58a;color:#fff}.cwc.y,.kb .y{background:#e2b53f;border-color:#e2b53f;color:#2a1d00}.cwc.x,.kb .x{background:#3a3753;border-color:#3a3753;color:#aaa}
+.kb{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:360px}
+.kb span,.kb button{min-width:28px;height:34px;padding:0 4px;border-radius:6px;background:rgba(255,255,255,.18);font-weight:800;display:grid;place-items:center;font-size:14px}
+.kb.big2 button{min-width:36px;height:42px;font-size:16px}.kb button:disabled{cursor:default}
+.ws{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,360px)}
+.ws b{aspect-ratio:1;display:grid;place-items:center;font:800 clamp(13px,3.6vw,17px) Archivo;border-radius:6px;background:rgba(255,255,255,.1);cursor:pointer}
+.ws b.f{background:rgba(47,181,138,.55)}.ws b.sel{background:var(--enter);color:#1d1b3a}
+.lgrid{display:grid;grid-template-columns:repeat(4,auto);gap:8px}
+.hive{display:flex;flex-direction:column;align-items:center;gap:6px}.hive>div{display:flex;gap:8px;align-items:center}
+.rain{position:relative;width:100%;flex:1;min-height:260px;border-radius:14px;background:rgba(0,0,0,.16);overflow:hidden}
+.rain span{position:absolute;font:400 17px "Archivo Black";background:var(--card);color:#14201f;padding:4px 9px;border-radius:8px;transform:translateX(-50%);box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .25s,opacity .25s}
+.rain span.pop{transform:translateX(-50%) scale(1.5);opacity:0}
+.two{display:flex;gap:10px;width:100%}.two button{flex:1;min-height:64px;border-radius:14px;font:400 20px "Archivo Black";background:#2fb58a;color:#fff;box-shadow:0 5px 0 #1f8566}.two button.fk{background:#e2615a;box-shadow:0 5px 0 #a8403a}
+.two button:active{transform:translateY(3px);box-shadow:none}
+.lad{display:flex;flex-direction:column;align-items:center;gap:5px}
+.abc{display:flex;flex-direction:column;gap:8px;width:100%}.abc button{min-height:50px;border-radius:12px;background:rgba(255,255,255,.14);font:400 18px "Archivo Black";position:relative}
+.abc button small{position:absolute;left:14px;top:50%;transform:translateY(-50%);font:800 12px Archivo;opacity:.5}.abc button.done{background:rgba(47,181,138,.5);opacity:.6}
 .card .ava{width:66px;height:66px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .card .w{font:800 15px/1.05 Archivo;letter-spacing:0}
 .card .s{font:400 clamp(24px,7.4vw,32px)/1 "Archivo Black";font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-block;transform-origin:left center}
@@ -194,7 +249,8 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 <!-- MODES -->
 <section class="screen" id="modes"><div class="col">
   <div class="head"><button class="back" data-go="menu">‹ Back</button><h2>Game mode</h2></div>
-  <div id="modeList" style="width:100%"></div>
+  <div class="scroll"><div id="modeList" style="width:100%"></div>
+  <h3 style="font:400 20px 'Archivo Black';margin:10px 0 12px;opacity:1">Word games</h3><div class="ggrid" id="gameList"></div></div>
 </div></section>
 
 <!-- STATS -->
@@ -235,7 +291,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
     <div class="timer" id="timer">01:00</div>
     <button class="newb" id="newBtn" aria-label="New letters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 1 0 17.7 17M20 4v7h-7"/></svg>New letters</button>
   </div>
-  <div class="cardwrap" id="cardwrap"><div class="card">
+  <div class="cardwrap" id="cardwrap"><div class="card" data-card>
     <div class="ava" id="gameAva"></div>
     <div><div class="w" id="wordsLbl">WORDS: 0</div><div class="s" id="scoreLbl">SCORE: 0000</div></div>
   </div></div>
@@ -249,10 +305,20 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
   <div class="hint" id="kbHint"><kbd>A–Z</kbd> type letters · <kbd>Enter</kbd> submit · <kbd>Backspace</kbd> delete · <kbd>Space</kbd> shuffle · <kbd>Esc</kbd> clear</div>
 </div></section>
 
+<!-- WORD GAMES -->
+<section class="screen" id="mini"><div class="col">
+  <div class="top"><button class="icon" id="mgQuit" aria-label="Back to games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="mgtitle" id="mgTitle"></div><div class="timer" id="mgTimer">01:00</div></div>
+  <div class="cardwrap" id="mgCard"><div class="card" data-card><div class="ava" id="mgAva"></div><div><div class="w" id="mgLbl">WORDS: 0</div><div class="s" id="mgScore">SCORE: 0000</div></div></div></div>
+  <div class="mgbody" id="mgBody"></div>
+  <div class="mgmsg" id="mgMsg"></div>
+  <form class="mgform" id="mgForm" autocomplete="off"><input id="mgIn" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your word"><button>Enter</button></form>
+</div></section>
+
 <div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="words.js"></script>
+<script src="games.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -423,11 +489,13 @@ applyAnim();
 const blank=()=>({played:0,best:0,bestWords:0,total:0,words:0,longest:'',fulls:0,last:[]});
 const stats=load('wr-stats',{});
 MODES.forEach(m=>{stats[m.id]=Object.assign(blank(),stats[m.id]||{})});
-const newProfile=()=>({v2:1,inf:{total:0,score:0,seed:null,letters:null,found:[]},xp:0,level:1,coins:100,v3:1,owned:['antique','wood','dusk','teal','meadow'],tile:'antique',theme:'dusk',eq:{hat:null,glasses:null,face:null,neck:null},
+stats.mg=stats.mg||{};
+const newProfile=()=>({v2:1,inf:{total:0,score:0,seed:null,letters:null,found:[]},xp:0,level:1,coins:100,v3:1,cardStyle:'cs-torn',cardColor:'cc-theme',owned:['antique','wood','dusk','teal','meadow','cs-torn','cs-ticket','cc-theme'],tile:'antique',theme:'dusk',eq:{hat:null,glasses:null,face:null,neck:null},
   av:{skin:SKIN[2],face:'oval',eyes:'dot',mouth:'smirk',hair:'messy',hairColor:HAIRC[1],shirt:PAL[1],bg:PAL[5],top:'hoodie',pattern:'dots',cheeks:false}});
 const prof=load('wr-profile',newProfile());
 const saveP=()=>save('wr-profile',prof);
-['teal','dusk','antique'].forEach(x=>{if(!prof.owned.includes(x))prof.owned.push(x)});
+prof.cardStyle=prof.cardStyle||'cs-torn';prof.cardColor=prof.cardColor||'cc-theme';
+['teal','dusk','antique','cs-torn','cs-ticket','cc-theme'].forEach(x=>{if(!prof.owned.includes(x))prof.owned.push(x)});
 if(!prof.v3){prof.theme='dusk';prof.tile='antique';prof.v3=1}
 if(!prof.v2){if(prof.theme==='meadow')prof.theme='teal';prof.v2=1}
 prof.av=Object.assign({top:'hoodie',pattern:'solid'},prof.av);if(!prof.v4){if(prof.av.face==='round')prof.av.face='oval';prof.v4=1}
@@ -486,13 +554,17 @@ function renderMenu(){
     <div class="money">${COIN}${prof.coins}</div>`;
 }
 function renderModes(){
+  renderGames();
   $('#modeList').innerHTML=MODES.map(m=>`<button class="mode" data-mode="${m.id}"><div class="t">${m.badge}</div><div><b>${m.name}</b><span>${m.desc}</span></div><div class="best">${m.inf?'Total words':'Best'}<br><b style="font-size:16px">${m.inf?prof.inf.total:stats[m.id].best}</b></div></button>`).join('');
 }
+function renderGames(){$('#gameList').innerHTML=GAMES.games.map(g=>`<button class="gcard" data-game="${g.id}"><div class="t">${g.icon}</div><b>${g.name}</b><span>${g.desc}</span><i>Best ${(stats.mg[g.id]||{}).best||0}</i></button>`).join('')}
+$('#gameList').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)GAMES.open(b.dataset.game)});
 $('#modeList').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)prepare(MODES.find(m=>m.id===b.dataset.mode))});
 
 let statTab='all';
 function renderStats(){
-  $('#statTabs').innerHTML=[{id:'all',name:'All'}].concat(MODES).map(m=>`<button role="tab" aria-selected="${statTab===m.id}" data-tab="${m.id}">${m.name}</button>`).join('');
+  $('#statTabs').innerHTML=[{id:'all',name:'All'}].concat(MODES,[{id:'games',name:'Word games'}]).map(m=>`<button role="tab" aria-selected="${statTab===m.id}" data-tab="${m.id}">${m.name}</button>`).join('');
+  if(statTab==='games'){$('#statBody').innerHTML=GAMES.games.map(g=>{const m=stats.mg[g.id]||{played:0,best:0};return `<div class="row"><div><b>${g.name}</b><small>${m.played} played</small></div><span class="v">${m.best}</span></div>`}).join('');return}
   const list=statTab==='all'?MODES.map(m=>stats[m.id]):[stats[statTab]];
   const sum=k=>list.reduce((a,s)=>a+s[k],0),max=k=>Math.max(...list.map(s=>s[k]));
   const longest=list.map(s=>s.longest).sort((a,b)=>b.length-a.length)[0]||'—';
@@ -521,10 +593,22 @@ $('#resetBtn').onclick=()=>modal(`<h2>Reset stats?</h2><p>This clears every scor
 $('#resetAll').onclick=()=>modal(`<h2>Reset everything?</h2><p>This clears stats, level, coins, your avatar and everything you bought.</p><button class="big" data-act="yesAll">Reset everything</button><button class="big ghost" data-act="close">Cancel</button>`);
 
 /* ---------- shop ---------- */
+const CARDS=[{id:'cs-torn',name:'Torn paper',price:0},{id:'cs-ticket',name:'Ticket',price:0},{id:'cs-clean',name:'Clean',price:80},{id:'cs-sticker',name:'Sticker',price:120},
+ {id:'cs-note',name:'Notebook',price:150},{id:'cs-comic',name:'Comic',price:180},{id:'cs-pixel',name:'Pixel',price:200,lv:2},{id:'cs-wood',name:'Wood plank',price:250,lv:2},
+ {id:'cs-chalk',name:'Chalkboard',price:300,lv:3},{id:'cs-glass',name:'Glass',price:350,lv:3},{id:'cs-neon',name:'Neon',price:500,lv:4},{id:'cs-gold',name:'Gold foil',price:800,lv:6}];
+const CARDC=[{id:'cc-theme',name:'Theme',price:0},{id:'cc-white',name:'White',c:'#fbfbf8',price:40},{id:'cc-cream',name:'Cream',c:'#fbf1d8',price:40},{id:'cc-mint',name:'Mint',c:'#bfe3dc',price:40},
+ {id:'cc-sky',name:'Sky',c:'#bcdcf7',price:60},{id:'cc-pink',name:'Pink',c:'#ffd1e0',price:60},{id:'cc-lemon',name:'Lemon',c:'#fff1a8',price:60},{id:'cc-lilac',name:'Lilac',c:'#dcd2ff',price:60},
+ {id:'cc-peach',name:'Peach',c:'#ffd6b8',price:80},{id:'cc-coral',name:'Coral',c:'#ff9a85',price:100},{id:'cc-sage',name:'Sage',c:'#c9dbb2',price:100},{id:'cc-coal',name:'Charcoal',c:'#2b2b33',dark:1,price:150,lv:2}];
+const FIXED=['cs-wood','cs-chalk','cs-neon','cs-gold','cs-glass','cs-note'];
+const LISTS={acc:()=>ACC,tile:()=>TILES,theme:()=>THEMES,card:()=>CARDS,ccol:()=>CARDC};
+function cardClass(style,col){const cc=CARDC.find(x=>x.id===col)||CARDC[0];return 'card '+style+(cc.dark&&!FIXED.includes(style)?' dark':'')}
+function applyCard(){const cc=CARDC.find(x=>x.id===prof.cardColor)||CARDC[0];document.documentElement.style.setProperty('--cardc',cc.c||'var(--card)');
+  document.querySelectorAll('[data-card]').forEach(e=>e.className=cardClass(prof.cardStyle,prof.cardColor))}
+const miniCard=(style,col)=>{const cc=CARDC.find(x=>x.id===col)||CARDC[0];return `<div class="${cardClass(style,col)}" style="--cardc:${cc.c||'var(--card)'}"><div class="ava">${me()}</div><div><div class="w">WORDS: 3</div><div class="s">SCORE: 1200</div></div></div>`};
 let shopTab='acc',shopSlot='hat';
 function itemState(it,kind){
   const owned=it.price===0||prof.owned.includes(it.id);
-  const on=kind==='acc'?prof.eq[it.slot]===it.id:kind==='tile'?prof.tile===it.id:prof.theme===it.id;
+  const on=kind==='acc'?prof.eq[it.slot]===it.id:kind==='tile'?prof.tile===it.id:kind==='card'?prof.cardStyle===it.id:kind==='ccol'?prof.cardColor===it.id:prof.theme===it.id;
   if(on)return `<button class="equipped" data-eq="${it.id}" data-kind="${kind}">${kind==='acc'?'Take off':'Equipped'}</button>`;
   if(owned)return `<button class="equip" data-eq="${it.id}" data-kind="${kind}">${kind==='acc'?'Wear':'Use'}</button>`;
   if(it.lv&&prof.level<it.lv)return `<button class="lock" disabled>Level ${it.lv}</button>`;
@@ -532,12 +616,15 @@ function itemState(it,kind){
 }
 function renderShop(){
   $('#shopMoney').innerHTML=COIN+prof.coins;
-  $('#shopTabs').innerHTML=[['acc','Accessories'],['tile','Tiles'],['theme','Themes']].map(t=>`<button role="tab" aria-selected="${shopTab===t[0]}" data-stab="${t[0]}">${t[1]}</button>`).join('');
-  $('#shopSub').style.display=shopTab==='acc'?'':'none';
-  $('#shopSub').innerHTML=Object.entries(SLOTS).map(([k,v])=>`<button aria-selected="${shopSlot===k}" data-slot2="${k}">${v}</button>`).join('');
+  $('#shopTabs').innerHTML=[['acc','Accessories'],['tile','Tiles'],['theme','Themes'],['card','Cards']].map(t=>`<button role="tab" aria-selected="${shopTab===t[0]}" data-stab="${t[0]}">${t[1]}</button>`).join('');
+  $('#shopSub').style.display=shopTab==='acc'||shopTab==='card'?'':'none';
+  const subs=shopTab==='card'?{style:'Styles',colour:'Colours'}:SLOTS;if(shopTab==='card'&&!subs[shopSlot])shopSlot='style';if(shopTab==='acc'&&!SLOTS[shopSlot])shopSlot='hat';
+  $('#shopSub').innerHTML=Object.entries(subs).map(([k,v])=>`<button aria-selected="${shopSlot===k}" data-slot2="${k}">${v}</button>`).join('');
   let items;
   if(shopTab==='acc')items=ACC.filter(a=>a.slot===shopSlot).map(a=>{const eq=Object.assign({},prof.eq,{[a.slot]:a.id});
     return `<div class="item ${prof.eq[a.slot]===a.id?'eq':''}"><div class="pv">${avatarSVG(prof.av,eq,'avs')}</div><b>${a.name}</b>${itemState(a,'acc')}</div>`});
+  else if(shopTab==='card'&&shopSlot==='style')items=CARDS.map(t=>`<div class="item ${prof.cardStyle===t.id?'eq':''}"><div class="pv">${miniCard(t.id,prof.cardColor)}</div><b>${t.name}</b>${itemState(t,'card')}</div>`);
+  else if(shopTab==='card')items=CARDC.map(t=>`<div class="item ${prof.cardColor===t.id?'eq':''}"><div class="pv">${miniCard(FIXED.includes(prof.cardStyle)?'cs-torn':prof.cardStyle,t.id)}</div><b>${t.name}</b>${itemState(t,'ccol')}</div>`);
   else if(shopTab==='tile')items=TILES.map(t=>`<div class="item ${prof.tile===t.id?'eq':''}"><div class="pv"><div class="tiles">${'ABC'.split('').map(c=>`<div class="t" style="${tileStyle(t)}">${c}</div>`).join('')}</div></div><b>${t.name}</b>${itemState(t,'tile')}</div>`);
   else items=THEMES.map(t=>`<div class="item ${prof.theme===t.id?'eq':''}"><div class="pv" style="background:radial-gradient(120% 90% at 50% 35%,${t.hi},${t.bg} 50%,${t.bg2})"><div class="tiles"><div class="t" style="--s:30px;background:${t.slot};box-shadow:inset 0 3px 6px #0005"></div><div class="t" style="--s:30px;font-size:17px">A</div><div class="t" style="--s:30px;font-size:17px">B</div></div></div><b>${t.name}</b>${itemState(t,'theme')}</div>`);
   $('#shopGrid').innerHTML=items.join('');
@@ -546,15 +633,15 @@ $('#shop').addEventListener('click',e=>{
   const st=e.target.closest('[data-stab]'),sl=e.target.closest('[data-slot2]'),buy=e.target.closest('[data-buy]'),eq=e.target.closest('[data-eq]');
   if(st){shopTab=st.dataset.stab;sfx.tap();renderShop()}
   if(sl){shopSlot=sl.dataset.slot2;sfx.tap();renderShop()}
-  if(buy){const kind=buy.dataset.kind,list=kind==='acc'?ACC:kind==='tile'?TILES:THEMES,it=list.find(x=>x.id===buy.dataset.buy);
+  if(buy){const kind=buy.dataset.kind,list=LISTS[kind](),it=list.find(x=>x.id===buy.dataset.buy);
     if(prof.coins<it.price){toast(`Need ${it.price-prof.coins} more coins`);sfx.bad();return}
     prof.coins-=it.price;prof.owned.push(it.id);equip(it,kind,true);sfx.coin();toast(`Bought ${it.name}!`)}
-  if(eq){const kind=eq.dataset.kind,list=kind==='acc'?ACC:kind==='tile'?TILES:THEMES;equip(list.find(x=>x.id===eq.dataset.eq),kind);sfx.tap()}
+  if(eq){const kind=eq.dataset.kind,list=LISTS[kind]();equip(list.find(x=>x.id===eq.dataset.eq),kind);sfx.tap()}
 });
 function equip(it,kind,force){
   if(kind==='acc')prof.eq[it.slot]=(!force&&prof.eq[it.slot]===it.id)?null:it.id;
-  else if(kind==='tile')prof.tile=it.id;else prof.theme=it.id;
-  saveP();applyLook();renderShop();
+  else if(kind==='tile')prof.tile=it.id;else if(kind==='card')prof.cardStyle=it.id;else if(kind==='ccol')prof.cardColor=it.id;else prof.theme=it.id;
+  saveP();applyLook();applyCard();renderShop();
 }
 
 /* ---------- avatar creator ---------- */
@@ -695,7 +782,7 @@ function nextSet(){
   render(true);updCard();start();
 }
 $('#newBtn').onclick=()=>{if(G&&G.mode.inf&&G.running)nextSet()};
-function ptPop(p){const e=document.createElement('div');e.className='ptpop';e.textContent='+'+p;$('#cardwrap').appendChild(e);e.addEventListener('animationend',()=>e.remove())}
+function ptPop(p,sel='#cardwrap'){const e=document.createElement('div');e.className='ptpop';e.textContent='+'+p;$(sel).appendChild(e);e.addEventListener('animationend',()=>e.remove())}
 let raf;
 function countUp(){cancelAnimationFrame(raf);const from=G.shown,to=G.score,t0=performance.now();
   const el=$('#scoreLbl');
@@ -751,7 +838,8 @@ function finish(){
 }
 
 /* modal actions */
-sheet.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+const ACTS=[];
+sheet.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(ACTS.some(f=>f(a)))return;
   if(a==='close')close();
   if(a==='start'){close();$('#game').classList.remove('hide');start()}
   if(a==='quit'){clearInterval(G.timer);G=null;close();show('menu')}
@@ -761,7 +849,19 @@ sheet.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
   if(a==='yesAll'){MODES.forEach(m=>stats[m.id]=blank());save('wr-stats',stats);Object.keys(prof).forEach(k=>delete prof[k]);Object.assign(prof,newProfile());saveP();applyLook();close();toast('Everything reset')}
 });
 
-applyLook();renderMenu();
+function reward(score,count,beat){
+  const xp=Math.round(score/10)+count*5,coins=Math.floor(score/100)+count+5+(beat?25:0);
+  const lv0=prof.level,xp0=prof.xp;let bonus=0;prof.xp+=xp;prof.coins+=coins;
+  while(prof.xp>=need(prof.level)){prof.xp-=need(prof.level);prof.level++;bonus+=25*prof.level}
+  prof.coins+=bonus;saveP();
+  const sp=prof.level>lv0?0:xp0/need(prof.level)*100,ep=prof.xp/need(prof.level)*100;
+  setTimeout(()=>{const b=$('#rwBar');if(b)b.style.width=ep+'%';prof.level>lv0?sfx.level():sfx.coin()},400);
+  return `<div class="rew"><span>+${xp} XP</span><span>${COIN}+${coins+bonus}</span></div>${prof.level>lv0?`<div class="pill" style="margin-top:6px">Level up! Level ${prof.level} · ${COIN}+${bonus} bonus</div>`:''}
+    <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;margin:6px 0 14px"><span>Lv ${prof.level}</span><div class="bar" style="flex:1"><i id="rwBar" style="width:${sp}%"></i></div><span>${prof.xp}/${need(prof.level)}</span></div>`;
+}
+const GAMES=installGames({$,DICT,DLIST,COMMON:WORDS.common.split(' '),SEEDS,sfx,modal,close,show,toast,pad,fmt,me,settings,stats,SP,
+  saveStats:()=>save('wr-stats',stats),reward,ptPop,applyCard,paused:()=>veil.classList.contains('on'),later:(f,ms)=>setTimeout(f,ms),onAct:f=>ACTS.push(f)});
+applyLook();applyCard();renderMenu();
 }
 </script>
 </body>
