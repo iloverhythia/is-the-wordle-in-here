@@ -1958,7 +1958,7 @@ function step(){if(P.dead||P.won)return;simT+=DT;P.t+=DT;if(cur.lv.trig)applyGro
     else if(b.t==='T'){if(!b.used2&&P.x+.5>b.x+.5&&Math.abs(P.y+.5-(b.y+.5))<1.8){b.used2=1;if(!SIM)burst(P.x+.5,P.y+.5,'#6ec6ff',14);P.x=Math.max(P.x,b.tx);P.y=b.ty;P.vy=0;P.onG=false;if(!SIM)burst(P.x+.5,P.y+.5,'#ffa64d',14)}}
     else if(b.t==='p'){if(!b.used2&&P.x+.5>b.x-.1&&P.x+.5<b.x+1.1&&Math.abs(P.y-b.y)<.35&&P.grav===1&&P.mode!=='wave'&&P.mode!=='ship'){
         if(b.k==='b'){P.grav=-1;P.vy=6}else{P.vy=PADV*(b.k==='p'?.68:1)*P.grav}P.onG=false;b.used2=1;if(!SIM){burst(b.x+.5,b.y+.2,PADC[b.k],10);sfx.tap()}}}
-    else if(b.t==='o'){if(!b.used&&(pressed||hold&&m!=='ship'&&m!=='wave')&&Math.hypot(P.x+.5-b.cx,P.y+z/2-b.cy)<1.15){const k=b.k||'y';
+    else if(b.t==='o'){if(!b.used&&pressed&&Math.hypot(P.x+.5-b.cx,P.y+z/2-b.cy)<1.15){const k=b.k||'y';
         if(k==='d'){P.dash=DT;P.vy=0}else if(k==='b'){P.grav*=-1;P.vy=-P.grav*4}else if(k==='g'){P.grav*=-1;P.vy=JV*P.grav}else{P.vy=JV*ORB[k].v*P.grav}
         if(P.mode==='robot')P.boost=0;P.onG=false;b.used=true;pressT=-1;if(!SIM)burst(b.cx,b.cy,ORB[k].c,14)}}
     else if(b.t==='g'){if(!b.got&&Math.hypot(P.x+.5-b.cx,P.y+z/2-b.cy)<1.0){b.got=true;if(!SIM){burst(b.cx,b.cy,pal.card,16);sfx.good(4);hudGems()}}}
