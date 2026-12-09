@@ -197,9 +197,9 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .kb{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:360px}
 .kb span,.kb button{min-width:28px;height:34px;padding:0 4px;border-radius:6px;background:rgba(255,255,255,.18);font-weight:800;display:grid;place-items:center;font-size:14px}
 .kb.big2 button{min-width:36px;height:42px;font-size:16px}.kb button:disabled{cursor:default}
-.ws{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,360px)}
-.ws b{aspect-ratio:1;display:grid;place-items:center;font:800 clamp(13px,3.6vw,17px) Archivo;border-radius:6px;background:rgba(255,255,255,.1);cursor:pointer}
-.ws b.f{background:rgba(47,181,138,.55)}.ws b.sel{background:var(--enter);color:#1d1b3a}
+.ws{position:relative;width:min(100%,380px);touch-action:none;user-select:none;-webkit-user-select:none;--s:calc((min(100vw - 32px,380px) - 27px)/10)}
+.wsg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.wsg .t{width:100%;height:auto;aspect-ratio:1;cursor:pointer;font-size:calc(var(--s)*.5)}
+.wso{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .lgrid{display:grid;grid-template-columns:repeat(4,auto);gap:8px}
 .hive{display:flex;flex-direction:column;align-items:center;gap:6px}.hive>div{display:flex;gap:8px;align-items:center}
 .rain{position:relative;width:100%;flex:1;min-height:260px;border-radius:14px;background:rgba(0,0,0,.16);overflow:hidden}
@@ -518,25 +518,40 @@ G.push({id:'scramble',name:'Scramble',icon:'SC',desc:'Unscramble words against t
   onWord(w,c){if(w==='skip'){c.say('Skipped: '+U(this.ans),'bad');return this.next(c)}
     if(sameLetters(w,this.ans)&&DICT.has(w)){c.add(score(w,100));c.say(U(w)+' (+'+score(w,100)+')');this.next(c)}else c.say(U(w)+' doesn’t fit','bad')}});
 
-/* 4 Word Search */
+/* 4 Word Search: drag across the letters */
 G.push({id:'search',name:'Word Search',icon:'WS',desc:'Find 8 hidden words in a letter grid',time:180,input:false,
-  how:'Find the 8 listed words hidden in the grid. Tap the first letter, then the last letter of a word. Words run across, down or diagonally, forwards or backwards.',
+  how:'Find the 8 listed words hidden in the grid. Drag from the first letter to the last letter of a word (or tap both ends). Words run across, down or diagonally, forwards or backwards.',
   start(c){const N=10,g=Array(N*N).fill(''),words=[];const dirs=[[1,0],[0,1],[1,1],[-1,0],[0,-1],[-1,-1],[1,-1],[-1,1]];let tries=0;
     while(words.length<8&&tries<4000){tries++;const w=word(4,7);if(words.some(x=>x.w===w))continue;const [dx,dy]=pick(dirs),x0=Math.random()*N|0,y0=Math.random()*N|0;
       const ex=x0+dx*(w.length-1),ey=y0+dy*(w.length-1);if(ex<0||ey<0||ex>=N||ey>=N)continue;let ok=true;
       for(let i=0;i<w.length;i++){const k=(y0+dy*i)*N+x0+dx*i;if(g[k]&&g[k]!==w[i]){ok=false;break}}if(!ok)continue;
       const cells=[];for(let i=0;i<w.length;i++){const k=(y0+dy*i)*N+x0+dx*i;g[k]=w[i];cells.push(k)}words.push({w,cells,found:false})}
     for(let i=0;i<N*N;i++)if(!g[i])g[i]=pick('eeeeaaaiioonnrrttsslcdmphbgfyw'.split(''));
-    Object.assign(this,{N,g,words,sel:null,fcells:new Set()});this.draw(c)},
-  draw(c){c.label(`FOUND: ${this.words.filter(w=>w.found).length}/8`);
-    c.body.innerHTML=`<div class="ws">${this.g.map((ch,i)=>`<b data-i="${i}" class="${this.sel===i?'sel':''} ${this.fcells.has(i)?'f':''}">${U(ch)}</b>`).join('')}</div>
-    <div class="hist">${this.words.map(w=>`<span style="${w.found?'text-decoration:line-through;opacity:.5':''}">${U(w.w)}</span>`).join('')}</div>`},
-  onClick(e,c){const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;
-    if(this.sel==null){this.sel=i;W.sfx.tap();return this.draw(c)}
-    const a=this.sel;this.sel=null;const hit=this.words.find(w=>!w.found&&((w.cells[0]===a&&w.cells.at(-1)===i)||(w.cells[0]===i&&w.cells.at(-1)===a)));
-    if(hit){hit.found=true;hit.cells.forEach(k=>this.fcells.add(k));c.add(score(hit.w,100));c.say(U(hit.w)+' (+'+score(hit.w,100)+')');
-      if(this.words.every(w=>w.found)){this.draw(c);return c.later(()=>c.end('You found all 8 words!'),700)}}
-    else if(a!==i)c.say('Not a listed word','bad');this.draw(c)}});
+    Object.assign(this,{N,g,words,tapA:null,drag:null,cols:['#ff5f7e','#4dbbff','#5fe07a','#b07cff','#ff4d4d','#2fd6c3','#ff6fd8','#6f8cff']});
+    c.body.innerHTML=`<div class="ws"><div class="wsg">${g.map((ch,i)=>`<div class="t" data-i="${i}">${U(ch)}</div>`).join('')}</div><svg class="wso" viewBox="0 0 ${N} ${N}" aria-hidden="true"></svg></div><div class="hist" id="wsList"></div>`;
+    const el=c.body.querySelector('.ws');this.el=el;
+    const cellAt=e=>{const r=el.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*N);return x<0||y<0||x>=N||y>=N?null:y*N+x};
+    el.addEventListener('pointerdown',e=>{if(c.over)return;const i=cellAt(e);if(i==null)return;e.preventDefault();el.setPointerCapture(e.pointerId);this.drag={a:i,b:i,moved:false};W.sfx.tap();this.paint()});
+    el.addEventListener('pointermove',e=>{if(!this.drag)return;const i=cellAt(e);if(i==null||i===this.drag.b)return;this.drag.b=i;this.drag.moved=true;this.paint()});
+    const up=e=>{const d=this.drag;if(!d)return;this.drag=null;
+      if(!d.moved&&d.a===d.b){if(this.tapA==null||this.tapA===d.a){this.tapA=this.tapA===d.a?null:d.a;return this.paint()}d.a=this.tapA}
+      this.tapA=null;this.check(this.line(d.a,d.b),c)};
+    el.addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{this.drag=null;this.paint()});
+    this.paint();this.list(c)},
+  line(a,b){const N=this.N,ax=a%N,ay=a/N|0;let dx=b%N-ax,dy=(b/N|0)-ay;if(!dx&&!dy)return [a];
+    const ang=Math.round(Math.atan2(dy,dx)/(Math.PI/4)),sx=Math.round(Math.cos(ang*Math.PI/4)),sy=Math.round(Math.sin(ang*Math.PI/4));
+    let n=Math.max(Math.abs(dx),Math.abs(dy));const out=[];for(let k=0;k<=n;k++){const x=ax+sx*k,y=ay+sy*k;if(x<0||y<0||x>=N||y>=N)break;out.push(y*N+x)}return out},
+  check(cells,c){const key=cells.join(','),rev=cells.slice().reverse().join(',');
+    const hit=this.words.find(w=>!w.found&&(w.cells.join(',')===key||w.cells.join(',')===rev));
+    if(hit){hit.found=true;hit.col=this.cols[this.words.filter(w=>w.found).length-1];c.add(score(hit.w,100));c.say(U(hit.w)+' (+'+score(hit.w,100)+')');this.paint();this.list(c);
+      if(this.words.every(w=>w.found))c.later(()=>c.end('You found all 8 words!'),700)}
+    else{if(cells.length>1)c.say('Not a listed word','bad');this.paint()}},
+  paint(){const N=this.N,cap=(cells,col,op)=>{const a=cells[0],b=cells[cells.length-1];return `<line x1="${a%N+.5}" y1="${(a/N|0)+.5}" x2="${b%N+.5}" y2="${(b/N|0)+.5}" stroke="${col}" stroke-opacity="${op}" stroke-width=".78" stroke-linecap="round"/>`};
+    let s=this.words.filter(w=>w.found).map(w=>cap(w.cells,w.col,.55)).join('');
+    if(this.drag)s+=cap(this.line(this.drag.a,this.drag.b),'#fff',.45);else if(this.tapA!=null)s+=cap([this.tapA],'#fff',.45);
+    this.el.querySelector('.wso').innerHTML=s},
+  list(c){c.label(`FOUND: ${this.words.filter(w=>w.found).length}/8`);
+    c.body.querySelector('#wsList').innerHTML=this.words.map(w=>`<span style="${w.found?`text-decoration:line-through;opacity:.55;box-shadow:inset 0 -4px 0 ${w.col}`:''}">${U(w.w)}</span>`).join('')}});
 
 /* 5 Letter Grid: connect neighbouring letters */
 G.push({id:'grid',name:'Letter Grid',icon:'LG',desc:'Spell words by joining touching letters',time:120,input:true,
