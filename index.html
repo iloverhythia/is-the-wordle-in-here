@@ -3446,7 +3446,8 @@ function glyph(t){
 const scriptOf=t=>ALLS[glyph(t).sc];
 // invented letters: seeded strokes drawn once and cached
 const invCache={};
-function invImg(t){if(invCache[t])return invCache[t];let s=(t*2654435761)>>>0;const R=()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296};
+const invKeys=[];
+function invImg(t){if(invCache[t])return invCache[t];if(invKeys.length>400)delete invCache[invKeys.shift()];invKeys.push(t);let s=(t*2654435761)>>>0;const R=()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296};
   const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.strokeStyle='#fff';g.lineCap=g.lineJoin='round';g.lineWidth=9;
   const P=()=>[18+R()*60,14+R()*68];const n=2+Math.floor(R()*3);
   for(let i=0;i<n;i++){g.beginPath();const a=P();g.moveTo(...a);const k=R();if(k<.4){g.lineTo(...P())}else if(k<.8){const b=P(),e=P();g.quadraticCurveTo(...b,...e)}else{g.arc(48,48,12+R()*20,R()*6.3,R()*6.3+2+R()*3)}g.stroke()}
@@ -3464,7 +3465,7 @@ const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
 const NEG=-Infinity,lg=x=>x>0?Math.log10(x):NEG;
 const lgAdd=(a,b)=>a===NEG?b:b===NEG?a:a>b?a+Math.log10(1+10**(b-a)):b+Math.log10(1+10**(a-b));
 const lgSub=(a,b)=>b===NEG?a:b>=a?NEG:a+Math.log10(1-10**(b-a));
-const fixL=v=>typeof v==='number'&&!isNaN(v)?v:NEG;
+const LCAP=1e300,fixL=v=>typeof v==='number'&&!isNaN(v)&&v!==Infinity?Math.min(v,LCAP):NEG;
 function sufOf(e){if(e<SUF.length)return SUF[e];let n=e-SUF.length,len=2,cap=676;while(n>=cap&&len<6){n-=cap;len++;cap*=26}if(n>=cap)return null;let o='';for(let i=0;i<len;i++){o=String.fromCharCode(97+n%26)+o;n=Math.floor(n/26)}return o}
 function nf(n){return nfl(lg(n))}
 function nfl(l){if(l===NEG||l<-2)return '0';if(l<3){const v=10**l+1e-9;return v<100&&v%1>.05?v.toFixed(1):String(Math.floor(v))}
@@ -3486,6 +3487,8 @@ const UPS=[
  {id:'gold',name:'Golden Letters',icon:'🌟',max:20,b:5000,g:2,desc:l=>`${l}% → ${l+1}% chance a new letter is golden (earns ×5)`},
  {id:'off',name:'Night Shift',icon:'🌙',max:11,b:2000,g:2.5,desc:l=>`Earn while away for up to ${2+2*l}h → ${4+2*l}h`},
 ];
+// levels past this lose precision (n+1===n), which used to hang buy max
+const MAXLV=1e15;UPS.forEach(u=>{if(u.max>MAXLV)u.max=MAXLV});
 UPS.forEach(u=>{u.lb=Math.log10(u.b);u.lg=Math.log10(u.g);u.cost=l=>u.lb+l*u.lg});
 const LG125=Math.log10(1.25),LG15=Math.log10(1.5),LG23=Math.log10(2.3),LG5=Math.log10(5),LG4=Math.log10(4);
 const spawnGap=l=>Math.max(.25,4*.9**l),tapFill=l=>.15+.05*l,autoGap=l=>15*.88**(l-1);
@@ -3495,6 +3498,12 @@ const glyphTxt=t=>{const g=glyph(t);return g.inv?invName(t):g.ch};
 const fresh=()=>({lp:NEG,lrun:NEG,lall:NEG,lq:NEG,lv:NEG,lt:NEG,ls:NEG,pubs:0,trans:0,asc:0,auto:{},goals:{},words:{},nwords:0,longest:'',rushes:0,sold:0,rushUntil:0,B:[],up:{},max:-1,merges:0,spawned:0,quills:0,rewrites:0,best:0,fill:0,last:Date.now(),scr:0});
 let S=Object.assign(fresh(),load(KEY,{}));if(S.rb==null)S.rb=S.best;
 ['lp','lrun','lall','lq','lv','lt','ls'].forEach(k=>S[k]=fixL(S[k]));S.auto=S.auto||{};S.goals=S.goals||{};S.words=S.words||{};
+// repair a save broken by huge numbers: bad levels, letters or counters
+{const okN=v=>typeof v==='number'&&isFinite(v);const up={};for(const k in S.up||{}){const v=S.up[k];if(okN(v)&&v>0)up[k]=Math.min(Math.floor(v),1e15)}S.up=up;
+  for(const k of ['max','best','rb'])if(!okN(S[k]))S[k]=k==='max'?-1:0;for(const k of ['max','best','rb'])S[k]=Math.min(S[k],2e15);
+  for(const k of ['pubs','trans','asc','rewrites','merges','spawned','nwords','rushes','sold','fill','rushUntil','scr'])if(!okN(S[k]))S[k]=0;
+  S.B=Array.isArray(S.B)?S.B.map(o=>o&&okN(o.t)&&o.t>=0?{t:Math.min(Math.floor(o.t),2e15),g:!!o.g}:null):[];
+  if(Object.keys(S.words).length>5000)S.words=Object.fromEntries(Object.keys(S.words).slice(-5000).map(w=>[w,1]))}
 // older saves kept plain numbers (which could overflow into infinity)
 if('pts' in S){const ok=v=>typeof v==='number'&&isFinite(v);S.lp=ok(S.pts)?lg(S.pts):NEG;S.lrun=ok(S.run)?lg(S.run):S.lp;S.lall=ok(S.all)?lg(S.all):S.lp;S.lq=ok(S.quills)?lg(S.quills):S.quills==null&&'quills' in S?(S.rb-18)*Math.log10(1.6):NEG;S.fixPts=!ok(S.pts);delete S.pts;delete S.run;delete S.all;delete S.quills}
 const L=id=>S.up[id]||0;
@@ -3517,7 +3526,7 @@ function norm(){S.B.length=Math.max(S.B.length,slots());for(let i=0;i<S.B.length
 norm();
 
 /* ---------- actions ---------- */
-function gain(v){if(v===NEG)return;S.lp=lgAdd(S.lp,v);S.lrun=lgAdd(S.lrun,v);S.lall=lgAdd(S.lall,v)}
+function gain(v){if(v===NEG||isNaN(v))return;S.lp=fixL(lgAdd(S.lp,v));S.lrun=fixL(lgAdd(S.lrun,v));S.lall=fixL(lgAdd(S.lall,v))}
 function spawn(n=S.trans>=2?2:1){let ok=false;for(let k=0;k<n;k++)if(spawn1())ok=true;return ok}
 function spawn1(){norm();const free=[];for(let i=0;i<slots();i++)if(!S.B[i])free.push(i);if(!free.length)return false;
   let t=L('tier');if(Math.random()<L('luck')*.03)t++;const g=Math.random()<L('gold')*.01;
@@ -3539,7 +3548,8 @@ function buy1(id){const u=UPS.find(x=>x.id===id),l=L(id);if(l>=u.max)return fals
 // cost of n levels starting at level l (a geometric series), as a power of ten
 const costN=(u,l,n)=>n<=0?NEG:u.lb+l*u.lg+lgSub(n*u.lg,0)-Math.log10(u.g-1);
 function canBuy(id,budget=S.lp){const u=UPS.find(x=>x.id===id),l=L(id);if(l>=u.max||budget<u.cost(l))return 0;
-  let n=Math.floor(lgAdd(budget-u.cost(l)+Math.log10(u.g-1),0)/u.lg);n=Math.max(1,Math.min(n,u.max-l));while(n>1&&costN(u,l,n)>budget+1e-9)n--;return n}
+  let n=Math.floor(lgAdd(budget-u.cost(l)+Math.log10(u.g-1),0)/u.lg);if(!isFinite(n))n=u.max-l;n=Math.max(1,Math.min(n,u.max-l));if(costN(u,l,n)<=budget+1e-9)return n;
+  let lo=1,hi=n;for(let k=0;k<80&&hi-lo>1;k++){const m=Math.floor((lo+hi)/2);if(costN(u,l,m)<=budget+1e-9)lo=m;else hi=m}return lo}
 function buyN(id,n){const u=UPS.find(x=>x.id===id),l=L(id);const c=costN(u,l,n);if(n<1||c>S.lp+1e-9)return 0;S.lp=lgSub(S.lp,c);S.up[id]=l+n;return n}
 function afterBuy(ids){if(ids.includes('slot'))norm();if(ids.includes('tier')){const nt=L('tier');let n=0;S.B.forEach((o,i)=>{if(o&&o.t<nt){S.B[i]={t:nt,g:o.g};n++}});discover(nt);if(n)toast(`Better Ink! ${n} letter${n>1?'s':''} upgraded to <b>${glyphTxt(nt)}</b>`)}sfx.coin();render()}
 function buy(id){if(!buy1(id)){sfx.bad();return}afterBuy([id])}
@@ -3581,7 +3591,7 @@ const mileOn=mi=>S[LAYERS[mi.l].cnt]>=mi.n;
 function resetRun(){const keep={};if(S.pubs>=1)['spd','click','slot'].forEach(k=>keep[k]=L(k));if(S.pubs>=6)['auto','luck','jump','gold','off'].forEach(k=>keep[k]=L(k));
   if(S.asc>=2)keep.tier=Math.max(10,keep.tier||0);
   Object.assign(S,{lp:NEG,lrun:NEG,B:[],up:keep,fill:0,rb:0});norm();if(keep.tier)discover(keep.tier)}
-function doReset(k,quiet){const Ly=LAYERS[k],g=Ly.gain();if(g===NEG)return false;S[Ly.key]=lgAdd(S[Ly.key],g);S[Ly.cnt]++;
+function doReset(k,quiet){const Ly=LAYERS[k],g=Ly.gain();if(g===NEG)return false;S[Ly.key]=fixL(lgAdd(S[Ly.key],g));S[Ly.cnt]++;
   for(let j=0;j<k;j++)S[LAYERS[j].key]=NEG;resetRun();saveM();checkGoals();
   if(!quiet){sfx.level();toast(`${Ly.verb}! +${nfl(g)} ${Ly.cur}`);tab='board';render()}else if(on()&&tab==='board')renderBoard();return true}
 function rewrite(){doReset(0)}
@@ -3656,7 +3666,7 @@ function render(){if(!on())return;
   else if(tab==='abc'){const top=Math.max(0,S.max);let h=`<p class="mtip">You've discovered <b>${S.max+1}</b> letters. Each one adds +2% to everything you earn.</p>`;
     const lastSc=glyph(top).sc;
     for(let si=0;si<=Math.min(lastSc+1,ALLS.length-1);si++){const st=si<SCRIPTS.length?START[si]:si===SCRIPTS.length?NSCR:INV0,n=si<SCRIPTS.length?SCRIPTS[si][1].length:si===SCRIPTS.length?CJKN:Infinity;
-      const got=Math.max(0,Math.min(n,S.max+1-st)),show=Math.min(isFinite(n)?n:got+1,si>=SCRIPTS.length?got+1:n,300);
+      const got=Math.max(0,Math.min(n,S.max+1-st)),show=Math.min(isFinite(n)?n:got+1,si>=SCRIPTS.length?got+1:n,si>SCRIPTS.length?100:300);
       h+=`<div class="mabc"><b>${ALLS[si]}</b><small>${got}${isFinite(n)?' / '+n:''}</small><div>${Array.from({length:show},(_,k)=>{const t=st+k;return t<=S.max?tileHTML({t}):'<div class="mt q"><span>?</span></div>'}).join('')}${show<n&&got>=show?'<em>…</em>':''}</div></div>`}
     p.innerHTML=h}
   else if(tab==='re'){p.innerHTML=LAYERS.map((Ly,k)=>{const g=Ly.gain(),seen=k===0||S[LAYERS[k-1].cnt]>0||S[Ly.cnt]>0||g!==NEG;
