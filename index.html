@@ -51,7 +51,9 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .mode:hover{border-color:rgba(255,255,255,.25)}
 .mode b{display:block;font:400 20px "Archivo Black",sans-serif}
 .mode span{opacity:.8;font-size:14px}
-.mode .best{margin-left:auto;text-align:right;font-size:13px;opacity:.9;white-space:nowrap}
+.mode .best{margin-left:auto;text-align:right;font-size:13px;opacity:.9;flex:0 0 auto;max-width:30%;line-height:1.25;overflow-wrap:anywhere}
+.mode>div:nth-child(2){flex:1;min-width:0}.mode>div:nth-child(2) span{display:block;line-height:1.35}
+@media (max-width:380px){.mode{gap:10px;padding:12px}.mode b{font-size:17px}.mode span{font-size:12.5px}.mode .best{font-size:11.5px}.mode .t{transform:scale(.85);margin:-4px}}
 .mode .t{--s:52px;font-size:18px}
 .head{width:100%;display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .head h2{margin:0;flex:1}
@@ -85,7 +87,11 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .icon svg{width:22px;height:22px}
 .timer{font:400 15px "Archivo Black";background:rgba(0,0,0,.3);padding:8px 14px;border-radius:99px;font-variant-numeric:tabular-nums;min-width:76px;text-align:center}
 .infn{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}.infn button{flex:1;max-width:62px;padding:10px 0 8px;border-radius:12px;background:color-mix(in srgb,currentColor 9%,transparent);border:2px solid color-mix(in srgb,currentColor 18%,transparent);font-size:22px;font-weight:900;color:inherit;line-height:1}.infn button small{display:block;font-size:10px;font-weight:700;opacity:.7;margin-top:3px}.infn button.on{border-color:currentColor}.infn button:active{transform:scale(.95)}
-.infh{max-height:52vh;overflow:auto;text-align:left;margin:6px 0 10px;display:flex;flex-direction:column;gap:6px}.infh details{background:color-mix(in srgb,currentColor 7%,transparent);border-radius:12px;padding:8px 10px}.infh summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}.infh summary::-webkit-details-marker{display:none}
+.ihf{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.ihf input,.ihf select{min-height:40px;border-radius:10px;border:2px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:600 14px inherit;font-family:inherit;padding:0 10px;min-width:0}
+.ihf input{flex:1 1 150px}.ihf select{flex:1 1 120px}.ihn{display:flex;gap:4px;width:100%}.ihn button{flex:1;min-height:32px;border-radius:8px;font-weight:800;font-size:13px;color:inherit;background:color-mix(in srgb,currentColor 8%,transparent);border:2px solid transparent}.ihn button.on{border-color:currentColor}
+.ihdel{display:block;width:100%;margin-top:8px;min-height:36px;border-radius:9px;font-weight:800;font-size:13px;color:inherit;background:color-mix(in srgb,currentColor 8%,transparent)}.ihdel.all{margin-top:2px}.ihdel.arm{background:#e0533d;color:#fff}
+.ihc{font-size:12.5px;opacity:.75;margin:6px 0 0}.infw i.hit{outline:2px solid currentColor}
+.infh{max-height:46vh;overflow:auto;text-align:left;margin:6px 0 10px;display:flex;flex-direction:column;gap:6px}.infh details{background:color-mix(in srgb,currentColor 7%,transparent);border-radius:12px;padding:8px 10px}.infh summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}.infh summary::-webkit-details-marker{display:none}
 .infl{display:flex;gap:3px;flex-wrap:wrap}.infl b{width:24px;height:26px;display:grid;place-items:center;border-radius:5px;background:#f4ead2;color:#2a2010;font-size:14px}.infm{font-size:12px;opacity:.75}
 .infw{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}.infw p{width:100%;margin:0 0 4px;font-size:13px}.infw i{font-style:normal;font-size:12px;font-weight:700;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent)}.infw i.full{background:var(--gold,#ffd76a);color:#3a2a00}.infw em{font-size:13px;opacity:.7}
 .timer.low{background:var(--coral);color:#2a0d06;animation:tpulse 1s ease-in-out infinite}@keyframes tpulse{50%{transform:scale(1.07)}}
@@ -1118,11 +1124,35 @@ function infPick(){const I=prof.inf,cur=I.seed?I.letters.length:0;
     <button class="big ghost" data-act="infHist">Past sets (${infHist().length})</button>
     <button data-act="close" style="margin-top:10px;font-size:13px;font-weight:700;opacity:.55;min-height:32px">Back</button>`,true)}
 function infNew(n){infArchive();Object.assign(prof.inf,{seed:null,letters:null,found:[],len:n,setScore:0});saveP();close();prepare(Object.assign({},INFM(),{len:n}))}
-function infHistory(){const h=infHist(),day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
-  modal(`<h2>Past sets</h2>${h.length?'<p style="opacity:.8;font-size:14px">Tap a set to see the words you found.</p>':'<p>No past sets yet. When you get new letters, your old set shows up here.</p>'}
-    <div class="infh">${h.map(x=>{const best=x.f.reduce((a,w)=>w.length>a.length?w:a,'');return `<details><summary><span class="infl">${x.l.split('').map(c=>`<b>${c}</b>`).join('')}</span><span class="infm">${x.f.length} / ${x.n} words · ${day(x.d)}</span></summary>
-      <div class="infw"><p>Full word: <b>${x.s.toUpperCase()}</b>${best?` · Longest found: <b>${best.toUpperCase()}</b>`:''}</p>${x.f.length?[...x.f].sort((a,b)=>b.length-a.length||a.localeCompare(b)).map(w=>`<i class="${w.length===x.s.length?'full':''}">${w.toUpperCase()}</i>`).join(''):'<em>No words found</em>'}</div></details>`}).join('')}</div>
-    <button class="big ghost" data-act="infBack">Back</button>`,true)}
+const IHS={q:'',n:0,sort:'new'};
+const IHSORT=[['new','Newest'],['old','Oldest'],['found','Most words found'],['pct','Best % found'],['poss','Most possible words'],['long','Longest word found'],['pts','Highest score']];
+const ihPts=x=>x.f.reduce((a,w)=>a+(PTS[w.length]||0),0);
+function infHistory(){const h=infHist();
+  modal(`<h2>Past sets</h2>${h.length?`<div class="ihf"><input id="ihQ" type="search" placeholder="Search letters or words…" value="${IHS.q}" autocomplete="off" spellcheck="false">
+      <select id="ihS" aria-label="Sort">${IHSORT.map(([k,n])=>`<option value="${k}" ${IHS.sort===k?'selected':''}>${n}</option>`).join('')}</select>
+      <div class="ihn">${[0,6,7,8,9,10].map(n=>`<button data-ihn="${n}" class="${IHS.n===n?'on':''}">${n||'All'}</button>`).join('')}</div></div><p class="ihc" id="ihC"></p>`:'<p>No past sets yet. When you get new letters, your old set shows up here.</p>'}
+    <div class="infh" id="ihL"></div>
+    <button class="big ghost" data-act="infBack">Back</button>`,true);
+  if(!h.length)return;ihList();
+  $('#ihQ').oninput=e=>{IHS.q=e.target.value;ihList()};$('#ihS').onchange=e=>{IHS.sort=e.target.value;ihList()};
+  sheet.querySelector('.ihn').onclick=e=>{const b=e.target.closest('[data-ihn]');if(!b)return;IHS.n=+b.dataset.ihn;sheet.querySelectorAll('[data-ihn]').forEach(x=>x.classList.toggle('on',x===b));ihList()}}
+function ihList(){const day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});const q=IHS.q.trim().toLowerCase().replace(/[^a-z]/g,'');
+  const lw=x=>x.f.reduce((a,w)=>Math.max(a,w.length),0);
+  const key={new:x=>-x.d,old:x=>x.d,found:x=>-x.f.length,pct:x=>-(x.f.length/Math.max(1,x.n)),poss:x=>-x.n,long:x=>-lw(x),pts:x=>-ihPts(x)}[IHS.sort];
+  // a search matches the full word, any word you found, or letters the set contains
+  const has=(x)=>{if(!q)return true;if(x.s.includes(q)||x.f.some(w=>w.includes(q)))return true;const c={};for(const ch of x.l.toLowerCase())c[ch]=(c[ch]||0)+1;for(const ch of q){if(!c[ch])return false;c[ch]--}return true};
+  const list=infHist().filter(x=>(!IHS.n||x.l.length===IHS.n)&&has(x)).sort((a,b)=>key(a)-key(b)||b.d-a.d);
+  $('#ihC').textContent=list.length?`${list.length} set${list.length===1?'':'s'} · tap one to see its words`:'';
+  $('#ihL').onclick=ihDel;$('#ihL').innerHTML=list.length?list.map(x=>{const best=x.f.reduce((a,w)=>w.length>a.length?w:a,'');return `<details data-d="${x.d}"><summary><span class="infl">${x.l.split('').map(c=>`<b>${c}</b>`).join('')}</span><span class="infm">${x.f.length} / ${x.n} words (${Math.round(x.f.length/Math.max(1,x.n)*100)}%) · ${ihPts(x).toLocaleString('en-US')} pts · ${day(x.d)}</span></summary>
+      <div class="infw"><p>Full word: <b>${x.s.toUpperCase()}</b>${best?` · Longest found: <b>${best.toUpperCase()}</b>`:''}</p>${x.f.length?[...x.f].sort((a,b)=>b.length-a.length||a.localeCompare(b)).map(w=>`<i class="${w.length===x.s.length?'full':''}${q&&w.includes(q)?' hit':''}">${w.toUpperCase()}</i>`).join(''):'<em>No words found</em>'}<button class="ihdel" data-ihdel="${x.d}">🗑 Delete this set</button></div></details>`}).join('')+(list.length>1?`<button class="ihdel all" data-ihall="1">🗑 Delete ${list.length===infHist().length?'all':'these'} ${list.length} sets</button>`:''):'<p class="ihc">No sets match.</p>';
+  ihShown=list}
+let ihShown=[];
+// delete: the first tap arms the button, a second tap deletes
+function ihDel(e){const b=e.target.closest('.ihdel');if(!b)return;e.preventDefault();
+  if(!b.classList.contains('arm')){sheet.querySelectorAll('.ihdel.arm').forEach(x=>{x.classList.remove('arm');x.textContent=x.dataset.t});b.dataset.t=b.textContent;b.classList.add('arm');b.textContent='Tap again to delete';sfx.tap();return}
+  const gone=b.dataset.ihall?new Set(ihShown.map(x=>x.d)):new Set([+b.dataset.ihdel]);
+  prof.inf.hist=infHist().filter(x=>!gone.has(x.d));saveP();sfx.bad();toast(gone.size>1?`Deleted ${gone.size} sets`:'Set deleted');
+  if(!infHist().length){infHistory();return}const open=[...sheet.querySelectorAll('#ihL details[open]')].map(d=>d.dataset.d);ihList();open.forEach(d=>{const x=sheet.querySelector(`#ihL details[data-d="${d}"]`);if(x)x.open=true})}
 
 let statTab='all';
 function renderStats(){
