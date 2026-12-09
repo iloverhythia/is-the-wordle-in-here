@@ -171,6 +171,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .mghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;filter:drop-shadow(0 10px 14px #0008)}
 .mfloat{position:absolute;left:50%;top:10%;transform:translateX(-50%);font:800 14px Archivo;color:#ffd76a;text-shadow:0 1px 3px #000;pointer-events:none;animation:mFl .9s ease-out forwards;white-space:nowrap;z-index:3}
 @keyframes mFl{to{transform:translate(-50%,-34px);opacity:0}}
+.mbtns{display:flex;flex-direction:column;gap:5px;flex:none}.mbtns button{min-width:96px;min-height:44px;border-radius:12px;background:#ffd76a;color:#3a2a00;font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:0 8px}.mbtns button small{opacity:.75;font-size:11px}.mbtns button.mmax{min-height:30px;background:#7df0c4;color:#0d3a2c;font-size:12.5px}.mbtns button:disabled{background:rgba(255,255,255,.12);color:inherit;opacity:.6}
 .mtip{font-weight:700;font-size:13px;opacity:.8;text-align:center;margin:12px 4px 0;line-height:1.45}
 .mabc{background:rgba(0,0,0,.16);border-radius:14px;padding:10px;margin-top:8px}.mabc>b{font-size:15px}.mabc>small{float:right;font-weight:800;opacity:.75}
 .mabc>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;margin-top:8px}.mabc .mt{height:auto;aspect-ratio:1;border-radius:9px;cursor:default}.mabc .mt span{font-size:20px;margin:0}.mabc .mt sub{display:none}.mabc em{font-style:normal;align-self:center;opacity:.6}
@@ -3468,7 +3469,7 @@ const glyphTxt=t=>{const g=glyph(t);return g.inv?invName(t):g.ch};
 
 /* ---------- state ---------- */
 const fresh=()=>({pts:0,run:0,all:0,B:[],up:{},max:-1,merges:0,spawned:0,quills:0,rewrites:0,best:0,fill:0,last:Date.now(),scr:0});
-let S=Object.assign(fresh(),load(KEY,{}));
+let S=Object.assign(fresh(),load(KEY,{}));if(S.rb==null)S.rb=S.best;
 const L=id=>S.up[id]||0;
 const slots=()=>10+L('slot');
 const saveM=()=>{S.last=Date.now();save(KEY,S)};
@@ -3486,7 +3487,7 @@ function gain(v){S.pts+=v;S.run+=v;S.all+=v}
 function spawn(){norm();const free=[];for(let i=0;i<slots();i++)if(!S.B[i])free.push(i);if(!free.length)return false;
   let t=L('tier');if(Math.random()<L('luck')*.03)t++;const g=Math.random()<L('gold')*.01;
   const i=free[Math.floor(Math.random()*free.length)];S.B[i]={t,g};S.spawned++;discover(t);if(on())renderBoard(i,'spawn');return true}
-function discover(t){if(t<=S.max)return;const prevSc=S.max>=0?glyph(S.max).sc:-1;S.max=t;S.best=Math.max(S.best,t);
+function discover(t){S.rb=Math.max(S.rb||0,t);if(t<=S.max)return;const prevSc=S.max>=0?glyph(S.max).sc:-1;S.max=t;S.best=Math.max(S.best,t);
   const g=glyph(t);prof.coins+=2;let extra='';if(g.sc!==prevSc&&t>0){prof.coins+=50;extra=` · new alphabet: <b>${ALLS[g.sc]}</b>! ${COIN}+50`;sfx.level()}
   saveP();if(on()&&t>0)toast(`New letter <b>${g.inv?invName(t):g.ch}</b> (${ALLS[g.sc]}) ${COIN}+2${extra}`)}
 function merge(i,j){const a=S.B[i],b=S.B[j];if(!a||!b||a.t!==b.t||i===j)return false;
@@ -3498,10 +3499,15 @@ function act(i,j){if(i===j||!S.B[i])return;const a=S.B[i],b=S.B[j];
   if(b&&a.t===b.t){merge(i,j);return}
   S.B[j]=a;S.B[i]=b||null;sfx.tap();renderBoard()}
 function autoMerge(){const seen={};for(let i=0;i<slots();i++){const o=S.B[i];if(!o)continue;if(seen[o.t]!=null){merge(seen[o.t],i);return true}seen[o.t]=i}return false}
-function buy(id){const u=UPS.find(x=>x.id===id),l=L(id);if(l>=u.max)return;const c=u.cost(l);if(S.pts<c){sfx.bad();return}
-  S.pts-=c;S.up[id]=l+1;if(id==='slot')norm();if(id==='tier'){const nt=L('tier');let n=0;S.B.forEach((o,i)=>{if(o&&o.t<nt){S.B[i]={t:nt,g:o.g};n++}});discover(nt);if(n)toast(`Better Ink! ${n} letter${n>1?'s':''} upgraded to <b>${glyphTxt(nt)}</b>`)}sfx.coin();render()}
-const quillGain=()=>S.best>=20?Math.floor(1.6**(S.best-19)):0;
-function rewrite(){const q=quillGain();if(!q)return;S.quills+=q;S.rewrites++;Object.assign(S,{pts:0,run:0,B:[],up:{},fill:0});norm();saveM();sfx.level();toast(`Rewritten! +${q} quills`);tab='board';render()}
+function buy1(id){const u=UPS.find(x=>x.id===id),l=L(id);if(l>=u.max)return false;const c=u.cost(l);if(S.pts<c)return false;S.pts-=c;S.up[id]=l+1;return true}
+function canBuy(id){const u=UPS.find(x=>x.id===id);let l=L(id),pts=S.pts,n=0;while(l<u.max&&n<1000&&pts>=u.cost(l)){pts-=u.cost(l);l++;n++}return n}
+function afterBuy(ids){if(ids.includes('slot'))norm();if(ids.includes('tier')){const nt=L('tier');let n=0;S.B.forEach((o,i)=>{if(o&&o.t<nt){S.B[i]={t:nt,g:o.g};n++}});discover(nt);if(n)toast(`Better Ink! ${n} letter${n>1?'s':''} upgraded to <b>${glyphTxt(nt)}</b>`)}sfx.coin();render()}
+function buy(id){if(!buy1(id)){sfx.bad();return}afterBuy([id])}
+function buyMax(id){let n=0;while(n<1000&&buy1(id))n++;if(!n){sfx.bad();return}afterBuy([id]);toast(`Bought ${n} level${n>1?'s':''} of ${UPS.find(x=>x.id===id).name}`)}
+function buyAll(){const got={};let n=0;while(n<5000){let best=null,bc=Infinity;for(const u of UPS){const l=L(u.id);if(l>=u.max)continue;const c=u.cost(l);if(c<=S.pts&&c<bc){bc=c;best=u.id}}if(!best)break;buy1(best);got[best]=(got[best]||0)+1;n++}
+  if(!n){sfx.bad();toast('Nothing you can afford yet');return}afterBuy(Object.keys(got));toast(`Bought ${n} upgrade level${n>1?'s':''}`)}
+const quillGain=()=>S.rb>=19?Math.floor(1.6**(S.rb-18)):0;
+function rewrite(){const q=quillGain();if(!q)return;S.quills+=q;S.rewrites++;Object.assign(S,{pts:0,run:0,B:[],up:{},fill:0,rb:0});norm();saveM();sfx.level();toast(`Rewritten! +${q} quills`);tab='board';render()}
 
 /* ---------- loop ---------- */
 let autoT=0,lastT=performance.now();
@@ -3519,7 +3525,8 @@ const el=$('#merge');const on=()=>el.classList.contains('on');
 let tab='board',sel=null;
 function hud(){$('#mPts').textContent=nf(S.pts);$('#mRate').textContent=`${nf(rate())} points/sec`+(S.quills?` · quills ×${qm().toFixed(1)}`:'');
   const box=$('#mBox');if(box){const full=S.fill>=1;box.querySelector('i').style.width=Math.min(100,S.fill*100)+'%';box.querySelector('span').textContent=full?'Board full: merge to make room!':`Letter box · tap to fill faster`}
-  if(tab==='ups')el.querySelectorAll('[data-mup]').forEach(b=>{const u=UPS.find(x=>x.id===b.dataset.mup),l=L(u.id);b.disabled=l>=u.max||S.pts<u.cost(l)})}
+  if(tab==='ups'){el.querySelectorAll('[data-mup]').forEach(b=>{const u=UPS.find(x=>x.id===b.dataset.mup),l=L(u.id);b.disabled=l>=u.max||S.pts<u.cost(l)});
+    el.querySelectorAll('[data-mmax]').forEach(b=>{const n=canBuy(b.dataset.mmax);b.disabled=!n;b.textContent=n?`Max ×${n}`:'Max'});const a=$('#mAll');if(a)a.disabled=!UPS.some(u=>L(u.id)<u.max&&S.pts>=u.cost(L(u.id)))}}
 function renderBoard(fx,kind){const g=$('#mGrid');if(!g)return;if(drag){drag.dirty=true;return}norm();
   g.innerHTML=S.B.slice(0,slots()).map((o,i)=>`<div class="mcell${sel===i?' sel':''}" data-c="${i}">${o?tileHTML(o):''}</div>`).join('');
   if(fx!=null){const c=g.querySelector(`[data-c="${fx}"] .mt`);if(c)c.classList.add(kind)}}
@@ -3529,7 +3536,7 @@ function render(){if(!on())return;
   const p=$('#mPanel');
   if(tab==='board'){const nx=glyph(S.max+1);p.innerHTML=`<button class="mbox" id="mBox"><i></i><span></span></button><div class="mgrid" id="mGrid"></div>
     <p class="mtip">Drag a letter onto the same letter to merge it into the next one. Next to discover: <b>${S.max+1<1?'A':nx.inv?'an invented letter':nx.ch}</b> (${ALLS[nx.sc]}) · Collection bonus ×${colB().toFixed(2)}</p>`;renderBoard()}
-  else if(tab==='ups')p.innerHTML=UPS.map(u=>{const l=L(u.id),mx=l>=u.max;return `<div class="irow"><div class="t" style="--s:42px">${u.icon}</div><div><b>${u.name} <small style="display:inline">Lv ${l}${isFinite(u.max)?'/'+u.max:''}</small></b><small>${mx?'Maxed':u.desc(l)}</small></div><button data-mup="${u.id}" ${mx||S.pts<u.cost(l)?'disabled':''}>${mx?'Max':nf(u.cost(l))}<small>points</small></button></div>`}).join('');
+  else if(tab==='ups')p.innerHTML=`<button class="big" id="mAll" style="width:100%;margin:0 0 10px">Buy max: all upgrades</button>`+UPS.map(u=>{const l=L(u.id),mx=l>=u.max;return `<div class="irow"><div class="t" style="--s:42px">${u.icon}</div><div><b>${u.name} <small style="display:inline">Lv ${l}${isFinite(u.max)?'/'+u.max:''}</small></b><small>${mx?'Maxed':u.desc(l)}</small></div><div class="mbtns"><button data-mup="${u.id}" ${mx||S.pts<u.cost(l)?'disabled':''}>${mx?'Maxed':nf(u.cost(l))}<small>points</small></button>${mx?'':`<button class="mmax" data-mmax="${u.id}" disabled>Max</button>`}</div></div>`}).join('');
   else if(tab==='abc'){const top=Math.max(0,S.max);let h=`<p class="mtip">You've discovered <b>${S.max+1}</b> letters. Each one adds +2% to everything you earn.</p>`;
     const lastSc=glyph(top).sc;
     for(let si=0;si<=Math.min(lastSc+1,ALLS.length-1);si++){const st=si<SCRIPTS.length?START[si]:si===SCRIPTS.length?NSCR:INV0,n=si<SCRIPTS.length?SCRIPTS[si][1].length:si===SCRIPTS.length?CJKN:Infinity;
@@ -3538,14 +3545,15 @@ function render(){if(!on())return;
     p.innerHTML=h}
   else{const q=quillGain();p.innerHTML=`<div class="irow" style="flex-direction:column;align-items:stretch;text-align:center"><b style="font-size:20px">Rewrite</b><small>Start over with an empty board and no upgrades, but earn <b>quills</b>. Every quill adds +10% to everything you earn, forever. Letters you've discovered stay discovered.</small>
     <small>Quills: <b>${S.quills}</b> (×${qm().toFixed(1)}) · Rewrites: ${S.rewrites}</small>
-    <small>Best letter: <b>${glyphTxt(S.best)}</b> (${S.best+1}). ${S.best<19?`Reach letter 20 (<b>${glyphTxt(19)}</b>) to unlock.`:''}</small>
-    <button class="big" data-act="mRewrite" ${q?'':'disabled'} style="margin-top:8px">${q?`Rewrite for ${nf(q)} quills`:'Not yet'}</button></div>`}
+    <small>Best letter this run: <b>${glyphTxt(S.rb)}</b> (letter ${S.rb+1}). ${S.rb<19?`Reach letter 20 (<b>${glyphTxt(19)}</b>) to unlock.`:'Make better letters before you rewrite to earn more quills.'}</small>
+    <button class="big" id="mRe" ${q?'':'disabled'} style="margin-top:8px">${q?`Rewrite for ${nf(q)} quills`:'Not yet'}</button></div>`}
   hud()}
 el.addEventListener('click',e=>{const t=e.target.closest('[data-mt2]');if(t){tab=t.dataset.mt2;sel=null;sfx.tap();render();$('#mPanel').scrollTop=0;return}
   const u=e.target.closest('[data-mup]');if(u){buy(u.dataset.mup);return}
+  const mm=e.target.closest('[data-mmax]');if(mm){buyMax(mm.dataset.mmax);return}if(e.target.closest('#mAll')){buyAll();return}if(e.target.closest('#mRe')){askRewrite();return}
   if(e.target.closest('#mBox')){S.fill=Math.min(1,S.fill+tapFill(L('click')));if(S.fill>=1&&spawn())S.fill=0;const b=$('#mBox');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');if(settings.sound)tone(660,.03,'square',.03);hud()}});
-ACTS.push(a=>{if(a==='mRewrite'){const q=quillGain();modal(`<h2>Rewrite?</h2><p>You'll lose your points, board and upgrades, and get <b>${nf(q)} quills</b> (+${q*10}% forever).</p><button class="big" data-act="mRewriteGo">Rewrite</button><button class="big ghost" data-act="close">Not yet</button>`,true);return true}
-  if(a==='mRewriteGo'){close();rewrite();return true}});
+function askRewrite(){const q=quillGain();if(!q){sfx.bad();return}modal(`<h2>Rewrite?</h2><p>You'll lose your points, board and upgrades, and get <b>${nf(q)} quills</b> (+${q*10}% forever).</p><button class="big" data-act="mRewriteGo">Rewrite</button><button class="big ghost" data-act="close">Not yet</button>`,true)}
+ACTS.push(a=>{if(a==='mRewriteGo'){close();rewrite();return true}});
 // drag and drop (or tap one letter, then another)
 let drag=null;
 el.addEventListener('pointerdown',e=>{const c=e.target.closest('.mcell');if(!c)return;const i=+c.dataset.c;if(!S.B[i])return;e.preventDefault();if(drag&&drag.ghost)drag.ghost.remove();drag={i,x:e.clientX,y:e.clientY,moved:false,ghost:null,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}});
