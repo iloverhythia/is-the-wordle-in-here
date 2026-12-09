@@ -184,6 +184,11 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 #dePal{margin-top:auto;height:176px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;overflow-y:auto;padding:8px 12px max(10px,env(safe-area-inset-bottom));background:rgba(0,0,0,.28)}
 #dePal button{width:62px;height:52px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px solid transparent;font-weight:800;font-size:10px;line-height:1}
 #dePal button[aria-pressed=true]{border-color:var(--card);background:rgba(255,255,255,.18)}
+#dePal .detabs{width:100%;display:flex;gap:6px;position:sticky;top:-8px;z-index:1;margin:-8px -12px 2px;padding:8px 12px 6px;width:calc(100% + 24px);background:#2a2440}
+#dePal .detabs button{flex:1;width:auto;height:38px;flex-direction:row;font-size:14px;border-radius:12px;background:rgba(255,255,255,.08)}#dePal .detabs button[aria-selected=true]{background:var(--card);color:#14201f}
+#dePal .degrp{width:100%;display:flex;gap:6px;flex-wrap:wrap}#dePal .degrp button{width:auto;min-width:52px;height:42px;padding:0 12px;flex-direction:row;font-size:15px}#dePal .degrp button.on{border-color:var(--card)}
+#dePal .degrp button.warn{color:#ff9aa8}.dehelp{width:100%;margin:6px 2px;font-weight:700;font-size:13px;opacity:.75}
+.desel{width:100%;display:flex;align-items:center;gap:8px;font-size:14px}.desel small{opacity:.7;font-weight:700}
 #dePal i{display:block;width:18px;height:18px;border-radius:4px}#dePal span{opacity:.8;white-space:nowrap}
 .decol{width:100%;display:flex;gap:6px}.decol button{width:34px!important;height:34px!important;border-radius:50%!important}
 .dmine{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.dmine .row{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px}
@@ -399,7 +404,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
   <div id="dMenu"></div>
   <div id="dPlay" style="display:none"><canvas id="dCanvas"></canvas>
     <div id="dEdit" style="display:none"><div class="detop"><button class="back" id="deBack">‹ Back</button><input id="deName" maxlength="24" aria-label="Level name"><div class="debtns"><button class="icon" id="deUndo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="small" id="deH" style="min-width:0">↕ Heights</button><button class="small" id="deSong" style="min-width:0">♪ Song</button><input type="file" id="deFile" accept="audio/*" hidden><button class="small" id="deSave" style="min-width:0">Save</button><button class="small" id="deTest" style="min-width:0">Play</button></div></div>
-      <div class="dehint">Tap to place · drag to scroll · ✎ Edit to rotate, group, colour or set saw speed · ✕ Erase and drag to wipe</div><div id="dePal"></div></div>
+      <div class="dehint">Drag the empty grid to scroll · Build places · Edit selects, moves and rotates · Delete removes</div><div id="dePal"></div></div>
     <div id="dHud" style="display:none"><div class="r"><button class="icon" id="dPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button class="icon" id="dRe" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg></button><button class="icon" id="dCP" aria-label="Place checkpoint (Z)" title="Place checkpoint (Z)" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 9-6 9-6-9z"/></svg></button><button class="icon" id="dCPx" aria-label="Remove checkpoint (X)" title="Remove checkpoint (X)" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l6 9-6 9-6-9z"/><path d="M4 4l16 16" stroke-linecap="round"/></svg></button><div class="dmid"><span id="dTitle"></span><div class="dbar"><i id="dBar"></i></div></div><div class="timer" id="dPct">0%</div></div><div id="dWord"></div></div>
   </div>
 </section>
@@ -1978,7 +1983,7 @@ const SONGS=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{
   return {put:(id,blob)=>{delete bufs[id];return tx('readwrite',s=>s.put(blob,id))},del:id=>{delete bufs[id];return tx('readwrite',s=>s.delete(id)).catch(()=>{})},
     buffer(id,actx){if(!bufs[id])bufs[id]=tx('readonly',s=>s.get(id)).then(b=>b?b.arrayBuffer():null).then(ab=>ab?actx.decodeAudioData(ab):null).catch(()=>{delete bufs[id];return null});return bufs[id]}}})();
 /* ---------- level editor ---------- */
-const ED={on:false,i:0,cam:-2,tool:'b',col:TINTS[0],undo:[],drag:null};
+const ED={on:false,i:0,cam:-2,tool:'b',tab:'build',step:1,col:TINTS[0],undo:[],drag:null};
 function edOpen(i){readPal();ED.on=true;ED.i=i;ED.undo=[];show('dash');menu.style.display='none';hud.style.display='none';$('#dPlay').style.display='';edUI.style.display='';resize();
   const L=MY.list[i];$('#deName').value=L.name;songBtn();edPal();edDraw()}
 function edClose(){edSave();ED.on=false;edUI.style.display='none';$('#dPlay').style.display='none';menu.style.display='';tab='mine';renderMenu()}
@@ -1992,9 +1997,38 @@ const toolIcon=t=>{if(t==='x')return '✕';if(t==='e')return '✎';if(TRIG(t))re
   if(t==='g')return `<i style="background:${pal.card};transform:rotate(45deg) scale(.7)"></i>`;if(t==='w')return `<i style="border:3px dotted ${pal.line};border-radius:50%"></i>`;
   if(t[0]==='s'&&t!=='sl')return `<i style="background:none;border-left:9px solid transparent;border-right:9px solid transparent;${t==='sd'?'border-top':'border-bottom'}:${t==='sm'?9:16}px solid ${pal.line};width:0;height:0;border-radius:0"></i>`;
   return `<i style="background:${pal.slot};border:2px solid rgba(255,255,255,.3);${t==='sl'?'height:9px':''}"></i>`};
-function edPal(){$('#dePal').innerHTML=ETOOLS.map(([t,n])=>`<button data-tool="${t}" aria-pressed="${ED.tool===t}">${toolIcon(t)}<span>${n}</span></button>`).join('')+
-  (ED.tool==='C'?`<div class="decol">${TINTS.map(c=>`<button data-col="${c}" style="background:${c}" aria-pressed="${ED.col===c}"></button>`).join('')}</div>`:'')}
-$('#dePal').addEventListener('click',e=>{const b=e.target.closest('[data-tool],[data-col]');if(!b)return;sfx.tap();if(b.dataset.tool)ED.tool=b.dataset.tool;else ED.col=b.dataset.col;edPal()});
+function edPal(){const L=MY.list[ED.i],a=ED.sel&&L&&L.o[ED.sel.i];
+  let h=`<div class="detabs" role="tablist">${[['build','Build'],['edit','Edit'],['del','Delete']].map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${ED.tab===k}">${n}</button>`).join('')}</div>`;
+  if(ED.tab==='build')h+=ETOOLS.filter(([t])=>t!=='e'&&t!=='x').map(([t,n])=>`<button data-tool="${t}" aria-pressed="${ED.tool===t}">${toolIcon(t)}<span>${n}</span></button>`).join('')+
+    (ED.tool==='C'?`<div class="decol">${TINTS.map(c=>`<button data-col="${c}" style="background:${c}" aria-pressed="${ED.col===c}"></button>`).join('')}</div>`:'');
+  else if(ED.tab==='edit'){if(!a)h+=`<p class="dehelp">Tap an object to select it. Drag it to move it, or use the arrows.</p>`;
+    else{const r=(a[4]&&a[4].r)||0;h+=`<div class="desel">${toolIcon(a[0])}<b>${esc(TNAME[a[0]]||a[0])}</b><small>x ${a[1]} · y ${a[2]}${r?' · '+r+'°':''}</small></div>
+      <div class="degrp"><button data-ed="mv:-1:0" aria-label="Move left">←</button><button data-ed="mv:0:1" aria-label="Move up">↑</button><button data-ed="mv:0:-1" aria-label="Move down">↓</button><button data-ed="mv:1:0" aria-label="Move right">→</button><button data-ed="step" class="${ED.step>1?'on':''}">Step ${ED.step}</button>
+      ${TRIG(a[0])?'':`<button data-ed="r:-90">⟲ 90</button><button data-ed="r:-15">⟲ 15</button><button data-ed="r:15">⟳ 15</button><button data-ed="r:90">⟳ 90</button>`}
+      <button data-ed="props">⚙ Settings</button><button data-ed="dup">⧉ Copy</button><button data-ed="del" class="warn">✕ Delete</button><button data-ed="desel">Deselect</button></div>`}}
+  else h+=`<p class="dehelp">Tap an object to delete it, or drag across objects to wipe them.</p><div class="degrp">${a?'<button data-ed="del" class="warn">Delete selected</button>':''}<button data-ed="clear" class="warn">Clear whole level</button></div>`;
+  $('#dePal').innerHTML=h}
+function edFree(L,x,y,skip){return x>=0&&y>=0&&y<=13&&!L.o.some((o,k)=>k!==skip&&o[1]===x&&o[2]===y)}
+function edMove(dx,dy){const L=MY.list[ED.i],a=ED.sel&&L.o[ED.sel.i];if(!a)return;const nx=a[1]+dx,ny=a[2]+dy;
+  if(!edFree(L,nx,ny,ED.sel.i)){toast(nx<0||ny<0||ny>13?'Can’t go further':'Something is already there');return}
+  ED.undo.push(JSON.stringify(L.o));if(ED.undo.length>80)ED.undo.shift();a[1]=nx;a[2]=ny;L.ok=false;saveMY();
+  const v=edView();if(X0(nx)<ED.cam+1)ED.cam=Math.max(-3,nx-2);else if(nx>ED.cam+W/v.S-2)ED.cam=nx-W/v.S+3;edPal();edDraw()}
+const X0=x=>x;
+$('#dePal').addEventListener('click',e=>{const b=e.target.closest('[data-tool],[data-col],[data-tab],[data-ed]');if(!b)return;sfx.tap();const d=b.dataset,L=MY.list[ED.i];
+  if(d.tab){ED.tab=d.tab;if(d.tab==='build'){ED.sel=null;ED.selSnap=null;edDraw()}}
+  else if(d.tool)ED.tool=d.tool;else if(d.col)ED.col=d.col;
+  else{const [k,x,y]=d.ed.split(':'),a=ED.sel&&L.o[ED.sel.i];
+    if(k==='mv')return edMove(+x*ED.step,+y*ED.step);
+    if(k==='step')ED.step=ED.step===1?5:1;
+    else if(k==='r'&&a){ED.undo.push(JSON.stringify(L.o));const r=(((a[4]&&a[4].r)||0)+ +x)%360;ppSet('r',(r+360)%360)}
+    else if(k==='props'&&a)return propsModal(ED.sel.i);
+    else if(k==='dup'&&a){let nx=a[1]+1;while(!edFree(L,nx,a[2],-1))nx++;ED.undo.push(JSON.stringify(L.o));const c=JSON.parse(JSON.stringify(a));c[1]=nx;
+      if(c[0]==='g'&&L.o.filter(o=>o[0]==='g').length>=3){toast('3 gems max');return}L.o.push(c);ED.sel={i:L.o.length-1};ED.selSnap=null;L.ok=false;saveMY();edDraw()}
+    else if(k==='del'&&a){ED.undo.push(JSON.stringify(L.o));L.o.splice(ED.sel.i,1);ED.sel=null;ED.selSnap=null;L.ok=false;saveMY();edDraw()}
+    else if(k==='desel'){ED.sel=null;ED.selSnap=null;edDraw()}
+    else if(k==='clear'){modal(`<h2>Clear the whole level?</h2><p>Every object is removed. You can still undo.</p><button class="big" data-act="dEdClear">Clear level</button><button class="big ghost" data-act="close">Cancel</button>`,true);return}}
+  edPal()});
+ACTS.push(a=>{if(a!=='dEdClear')return false;const L=MY.list[ED.i];ED.undo.push(JSON.stringify(L.o));L.o=[];ED.sel=null;L.ok=false;saveMY();close();edPal();edDraw();return true});
 function edView(){const S=Math.max(22,Math.min((H-200)/11,W/16)),gy=H-196;return {S,gy,X:x=>(x-ED.cam)*S,Y:y=>gy-y*S}}
 function edDraw(){const c=cx,L=MY.list[ED.i];c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);const {S,gy,X,Y}=edView();
   const lv=fromEditor(L),sx0=ED.cam-1,sx1=ED.cam+W/S+1;
@@ -2008,10 +2042,10 @@ function edDraw(){const c=cx,L=MY.list[ED.i];c.setTransform(DPR,0,0,DPR,0,0);c.c
   if(ED.sel){const a=L.o[ED.sel.i];if(a){c.strokeStyle='#fff';c.setLineDash([4,3]);c.lineWidth=2;c.strokeRect(X(a[1])+1,Y(a[2]+1)+1,S-2,S-2);c.setLineDash([])}}
   c.fillStyle=pal.line;c.fillRect(X(lv.len),Y(14),2,14*S);c.fillText('END',X(lv.len),Y(14.2))}
 function edAt(e){const r=cv.getBoundingClientRect(),{S,gy}=edView();return {gx:Math.floor((e.clientX-r.left)/S+ED.cam),gy:Math.floor((gy-(e.clientY-r.top))/S)}}
-function edPlace(gx,gy){const L=MY.list[ED.i];if(gx<0||gy<0||gy>13)return;const t=ED.tool;if(t!=='e'){ED.sel=null;ED.selSnap=null}
+function edPlace(gx,gy){const L=MY.list[ED.i];if(gx<0||gy<0||gy>13)return;const t=ED.tab==='edit'?'e':ED.tab==='del'?'x':ED.tool;if(t!=='e'){ED.sel=null;ED.selSnap=null}
   const idx=L.o.findIndex(a=>a[1]===gx&&a[2]===gy);
-  if(t==='e'){if(idx<0){ED.sel=null;edDraw();return}sfx.tap();propsModal(idx);return}
-  if(t==='x'){if(idx<0)return;ED.undo.push(JSON.stringify(L.o));L.o.splice(idx,1)}
+  if(t==='e'){if(idx<0)ED.sel=null;else{sfx.tap();if(!ED.sel||ED.sel.i!==idx)ED.selSnap=null;ED.sel={i:idx}}edPal();edDraw();return}
+  if(t==='x'){if(idx<0)return;ED.undo.push(JSON.stringify(L.o));L.o.splice(idx,1);edPal()}
   else{if(idx>=0&&L.o[idx][0]===t&&(t!=='C'||L.o[idx][3]===ED.col))return;ED.undo.push(JSON.stringify(L.o));if(ED.undo.length>80)ED.undo.shift();if(idx>=0)L.o.splice(idx,1);
     if(t==='g'&&L.o.filter(a=>a[0]==='g').length>=3){toast('3 gems max');return}
     const keep=idx>=0&&ED.lastProps&&ED.lastProps[t];L.o.push(t==='C'?[t,gx,gy,ED.col]:TRIG(t)?[t,gx,gy,undefined,Object.assign({},TDEF[t],ED.lastProps&&ED.lastProps[t])]:[t,gx,gy]);
@@ -2038,20 +2072,24 @@ function ppSet(k,val){const L=MY.list[ED.i],a=ED.sel&&L.o[ED.sel.i];if(!a)return
 document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('[data-pp]');if(!el||!ED.sel)return;const k=el.dataset.pp;let val=k==='col'?el.value:+el.value;if(k==='a')val/=100;ppSet(k,val);
   const lab=document.querySelector(`[data-ppv="${k}"]`);if(lab)lab.textContent=k==='r'?val+'°':k==='d'?val.toFixed(1)+'s':k==='a'?Math.round(val*100)+'%':k==='g'?(val?'G'+val:'None'):k==='sp'?val+'×':val});
 ACTS.push(a=>{if(!a.startsWith('dPP'))return false;const L=MY.list[ED.i],o=ED.sel&&L.o[ED.sel.i];
-  if(a==='dPPok'){close();ED.sel=null;ED.selSnap=null;edDraw();return true}
-  if(a==='dPPdel'){if(o)L.o.splice(ED.sel.i,1);L.ok=false;saveMY();close();ED.sel=null;ED.selSnap=null;edDraw();return true}
+  if(a==='dPPok'){close();if(ED.tab!=='edit')ED.sel=null;ED.selSnap=null;edPal();edDraw();return true}
+  if(a==='dPPdel'){if(o)L.o.splice(ED.sel.i,1);L.ok=false;saveMY();close();ED.sel=null;ED.selSnap=null;edPal();edDraw();return true}
   if(!o)return true;const [k,val]=a.split(':');sfx.tap();
   if(k==='dPPr'){let r=(o[4]&&o[4].r)||0;r=val[0]==='+'||val[0]==='-'?r+ +val:+val;ppSet('r',((r%360)+360)%360)}
   else if(k==='dPPch')ppSet('ch',+val);else if(k==='dPPc')ppSet('ch',+val);else if(k==='dPPcol')ppSet('col',val);
   propsModal(ED.sel.i);return true});
-cv.addEventListener('pointerdown',e=>{if(!ED.on||cur)return;e.preventDefault();cv.setPointerCapture(e.pointerId);ED.drag={x:e.clientX,cam:ED.cam,moved:false,y:e.clientY}});
+cv.addEventListener('pointerdown',e=>{if(!ED.on||cur)return;e.preventDefault();cv.setPointerCapture(e.pointerId);ED.drag={x:e.clientX,cam:ED.cam,moved:false,y:e.clientY};
+  if(ED.tab==='edit'){const p=edAt(e),L=MY.list[ED.i],idx=L.o.findIndex(a=>a[1]===p.gx&&a[2]===p.gy);if(idx>=0){if(!ED.sel||ED.sel.i!==idx)ED.selSnap=null;ED.sel={i:idx};ED.drag.obj=idx;edPal();edDraw()}}});
 cv.addEventListener('pointermove',e=>{if(!ED.on||cur||!ED.drag)return;const dx=e.clientX-ED.drag.x;if(Math.abs(dx)>8||Math.abs(e.clientY-ED.drag.y)>8)ED.drag.moved=true;
-  if(ED.drag.moved){if(ED.tool==='x'||e.buttons===1&&e.shiftKey){const p=edAt(e);edPlace(p.gx,p.gy)}else{ED.cam=Math.max(-3,ED.drag.cam-dx/edView().S);edDraw()}}});
-cv.addEventListener('pointerup',e=>{if(!ED.on||cur||!ED.drag)return;if(!ED.drag.moved){const p=edAt(e);edPlace(p.gx,p.gy)}ED.drag=null});
+  if(ED.drag.moved&&ED.drag.obj!=null){const p=edAt(e),L=MY.list[ED.i],a=L.o[ED.drag.obj];if(a&&(p.gx!==a[1]||p.gy!==a[2])&&edFree(L,p.gx,p.gy,ED.drag.obj)){if(!ED.drag.und){ED.drag.und=1;ED.undo.push(JSON.stringify(L.o))}a[1]=p.gx;a[2]=p.gy;L.ok=false;edPal();edDraw()}return}
+  if(ED.drag.moved){if(ED.tab==='del'||e.buttons===1&&e.shiftKey){const p=edAt(e);edPlace(p.gx,p.gy)}else{ED.cam=Math.max(-3,ED.drag.cam-dx/edView().S);edDraw()}}});
+cv.addEventListener('pointerup',e=>{if(!ED.on||cur||!ED.drag)return;if(ED.drag.und)saveMY();if(!ED.drag.moved){const p=edAt(e);edPlace(p.gx,p.gy)}ED.drag=null});
 cv.addEventListener('wheel',e=>{if(!ED.on||cur)return;e.preventDefault();ED.cam=Math.max(-3,ED.cam+(e.deltaX||e.deltaY)/40);edDraw()},{passive:false});
-function edKey(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key==='d'){ED.cam+=2;edDraw()}else if(e.key==='ArrowLeft'||e.key==='a'){ED.cam=Math.max(-3,ED.cam-2);edDraw()}
+function edKey(e){if(e.target.tagName==='INPUT'||veil.classList.contains('on'))return;
+  if(ED.tab==='edit'&&ED.sel){const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(m){e.preventDefault();edMove(m[0]*ED.step,m[1]*ED.step);return}
+    if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('#dePal').querySelector('[data-ed=del]')?.click();return}}if(e.key==='ArrowRight'||e.key==='d'){ED.cam+=2;edDraw()}else if(e.key==='ArrowLeft'||e.key==='a'){ED.cam=Math.max(-3,ED.cam-2);edDraw()}
   else if((e.key==='z'&&(e.ctrlKey||e.metaKey))){e.preventDefault();edUndo()}}
-function edUndo(){const L=MY.list[ED.i],u=ED.undo.pop();if(u){L.o=JSON.parse(u);edDraw()}}
+function edUndo(){const L=MY.list[ED.i],u=ED.undo.pop();if(u){L.o=JSON.parse(u);ED.sel=null;ED.selSnap=null;saveMY();edPal();edDraw()}}
 $('#deBack').addEventListener('click',()=>{sfx.back();edClose()});
 $('#deUndo').addEventListener('click',()=>{sfx.tap();edUndo()});
 $('#deSave').addEventListener('click',()=>{edSave();sfx.coin();toast('Saved')});
