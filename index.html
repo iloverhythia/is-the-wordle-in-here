@@ -161,7 +161,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .dsw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.dsw button{min-height:38px;padding:0 12px;border-radius:10px;background:rgba(0,0,0,.1);font-weight:800;font-size:13px;border:2px solid transparent}.dsw button.on{border-color:#1d1b3a}.dsw button:disabled{opacity:.45}
 #dEdit{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column}
 #dEdit>*{pointer-events:auto}.detop{display:flex;gap:8px;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px 6px}
-.detop .back{margin:0}#deName{flex:1;min-width:0;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.25);color:inherit;font:800 15px Archivo;padding:0 12px}
+.detop{flex-wrap:wrap}.debtns{display:flex;gap:8px;align-items:center;margin-left:auto}.detop .back{margin:0;white-space:nowrap}#deName{flex:1 1 160px;min-width:0;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.25);color:inherit;font:800 15px Archivo;padding:0 12px}
 .detop .small{min-height:40px;padding:0 14px;margin:0}.dehint{pointer-events:none!important;text-align:center;font-weight:700;font-size:12px;opacity:.6}
 #dePal{margin-top:auto;height:176px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;overflow-y:auto;padding:8px 12px max(10px,env(safe-area-inset-bottom));background:rgba(0,0,0,.28)}
 #dePal button{width:62px;height:52px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px solid transparent;font-weight:800;font-size:10px;line-height:1}
@@ -375,7 +375,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 <section class="screen" id="dash">
   <div id="dMenu"></div>
   <div id="dPlay" style="display:none"><canvas id="dCanvas"></canvas>
-    <div id="dEdit" style="display:none"><div class="detop"><button class="back" id="deBack">‹ Back</button><input id="deName" maxlength="24" aria-label="Level name"><button class="icon" id="deUndo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="small" id="deSave" style="min-width:0">Save</button><button class="small" id="deTest" style="min-width:0">Play</button></div>
+    <div id="dEdit" style="display:none"><div class="detop"><button class="back" id="deBack">‹ Back</button><input id="deName" maxlength="24" aria-label="Level name"><div class="debtns"><button class="icon" id="deUndo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="small" id="deSong" style="min-width:0">♪ Song</button><input type="file" id="deFile" accept="audio/*" hidden><button class="small" id="deSave" style="min-width:0">Save</button><button class="small" id="deTest" style="min-width:0">Play</button></div></div>
       <div class="dehint">Tap to place · drag to scroll · pick ✕ Erase and drag to wipe</div><div id="dePal"></div></div>
     <div id="dHud" style="display:none"><div class="r"><button class="icon" id="dPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button class="icon" id="dRe" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg></button><div class="dmid"><span id="dTitle"></span><div class="dbar"><i id="dBar"></i></div></div><div class="timer" id="dPct">0%</div></div><div id="dWord"></div></div>
   </div>
@@ -1571,7 +1571,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 function renderMenu(){const ts=totalStars();
   const tabs=`<div class="tabs" role="tablist">${WORLDS.map((w,i)=>`<button role="tab" data-w="${i}" aria-selected="${tab==='w'&&world===i}" class="${ts<worldNeed(i)?'lock':''}">${ts<worldNeed(i)?'🔒 ':''}${w.name}</button>`).join('')}<button role="tab" data-mine="1" aria-selected="${tab==='mine'}">My levels</button></div>`;
   let body;
-  if(tab==='mine'){body=`<div class="dmine">${MY.list.length?MY.list.map((L,i)=>`<div class="row"><div><b>${esc(L.name||'Untitled')}</b><small>${L.o.length} objects${L.ok?' · beaten ✓':''}</small></div><button data-my="play" data-i="${i}">Play</button><button data-my="edit" data-i="${i}">Edit</button><button data-my="share" data-i="${i}">Share</button><button data-my="del" data-i="${i}" aria-label="Delete">✕</button></div>`).join(''):'<p class="mgsub" style="margin:10px 0">No levels yet. Make one!</p>'}</div>
+  if(tab==='mine'){body=`<div class="dmine">${MY.list.length?MY.list.map((L,i)=>`<div class="row"><div><b>${esc(L.name||'Untitled')}</b><small>${L.o.length} objects${L.song?' · ♪ '+esc(L.song):''}${L.ok?' · beaten ✓':''}</small></div><button data-my="play" data-i="${i}">Play</button><button data-my="edit" data-i="${i}">Edit</button><button data-my="share" data-i="${i}">Share</button><button data-my="del" data-i="${i}" aria-label="Delete">✕</button></div>`).join(''):'<p class="mgsub" style="margin:10px 0">No levels yet. Make one!</p>'}</div>
     <div class="dbtns"><button class="big" data-dx="new">New level</button><button class="big ghost" data-dx="import">Import code</button></div>`}
   else body=`<div class="dlevels">${Array.from({length:10},(_,li)=>{const id=`${world}-${li}`,v=D.lv[id]||{},locked=ts<worldNeed(world);return `<button data-lv="${li}" ${locked?'disabled':''}><div class="t">${li+1}</div><span>${[0,1,2].map(k=>`<i class="${v.st&&v.st[k]?'on':''}">★</i>`).join('')}</span><small>${v.best?v.best+'%':'New'}</small></button>`}).join('')}</div>
   <p class="mgsub" style="font-size:13px;margin:0 0 12px">${ts<worldNeed(world)?`Collect ${worldNeed(world)} ★ to unlock this world.`:'★ finish the level · ★ grab all 3 gems · ★ finish within 15 attempts'}</p>
@@ -1612,7 +1612,7 @@ ACTS.push(a=>{
   if(a==='dAgain'){close();restart(true);return true}
   if(a==='dTipGo'){close();startLevel(pendingInfo);return true}
   if(a==='dImpOk'){const L=decodeLevel($('#dImp').value);if(!L){toast('That code doesn’t look right');return true}MY.list.unshift(L);saveMY();close();tab='mine';renderMenu();toast('Imported “'+esc(L.name)+'”');return true}
-  if(a.startsWith('dDel')){MY.list.splice(+a.slice(4),1);saveMY();close();renderMenu();return true}
+  if(a.startsWith('dDel')){SONGS.del(MY.list[+a.slice(4)].id);MY.list.splice(+a.slice(4),1);saveMY();close();renderMenu();return true}
   if(a==='dCopy'){const t=sheet.querySelector('textarea');try{navigator.clipboard.writeText(t.value);toast('Copied!')}catch(e){t.select()}return true}
 });
 let pendingInfo=null;
@@ -1622,7 +1622,7 @@ function playWorld(wi,li){const info=levelInfo(wi,li);
 
 /* ---------- game state ---------- */
 let waveTr=[],cur=null,P=null,raf=0,last=0,acc=0,paused=false,hold=false,pressT=-1,simT=0,parts=[],trail=[],shake=0,checkpoints=[],tint={c:null,a:0,to:null};
-const newP=()=>({x:0,y:0,vy:0,grav:1,mode:'cube',speed:BASE,onG:true,rot:0,sec:null,dead:false,won:false,maxX:0,boost:0,tintC:null});
+const newP=()=>({x:0,y:0,vy:0,grav:1,mode:'cube',speed:BASE,onG:true,rot:0,sec:null,dead:false,won:false,maxX:0,boost:0,tintC:null,t:0});
 function startLevel(info){const lv=buildLevel(info.seed,info.diff,info.w,info.len);cur={info,lv,att:0};begin()}
 function startCustom(i,fromEd){const L=MY.list[i];if(!L.o.length){toast('This level is empty');return}cur={info:{id:'my',w:WORLDS[0],name:L.name,my:i,fromEd,seed:7},lv:fromEditor(L),att:0};begin()}
 const mkEndless=()=>{const g=Gen(Date.now()%1e9,1,{modes:MODES,feat:F7,len:0,gems:0});g.x=8;return g};
@@ -1639,7 +1639,7 @@ function restart(full){
   else{const c=checkpoints[checkpoints.length-1];P=Object.assign({},c.p);resetObjs(c.p.x)}
   tint={c:P.tintC,a:P.tintC?1:0};
   paused=false;hold=false;waveTr=[];cur.att++;D.att++;parts=[];trail=[];simT=0;pressT=-1;cur.lastCP=P.x;
-  music.start(cur.info.w.bpm,cur.info.seed||1);
+  music.start(cur.info.w.bpm,cur.info.seed||1,P.t);
   hudInit();cancelAnimationFrame(raf);last=performance.now();acc=0;raf=requestAnimationFrame(loop)}
 function quit(){cancelAnimationFrame(raf);music.stop();const back=cur&&cur.info.fromEd?cur.info.my:null;cur=null;saveD();hud.style.display='none';
   if(back!=null){edOpen(back);return}menu.style.display='';$('#dPlay').style.display='none';renderMenu()}
@@ -1655,7 +1655,7 @@ function spiderSnap(s){const top=s.ceil??TOPB,o=cur.lv.objs;let target;
   if(P.grav===1){target=top;for(let i=firstIdx(P.x-1);i<o.length&&o[i].x<P.x+1.2;i++){const b=o[i];if(b.t!=='b')continue;const by=b.y+mvOff(b,P.x);if(P.x+.9>b.x&&P.x+.1<b.x+b.w&&by>=P.y+1-.01&&by<target)target=by}P.y=target-1;P.grav=-1}
   else{target=0;for(let i=firstIdx(P.x-1);i<o.length&&o[i].x<P.x+1.2;i++){const b=o[i];if(b.t!=='b')continue;const by=b.y+mvOff(b,P.x);if(P.x+.9>b.x&&P.x+.1<b.x+b.w&&by+b.h<=P.y+.01&&by+b.h>target)target=by+b.h}P.y=target;P.grav=1}
   P.vy=0;P.onG=true;if(!SIM)for(let k=0;k<8;k++)parts.push({x:P.x+.5,y:P.y+.5+(P.grav===1?1:-1)*k*.5,vx:0,vy:0,life:.6,col:pal.card,sz:.25})}
-function step(){if(P.dead||P.won)return;simT+=DT;
+function step(){if(P.dead||P.won)return;simT+=DT;P.t+=DT;
   const s=secAt(P.x+.5);
   if(s!==P.sec){const was=P.sec;P.sec=s;P.speed=BASE*s.speed;if(!was||was.mode!==s.mode){setMode(s);if(was&&!SIM)burst(P.x+.5,P.y+.5,pal.card,14)}}
   const prevY=P.y,pressed=pressT>=0&&simT-pressT<.12,m=P.mode,gv=P.grav;
@@ -1839,10 +1839,16 @@ function pause(){if(!cur||P.won)return;paused=true;hold=false;music.stop();
 $('#dPause').addEventListener('click',()=>{sfx.tap();pause()});$('#dRe').addEventListener('click',()=>{sfx.tap();restart(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur&&!paused&&!P.dead&&!P.won)pause()});
 
+/* custom level songs: kept on this device in IndexedDB, one per level */
+const SONGS=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('wr-dash-songs',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('s',mode),q=fn(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+  const bufs={};
+  return {put:(id,blob)=>{delete bufs[id];return tx('readwrite',s=>s.put(blob,id))},del:id=>{delete bufs[id];return tx('readwrite',s=>s.delete(id)).catch(()=>{})},
+    buffer(id,actx){if(!bufs[id])bufs[id]=tx('readonly',s=>s.get(id)).then(b=>b?b.arrayBuffer():null).then(ab=>ab?actx.decodeAudioData(ab):null).catch(()=>{delete bufs[id];return null});return bufs[id]}}})();
 /* ---------- level editor ---------- */
 const ED={on:false,i:0,cam:-2,tool:'b',col:TINTS[0],undo:[],drag:null};
 function edOpen(i){readPal();ED.on=true;ED.i=i;ED.undo=[];show('dash');menu.style.display='none';hud.style.display='none';$('#dPlay').style.display='';edUI.style.display='';resize();
-  const L=MY.list[i];$('#deName').value=L.name;edPal();edDraw()}
+  const L=MY.list[i];$('#deName').value=L.name;songBtn();edPal();edDraw()}
 function edClose(){edSave();ED.on=false;edUI.style.display='none';$('#dPlay').style.display='none';menu.style.display='';tab='mine';renderMenu()}
 function edSave(){const L=MY.list[ED.i];if(!L)return;L.name=($('#deName').value||'Untitled').slice(0,24);L.t=Date.now();saveMY()}
 const toolIcon=t=>{if(t==='x')return '✕';if(t[0]==='o')return `<i style="border:3px solid ${t==='ok'?'#fff':ORB[t[1]].c};background:${t==='ok'?'#1b1830':'transparent'};border-radius:50%"></i>`;
@@ -1885,6 +1891,15 @@ $('#deUndo').addEventListener('click',()=>{sfx.tap();edUndo()});
 $('#deSave').addEventListener('click',()=>{edSave();sfx.coin();toast('Saved')});
 $('#deTest').addEventListener('click',()=>{edSave();ED.on=false;edUI.style.display='none';startCustom(ED.i,true)});
 $('#deName').addEventListener('change',edSave);
+const songBtn=()=>{const L=MY.list[ED.i];$('#deSong').textContent=L&&L.song?'♪ Song ✓':'♪ Song'};
+$('#deSong').addEventListener('click',()=>{sfx.tap();const L=MY.list[ED.i];if(!L.song){$('#deFile').click();return}
+  modal(`<h2>Level song</h2><p>“${esc(L.song)}” plays when this level is played on this device. Songs aren’t included in share codes.</p><button class="big" data-act="dSongNew">Choose another song</button><button class="big ghost" data-act="dSongDel">Remove song</button><button class="big ghost" data-act="close">Done</button>`,true)});
+$('#deFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const L=MY.list[ED.i];
+  if(f.size>60e6){toast('That file is too big (60 MB max)');return}
+  try{const x=ac||(ac=new (window.AudioContext||window.webkitAudioContext)());await x.decodeAudioData(await f.arrayBuffer());await SONGS.put(L.id,f);L.song=f.name.replace(/\.[^.]+$/,'').slice(0,40);saveMY();songBtn();toast('Song added')}
+  catch(err){toast('Couldn’t play that file. Try an MP3, M4A, OGG or WAV.')}});
+ACTS.push(a=>{if(a==='dSongNew'){close();$('#deFile').click();return true}
+  if(a==='dSongDel'){const L=MY.list[ED.i];SONGS.del(L.id);L.song=null;saveMY();songBtn();close();toast('Song removed');return true}});
 
 /* ---------- music: original electro / house / dubstep tracks, made from the level seed ---------- */
 const music=(()=>{let tmr=null,nextT=0,stepN=0,bpm=120,song=null,a=null,out=null,pump=null,verb=null,dly=null,master=null,noiseB=null,irB=null;
@@ -1950,7 +1965,12 @@ const music=(()=>{let tmr=null,nextT=0,stepN=0,bpm=120,song=null,a=null,out=null
         playLead(sty==='step'?.04:.05)}
       else{if(st===0)chord(pad,t,sp*16,.026,900,pump);if(sb>=2&&st%4===0)osc('sine',mtof(bn),t,sp*3,pump,.14);playLead(.035);if(st%2===0)hat(t,.02)}
       nextT+=sp;stepN++}}
-  return {start(b,seed){this.stop();if(!settings.sound)return;const x=A();if(!x)return;if(x.state==='suspended')x.resume();
+  let srcN=null,srcG=null,tok=0;
+  return {start(b,seed,off){this.stop();if(!settings.sound)return;const x=A();if(!x)return;if(x.state==='suspended')x.resume();
+      const L=cur&&cur.info.my!=null?MY.list[cur.info.my]:null;
+      if(L&&L.song){const my=++tok,t0=x.currentTime;SONGS.buffer(L.id,x).then(buf=>{if(my!==tok||!cur)return;if(!buf){L.song=null;saveMY();return}
+        srcG=x.createGain();srcG.gain.value=.85;srcG.connect(x.destination);srcN=x.createBufferSource();srcN.buffer=buf;srcN.loop=true;srcN.connect(srcG);
+        srcN.start(0,((off||0)+x.currentTime-t0)%buf.duration);tmr=-1});tmr=-1;return}
       const wi=Math.max(0,cur&&cur.info?WORLDS.indexOf(cur.info.w):0);bpm=STYLES[wi]==='step'?140:b;song=makeSong(seed|0,STYLES[wi]);
       master=x.createGain();master.gain.value=.7;const comp=x.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.15;
       out=x.createGain();out.connect(comp);comp.connect(master);master.connect(x.destination);
@@ -1958,8 +1978,8 @@ const music=(()=>{let tmr=null,nextT=0,stepN=0,bpm=120,song=null,a=null,out=null
       const cv=x.createConvolver();cv.buffer=ir();verb=x.createGain();verb.gain.value=.22;verb.connect(cv);cv.connect(out);
       const d=x.createDelay(1);d.delayTime.value=60/bpm*.75;const fb=x.createGain();fb.gain.value=.3;const dg=x.createGain();dg.gain.value=.25;dly=x.createGain();dly.connect(d);d.connect(fb);fb.connect(d);d.connect(dg);dg.connect(out);dly.connect(out);
       nextT=x.currentTime+.06;stepN=0;tmr=setInterval(sched,25);sched()},
-    stop(){if(tmr){clearInterval(tmr);tmr=null}if(master){try{const m=master;m.gain.setTargetAtTime(0,A().currentTime,.04);setTimeout(()=>m.disconnect(),400)}catch(e){}master=null}},
-    unlock(){const x=A();if(x&&x.state==='suspended')x.resume();if(!tmr&&cur&&!P.dead&&!P.won&&settings.sound)this.start(cur.info.w.bpm,cur.info.seed||1)}};
+    stop(){tok++;if(srcN){try{srcN.stop()}catch(e){}srcN.disconnect();srcG.disconnect();srcN=srcG=null}if(tmr){if(tmr!==-1)clearInterval(tmr);tmr=null}if(master){try{const m=master;m.gain.setTargetAtTime(0,A().currentTime,.04);setTimeout(()=>m.disconnect(),400)}catch(e){}master=null}},
+    unlock(){const x=A();if(x&&x.state==='suspended')x.resume();if(!tmr&&cur&&!P.dead&&!P.won&&settings.sound)this.start(cur.info.w.bpm,cur.info.seed||1,P.t)}};
 })();
 
 return {open(){if(!cur&&!ED.on){menu.style.display='';hud.style.display='none';edUI.style.display='none';$('#dPlay').style.display='none';renderMenu()}},
