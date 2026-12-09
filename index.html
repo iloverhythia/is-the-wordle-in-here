@@ -137,7 +137,18 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .perk{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.14);margin-bottom:6px;font-weight:700;font-size:14px;opacity:.7}.perk.on{background:rgba(47,181,138,.35);opacity:1}.perk b{min-width:64px}
 .ifloat{position:absolute;left:50%;top:26px;font:400 22px "Archivo Black";color:#ffd76a;text-shadow:0 2px 6px #0007;pointer-events:none;animation:ifl calc(1.6s * var(--sp)) cubic-bezier(.22,.61,.36,1) forwards}
 @keyframes ifl{0%{transform:translate(-50%,10px) scale(.6);opacity:0}15%{transform:translate(-50%,-6px) scale(1.1);opacity:1}100%{transform:translate(-50%,-30px) scale(1);opacity:0}}
-#idle .tabs button{font-size:13px;padding:0 4px}
+#idle .tabs{flex-wrap:wrap}#idle .tabs button{font-size:13px;padding:0 6px;flex:1 0 30%}@media (min-width:560px){#idle .tabs button{flex:1 0 auto}}
+.ireqs{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ireq{position:relative;background:rgba(0,0,0,.18);border-radius:12px;padding:8px 6px 6px;text-align:center;font-weight:800;font-size:12px;line-height:1.25;display:flex;flex-direction:column;gap:4px;min-height:74px;justify-content:space-between}
+.ireq small{opacity:.7;font-size:11px}.ireq button{position:absolute;top:2px;right:4px;font-size:13px;opacity:.6;background:none;padding:2px}.ireq button:disabled{opacity:.2}
+.ireq.done{background:rgba(47,181,138,.45)}.ireq .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}.ireq .bar i{display:block;height:100%;background:#ffd76a}
+#iMuse{margin-top:6px;min-height:38px;padding:0 12px;border-radius:19px;background:linear-gradient(135deg,#ffd76a,#ff9f5a);color:#3a2a00;font-weight:800;font-size:13px;box-shadow:0 4px 14px #0006;animation:imuse 1.2s ease-in-out infinite}
+@keyframes imuse{50%{transform:translateY(-4px) rotate(-3deg)}}
+#iBoost{color:#ffd76a}
+.igoal{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.14);margin-bottom:6px;opacity:.6}.igoal.on{background:rgba(47,181,138,.35);opacity:1}
+.igoal .gi{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);font-weight:800;flex:none}.igoal.on .gi{background:#ffd76a;color:#3a2a00}
+.igoal div{flex:1;min-width:0;text-align:left}.igoal b{display:block;font-size:14px}.igoal small{opacity:.8;font-size:12px;font-weight:700}.igoal em{font-style:normal;font-weight:800;font-size:12px;color:#ffd76a}
+.istats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.istats div{background:rgba(0,0,0,.16);border-radius:10px;padding:8px;font-size:12px;font-weight:700}.istats b{display:block;font:400 17px "Archivo Black"}
 
 /* word platformer */
 #plat{padding:0}
@@ -421,7 +432,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 <!-- WORD MILL -->
 <section class="screen" id="idle"><div class="col">
   <div class="head"><button class="back" data-go="modes">‹ Back</button><h2>Word Mill</h2></div>
-  <div class="ihud"><div><b id="iInk">0</b><span class="u">ink</span></div><small id="iRate"></small><small id="iMult"></small></div>
+  <div class="ihud"><div><b id="iInk">0</b><span class="u">ink</span></div><small id="iRate"></small><small id="iMult"></small><small id="iBoost"></small><button id="iMuse" hidden>✒ The Muse! Tap</button></div>
   <div class="tabs" id="iTabs" role="tablist"></div>
   <div class="scroll" id="iPanel"></div>
 </div></section>
@@ -1314,7 +1325,7 @@ const NAMES=['Pencil','Quill','Typewriter','Word Processor','Printing Press','Li
 const roman=n=>{let s='';for(const[v,r]of[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=r;n-=v}return s};
 const tierName=i=>i<NAMES.length?NAMES[i]:NAMES[i%NAMES.length]+' '+roman(Math.floor(i/NAMES.length)+1);
 const tierIcon=i=>{const n=tierName(i);return n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()};
-const fresh=()=>({ink:0,run:0,all:0,pages:0,books:0,gen:[],up:{},lv:{},found:{},nfound:0,words:0,best:0,recent:[],rack:null,last:Date.now(),combo:0,lastW:0,log:[]});
+const fresh=()=>({ink:0,run:0,all:0,pages:0,books:0,gen:[],up:{},lv:{},found:{},nfound:0,words:0,best:0,recent:[],rack:null,last:Date.now(),combo:0,lastW:0,log:[],req:[],reqDone:0,goals:{},maxCombo:0,longest:0,goldW:0,muses:0,ghostW:0});
 let S=Object.assign(fresh(),load(KEY,{}));
 const saveI=()=>{S.last=Date.now();save(KEY,S)};
 
@@ -1327,7 +1338,7 @@ const x2=n=>n<1000?(+n.toFixed(2)).toString():nf(n);
 /* perks from books */
 const hasB=n=>S.books>=n;
 const PERKS=[[1,'Your rack starts with 7 letters'],[2,'Start every book with 10 Pencils'],[3,'New words are worth ×5 instead of ×3'],[4,'Golden Ink starts 2 levels higher'],
-  [5,'Scribes write twice as fast'],[7,'Inspiration gives 5 extra seconds'],[10,'Letter levels are kept when you publish'],[15,'Each page is worth +15% instead of +10%'],[20,'Your combo lasts 20 seconds'],[25,'Every 5 books from here: all ink ×2']];
+  [5,'Scribes write twice as fast'],[7,'Inspiration gives 5 extra seconds'],[10,'Letter levels are kept when you publish'],[15,'Each page is worth +15% instead of +10%'],[20,'Your combo lasts 20 seconds'],[25,'Every 5 books from here: all ink ×2'],[30,'Word requests pay double'],[40,'Ghost Writer works at full value'],[50,'The Muse visits twice as often']];
 
 /* upgrades */
 const L=id=>S.up[id]||0;
@@ -1344,15 +1355,49 @@ const UPS=[
  {id:'combo',name:'Momentum',icon:'MO',desc:l=>`Combo cap ${5+5*l} → ${10+5*l} words (+10% per word in a row)`,cost:l=>200*6**l},
  {id:'insp',name:'Inspiration',icon:'IN',desc:l=>`Every word you write also adds ${inspS(l)}s → ${inspS(l+1)}s of scribe output`,cost:l=>500*8**l},
  {id:'train',name:'Scribe Training',icon:'ST',desc:l=>`All scribes ×${x2(2**l)} → ×${x2(2**(l+1))}`,cost:l=>1000*15**l},
+ {id:'long',name:'Thesaurus',icon:'TH',desc:l=>`Words of 6+ letters ×${x2(1+.5*l)} → ×${x2(1+.5*(l+1))}`,cost:l=>2000*9**l},
+ {id:'ghost',name:'Ghost Writer',icon:'GW',max:()=>6,desc:l=>l?`Writes a word from your rack every ${GWT[l]}s → ${GWT[l+1]}s`:`Hire a ghost who writes a word from your rack every ${GWT[1]}s`,cost:l=>4000*12**l},
+ {id:'muse',name:'Muse Bell',icon:'MB',max:()=>5,desc:l=>`The Muse visits about every ${museGap(l)}s → ${museGap(l+1)}s, and her gifts last longer`,cost:l=>3000*10**l},
+ {id:'night',name:'Night Shift',icon:'NS',max:()=>4,desc:l=>`Away earnings: up to ${8+4*l}h at ×${x2(1+.25*l)} → ${12+4*l}h at ×${x2(1.25+.25*l)}`,cost:l=>5000*20**l},
  {id:'quick',name:'Quick Hands',icon:'QH',max:()=>5,desc:l=>`New letters every ${rrCd(l)}s → ${rrCd(l+1)}s · hints every ${hintCd(l)}s → ${hintCd(l+1)}s`,cost:l=>150*6**l},
 ];
 const upMax=u=>u.max?u.max():Infinity;
+const GWT=[0,30,20,14,10,7,5,5];
+const museGap=l=>Math.round((150-18*l)/(hasB(50)?2:1));
+/* goals: each one earned adds to all ink, forever */
+const sumGen=()=>S.gen.reduce((a,b)=>a+(b||0),0),sumLv=()=>Object.values(S.lv).reduce((a,b)=>a+b,0);
+const GOALS=[];const goal=(id,name,desc,test,b=5)=>GOALS.push({id,name,desc,test,b});
+[[10,'First Draft'],[100,'Wordsmith'],[1000,'Prolific'],[10000,'Unstoppable']].forEach(([n,t])=>goal('w'+n,t,`Write ${n.toLocaleString()} words`,()=>S.words>=n,n>=1000?10:5));
+[[50,'Curious'],[250,'Explorer'],[1000,'Lexicographer'],[5000,'Walking Dictionary']].forEach(([n,t])=>goal('d'+n,t,`Discover ${n.toLocaleString()} different words`,()=>S.nfound>=n,n>=1000?15:5));
+[[6,'Long Story'],[7,'Seven Up'],[8,'Big Word'],[9,'Mouthful'],[10,'Sesquipedalian']].forEach(([n,t])=>goal('l'+n,t,`Write a word with ${n}+ letters`,()=>S.longest>=n,n>=9?15:5));
+[[10,'On a Roll'],[25,'Flow State'],[50,'Machine Gun Typist']].forEach(([n,t])=>goal('c'+n,t,`Reach a combo of ${n}`,()=>S.maxCombo>=n,n>=25?10:5));
+[[10,'Gilded'],[100,'Midas Touch']].forEach(([n,t])=>goal('g'+n,t,`Write ${n} words using golden letters`,()=>S.goldW>=n));
+[[5,'Helpful'],[50,'Request Line'],[250,'On Commission']].forEach(([n,t])=>goal('r'+n,t,`Complete ${n} word requests`,()=>S.reqDone>=n,n>=50?10:5));
+[[1,'Inspired'],[10,'Muse’s Favourite'],[50,'Divine Spark']].forEach(([n,t])=>goal('m'+n,t,`Catch the Muse ${n} time${n>1?'s':''}`,()=>S.muses>=n));
+[[25,'Small Office'],[100,'Busy Studio'],[500,'Word Factory'],[2000,'Ink Empire']].forEach(([n,t])=>goal('s'+n,t,`Own ${n} scribes at once`,()=>sumGen()>=n,n>=500?10:5));
+[[1e6,'Millionaire'],[1e9,'Billionaire'],[1e12,'Ink Tycoon'],[1e18,'Ink Ocean'],[1e24,'Ink Universe']].forEach(([n,t])=>goal('i'+n,t,`Earn ${nf(n)} ink in total`,()=>S.all>=n,10));
+[[25,'Letter Lover'],[150,'Alphabet Master']].forEach(([n,t])=>goal('v'+n,t,`Reach ${n} total letter levels`,()=>sumLv()>=n));
+[[1,'Published'],[5,'Series'],[10,'Bestseller'],[25,'Classic'],[50,'Legend']].forEach(([n,t])=>goal('b'+n,t,`Publish ${n} book${n>1?'s':''}`,()=>S.books>=n,n>=10?15:10));
+goal('q','Quiet Quill','Write a word with Q and no U',()=>S.goals.q,10);goal('ghost','Phantom Pen','Your Ghost Writer writes 500 words',()=>S.ghostW>=500,10);
+const goalMult=()=>{let m=1;for(const g of GOALS)if(S.goals[g.id])m+=g.b/100;return m};
+/* the Muse: a short boost */
+let boost={m:1,until:0},museOn=0,museNext=Date.now()+40000;
+const boostM=()=>Date.now()<boost.until?boost.m:1;
+/* word requests */
+const RQK=['len','has','start','end','newc','dbl','gold','combo'];
+function genReq(){const used=new Set(S.req.map(r=>r&&r.k)),R=k=>k[Math.random()*k.length|0];let k;for(let i=0;i<20;i++){k=R(RQK);if(!used.has(k))break}
+  if(k==='len')return {k,n:Math.min(rackSize(L('rack'))-1,5+(Math.random()*3|0))};if(k==='has')return {k,c:R('kvwyzxjbfhmpg')};if(k==='start')return {k,c:R('sbcdfgmprt')};
+  if(k==='end')return {k,c:R('sydetgnrl')};if(k==='newc')return {k,n:3,p:0};if(k==='gold')return {k,n:2};if(k==='combo')return {k,n:5+(Math.random()*6|0)};return {k}}
+const reqText=r=>({len:`Write a ${r.n}+ letter word`,has:`Use the letter ${(r.c||'').toUpperCase()}`,start:`Start a word with ${(r.c||'').toUpperCase()}`,end:`End a word in ${(r.c||'').toUpperCase()}`,newc:`Discover ${r.n} new words`,dbl:'Write a word with a double letter',gold:`Use ${r.n} golden letters in one word`,combo:`Reach a combo of ${r.n}`}[r.k]);
+const reqPay=()=>Math.max(150,ips()*120,S.best*2)*(hasB(30)?2:1);
+let skipAt=0;
+function ensureReq(){S.req=(S.req||[]).filter(Boolean);while(S.req.length<3)S.req.push(genReq())}
 
 /* scribes */
 const GR=1.15,tCost=i=>15*11**i,tProd=i=>.5*8**i;
 const own=i=>S.gen[i]||0;
 const pageRate=()=>hasB(15)?.15:.1;
-const gMult=()=>(1+pageRate()*S.pages)*(1+.002*S.nfound)*2**Math.floor(Math.max(0,S.books-20)/5);
+const gMult=()=>(1+pageRate()*S.pages)*(1+.002*S.nfound)*2**Math.floor(Math.max(0,S.books-20)/5)*goalMult()*boostM();
 const tierOut=i=>{const n=own(i);return n*tProd(i)*2**Math.floor(n/25)*2**L('train')*(hasB(5)?2:1)*gMult()};
 const ips=()=>{let r=0;for(let i=0;i<S.gen.length;i++)r+=tierOut(i);return r};
 const costN=(i,n)=>tCost(i)*GR**own(i)*(GR**n-1)/(GR-1);
@@ -1374,18 +1419,20 @@ function ensureRack(){if(!S.rack||S.rack.length!==rackSize(L('rack'))){const k=(
 let sel=[],rrAt=0,hintAt=0,hintW='',tab='write',buyAmt=1;
 const nextCombo=()=>Date.now()-S.lastW<comboWin()*1000?Math.min(comboCap(),S.combo+1):0;
 function wordVal(w,idx,combo,isNew){let b=0;idx.forEach(i=>{const t=S.rack[i];b+=LV[t.c]*(1+(S.lv[t.c]||0))*(t.g?5:1)});
-  let v=b*1.45**(w.length-3)*1.5**L('pen')*(1+.1*combo)*(isNew?(hasB(3)?5:3):S.recent.includes(w)?.5:1)*gMult();
+  let v=b*1.45**(w.length-3)*1.5**L('pen')*(1+.1*combo)*(isNew?(hasB(3)?5:3):S.recent.includes(w)?.5:1)*(w.length>=6?1+.5*L('long'):1)*gMult();
   return v+ips()*inspS(L('insp'))*(w.length/4)}
 function gain(v){S.ink+=v;S.run+=v;S.all+=v}
 
 /* DOM */
 const ink=$('#iInk'),rate=$('#iRate'),mult=$('#iMult'),panel=$('#iPanel');
 function hud(){ink.textContent=nf(S.ink);rate.textContent=nf(ips())+' ink / sec';
-  mult.textContent=`×${x2(gMult())} all ink · ${S.nfound.toLocaleString()} words discovered · ${S.pages} pages`}
-function tabs(){$('#iTabs').innerHTML=[['write','Write'],['scribes','Scribes'],['ups','Upgrades'],['letters','Letters'],['publish','Publish']].map(([k,v])=>`<button role="tab" aria-selected="${tab===k}" data-itab="${k}">${v}</button>`).join('')}
+  mult.textContent=`×${x2(gMult())} all ink · ${S.nfound.toLocaleString()} words discovered · ${S.pages} pages`;
+  const bl=boost.until-Date.now();$('#iBoost').textContent=bl>0?`✒ Inspired! ×${boost.m} ink for ${Math.ceil(bl/1000)}s`:'';$('#iMuse').hidden=!(museOn&&Date.now()<museOn)}
+function tabs(){$('#iTabs').innerHTML=[['write','Write'],['scribes','Scribes'],['ups','Upgrades'],['letters','Letters'],['goals','Goals'],['publish','Publish']].map(([k,v])=>`<button role="tab" aria-selected="${tab===k}" data-itab="${k}">${v}</button>`).join('')}
 const tileHTML=(t,i,cls='')=>`<div class="t ${t.g?'gold':''} ${cls}" data-ri="${i}">${t.c.toUpperCase()}<sub>${nf(LV[t.c]*(1+(S.lv[t.c]||0))*(t.g?5:1))}</sub></div>`;
 function render(){tabs();hud();
-  if(tab==='write'){ensureRack();panel.innerHTML=`<div class="iwrite">
+  if(tab==='write'){ensureRack();ensureReq();panel.innerHTML=`<div class="iwrite">
+    <div class="ireqs" id="iReq"></div>
     <div class="icombo"><i id="iCb"></i><span id="iCbT"></span></div>
     <div class="iword" id="iWord"></div><div class="iprev" id="iPrev"></div>
     <div class="irack" id="iRack"></div>
@@ -1398,6 +1445,9 @@ function render(){tabs();hud();
   else if(tab==='ups'){panel.innerHTML=UPS.map(u=>{const l=L(u.id),mx=l>=upMax(u);return `<div class="irow"><div class="t">${u.icon}</div><div><b>${u.name} <span style="opacity:.6">Lv ${l}</span></b><small>${mx?'Maxed out':u.desc(l)}</small></div>${mx?'<button disabled>MAX</button>':`<button data-up="${u.id}" data-cost="${u.cost(l)}">${nf(u.cost(l))}<small style="opacity:.75">ink</small></button>`}</div>`}).join('')}
   else if(tab==='letters'){panel.innerHTML=`<p class="mgsub" style="font-size:13px;margin:0 0 10px">Each level adds the letter’s base value again. Q and Z are worth a lot, E and S show up everywhere.</p><div class="lgrid2">`+
     'abcdefghijklmnopqrstuvwxyz'.split('').map(c=>{const l=S.lv[c]||0;return `<div class="lcard"><div class="t">${c.toUpperCase()}<sub>${nf(LV[c]*(1+l))}</sub></div><small>Lv ${l}</small><button data-let="${c}" data-cost="${letCost(c,l)}">${nf(letCost(c,l))}</button></div>`}).join('')+'</div>'}
+  else if(tab==='goals'){const got=GOALS.filter(g=>S.goals[g.id]).length;
+    panel.innerHTML=`<div class="istats"><div><b>${got} / ${GOALS.length}</b>goals · ×${x2(goalMult())} ink</div><div><b>${S.words.toLocaleString()}</b>words written</div><div><b>${S.longest||0}</b>longest word</div><div><b>${S.maxCombo||0}</b>best combo</div><div><b>${nf(S.best)}</b>best word (ink)</div><div><b>${S.reqDone}</b>requests done</div></div>`+
+      GOALS.map(g=>`<div class="igoal ${S.goals[g.id]?'on':''}"><div class="gi">${S.goals[g.id]?'✓':'·'}</div><div><b>${g.name}</b><small>${g.desc}</small></div><em>+${g.b}%</em></div>`).join('')}
   else {const target=pagesFor(S.all)+1,need=1e4*target**3,gainP=pagesFor(S.all)-S.pages;
     panel.innerHTML=`<div class="irow" style="flex-direction:column;align-items:stretch;text-align:center"><b style="font:400 22px 'Archivo Black'">Books published: ${S.books}</b>
       <small>Pages: ${S.pages} → every page gives +${Math.round(pageRate()*100)}% to all ink</small><small>Lifetime ink: ${nf(S.all)} · next page at ${nf(need)}</small>
@@ -1410,8 +1460,17 @@ function drawWrite(){
   $('#iWord').innerHTML=sel.length?sel.map((i,j)=>`<div class="t ${S.rack[i].g?'gold':''}" data-wi="${j}">${S.rack[i].c.toUpperCase()}</div>`).join(''):`<em>${hintW?`Hint: try <b>${hintW.toUpperCase()}</b>`:'Tap letters or type to spell a word'}</em>`;
   const w=sel.map(i=>S.rack[i].c).join('');
   $('#iPrev').innerHTML=w.length>=3&&DICT.has(w)?`+${nf(wordVal(w,sel,nextCombo(),!S.found[w]))} ink${!S.found[w]?' · NEW WORD':''}`:'';
-  $('#iLog').innerHTML=S.log.map(l=>`<div><span>${l.w.toUpperCase()}${l.n?'<span class="new">NEW</span>':''}</span><i>+${nf(l.v)}</i></div>`).join('');
+  drawReq();
+  $('#iLog').innerHTML=S.log.map(l=>`<div><span>${l.g?'👻 ':''}${l.w.toUpperCase()}${l.n?'<span class="new">NEW</span>':''}</span><i>+${nf(l.v)}</i></div>`).join('');
 }
+function drawReq(){const el=$('#iReq');if(!el)return;ensureReq();const cd=Date.now()<skipAt;
+  el.innerHTML=S.req.map((r,i)=>`<div class="ireq"><button data-skip="${i}" ${cd?'disabled':''} aria-label="Swap request" title="Swap for another request">↻</button><span>${reqText(r)}</span>${r.k==='newc'?`<div class="bar"><i style="width:${r.p/r.n*100}%"></i></div>`:''}<small>+${nf(reqPay())} ink</small></div>`).join('')}
+function reqCheck(w,idx,isNew,combo){let done=0;const gold=idx.filter(i=>S.rack[i].g).length;
+  S.req.forEach((r,i)=>{let ok=false;
+    if(r.k==='len')ok=w.length>=r.n;else if(r.k==='has')ok=w.includes(r.c);else if(r.k==='start')ok=w[0]===r.c;else if(r.k==='end')ok=w.endsWith(r.c);
+    else if(r.k==='newc'){if(isNew)r.p++;ok=r.p>=r.n}else if(r.k==='dbl')ok=/(.)\1/.test(w);else if(r.k==='gold')ok=gold>=r.n;else if(r.k==='combo')ok=combo>=r.n;
+    if(ok){const v=reqPay();gain(v);done++;S.reqDone++;float('Request +'+nf(v));S.req[i]=genReq();if(S.reqDone%5===0){prof.coins+=5;saveP();toast(`${S.reqDone} requests done · ${COIN}+5`)}}});
+  if(done)sfx.level()}
 function say(t){const p=$('#iPrev');if(p){p.innerHTML=`<span style="color:#ff9d9d">${t}</span>`}}
 function refresh(){if(!$('#idle').classList.contains('on'))return;hud();
   panel.querySelectorAll('[data-cost]').forEach(b=>b.disabled=S.ink<+b.dataset.cost);
@@ -1420,6 +1479,7 @@ function refresh(){if(!$('#idle').classList.contains('on'))return;hud();
   if(tab==='write'&&$('#iCb')){const left=Math.max(0,comboWin()*1000-(Date.now()-S.lastW)),on=left>0&&S.combo>0;
     $('#iCb').style.width=(on?left/(comboWin()*1000)*100:0)+'%';$('#iCbT').textContent=on?`Combo ${S.combo} · ×${(1+.1*S.combo).toFixed(1)}`:'Write words quickly to build a combo';
     const now=Date.now(),rr=$('#iRR'),hb=$('#iHint');rr.disabled=now<rrAt;rr.textContent=now<rrAt?`New letters (${Math.ceil((rrAt-now)/1000)})`:'New letters';hb.disabled=now<hintAt;hb.textContent=now<hintAt?`Hint (${Math.ceil((hintAt-now)/1000)})`:'Hint'}
+  if(tab==='write'){const sb=panel.querySelector('[data-skip]');if(sb&&sb.disabled!==(Date.now()<skipAt))drawReq()}
   if(tab==='publish'){const b=panel.querySelector('[data-i=publish]'),g=pagesFor(S.all)-S.pages;if(b&&(g>=1)===b.disabled)render()}
 }
 function float(t){const e=document.createElement('div');e.className='ifloat';e.textContent=t;$('#idle .ihud').appendChild(e);setTimeout(()=>e.remove(),1700)}
@@ -1429,6 +1489,8 @@ function write(){const w=sel.map(i=>S.rack[i].c).join('');
   if(w.length<3){say('Use at least 3 letters');sfx.bad();return}
   if(!DICT.has(w)){say(w.toUpperCase()+' (Not in the vocabulary)');sfx.bad();return}
   S.combo=nextCombo();S.lastW=Date.now();const isNew=!S.found[w],v=wordVal(w,sel,S.combo,isNew);
+  const goldUsed=sel.some(i=>S.rack[i].g);if(goldUsed)S.goldW++;S.maxCombo=Math.max(S.maxCombo||0,S.combo);S.longest=Math.max(S.longest||0,w.length);if(w.includes('q')&&!w.includes('u'))S.goals.q=1;
+  reqCheck(w,sel,isNew,S.combo);
   if(isNew){S.found[w]=1;S.nfound++}S.recent=[w].concat(S.recent.filter(x=>x!==w)).slice(0,20);
   gain(v);S.words++;S.best=Math.max(S.best,v);S.log=[{w,v,n:isNew}].concat(S.log).slice(0,8);
   float('+'+nf(v));sfx.good(Math.min(6,w.length-1));
@@ -1445,7 +1507,8 @@ function publish(){const g=pagesFor(S.all)-S.pages;if(g<1)return;S.pages+=g;S.bo
   Object.assign(S,{ink:0,run:0,gen:[],up:{},combo:0,lastW:0,log:[],rack:null});if(!hasB(10))S.lv={};if(hasB(2))S.gen[0]=10;
   sel=[];hintW='';ensureRack();saveI();sfx.level();toast(`Book ${S.books} published! +${g} page${g>1?'s':''} · ${COIN}+${coins}`);tab='publish';render()}
 
-panel.addEventListener('click',e=>{const t=e.target.closest('[data-ri],[data-wi],[data-i],[data-tier],[data-up],[data-let],[data-amt]');if(!t||t.disabled)return;const d=t.dataset;
+panel.addEventListener('click',e=>{const t=e.target.closest('[data-ri],[data-wi],[data-i],[data-tier],[data-up],[data-let],[data-amt],[data-skip]');if(!t||t.disabled)return;const d=t.dataset;
+  if(d.skip!=null){S.req[+d.skip]=genReq();skipAt=Date.now()+60000;sfx.tap();drawReq();return}
   if(d.ri!=null)tapRack(+d.ri);else if(d.wi!=null){sel.splice(+d.wi,1);sfx.tap();drawWrite()}
   else if(d.i==='clear'){sel=[];drawWrite()}else if(d.i==='reroll')reroll();else if(d.i==='hint')hint();else if(d.i==='write')write();
   else if(d.i==='publish')modal(`<h2>Publish a book?</h2><p>You get <b>+${pagesFor(S.all)-S.pages} pages</b> (each +${Math.round(pageRate()*100)}% to all ink forever) and ${COIN} ${25+10*(pagesFor(S.all)-S.pages)} coins. Ink, scribes and upgrades start over.</p><button class="big" data-act="iPub">Publish</button><button class="big ghost" data-act="close">Not yet</button>`,true);
@@ -1453,8 +1516,13 @@ panel.addEventListener('click',e=>{const t=e.target.closest('[data-ri],[data-wi]
   else if(d.up){const u=UPS.find(x=>x.id===d.up),l=L(u.id),c=u.cost(l);if(S.ink<c||l>=upMax(u))return;S.ink-=c;S.up[u.id]=l+1;if(u.id==='rack')ensureRack();sfx.coin();render()}
   else if(d.let){const l=S.lv[d.let]||0,c=letCost(d.let,l);if(S.ink<c)return;S.ink-=c;S.lv[d.let]=l+1;sfx.coin();render()}
   else if(d.amt){buyAmt=d.amt==='max'?'max':+d.amt;render()}});
-$('#iTabs').addEventListener('click',e=>{const b=e.target.closest('[data-itab]');if(b){tab=b.dataset.itab;sfx.tap();render()}});
+$('#iTabs').addEventListener('click',e=>{const b=e.target.closest('[data-itab]');if(b){tab=b.dataset.itab;sfx.tap();render();panel.scrollTop=0}});
 ACTS.push(a=>{if(a==='iPub'){close();publish();return true}});
+$('#iMuse').addEventListener('click',()=>{if(!museOn)return;museOn=0;S.muses++;const ml=L('muse'),r=Math.random();
+  if(r<.45){boost={m:7,until:Date.now()+(30+6*ml)*1000};toast(`The Muse inspires you: ×7 ink for ${30+6*ml}s!`)}
+  else if(r<.8){const v=Math.max(ips()*(240+60*ml),S.best*4,100);gain(v);float('+'+nf(v));toast(`The Muse leaves a gift: +${nf(v)} ink`)}
+  else{ensureRack();S.rack.forEach(t=>t.g=true);boost={m:2,until:Date.now()+(20+5*ml)*1000};toast('The Muse gilds your rack: every letter is golden!');if(tab==='write')drawWrite()}
+  sfx.level();hud()});
 document.addEventListener('keydown',e=>{if(!$('#idle').classList.contains('on')||veil.classList.contains('on')||tab!=='write'||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(/^[a-z]$/.test(k)){typeKey(k);e.preventDefault()}
@@ -1465,15 +1533,23 @@ document.addEventListener('keydown',e=>{if(!$('#idle').classList.contains('on')|
 
 /* time */
 let lastWall=Date.now();
-function tick(){const now=Date.now(),dt=Math.min(8*3600,(now-lastWall)/1000);lastWall=now;const r=ips();if(r>0&&dt>0)gain(r*dt);refresh()}
+let ghostAt=Date.now()+10000,goalAt=0;
+function tick(){const now=Date.now(),dt=Math.min(8*3600,(now-lastWall)/1000);lastWall=now;const r=ips();if(r>0&&dt>0)gain(r*dt);
+  if(!museOn&&now>museNext&&S.words>=5){museOn=now+12000+2000*L('muse');museNext=now+museGap(L('muse'))*1000*(.7+Math.random()*.6)}
+  if(museOn&&now>museOn){museOn=0}
+  const gl=L('ghost');if(gl&&now>ghostAt){ghostAt=now+GWT[gl]*1000;ensureRack();const ws=findWords(S.rack,30);if(ws.length){const w=ws.sort((a,b)=>b.length-a.length)[Math.random()*Math.min(3,ws.length)|0];
+      const cnt={},idx=[];for(const ch of w){const i=S.rack.findIndex((t,j)=>t.c===ch&&!idx.includes(j));idx.push(i)}
+      const v=wordVal(w,idx,0,false)*(hasB(40)?1:.5);gain(v);S.ghostW++;S.log=[{w,v,n:false,g:1}].concat(S.log).slice(0,8);if($('#idle').classList.contains('on')){float('👻 +'+nf(v));if(tab==='write'&&!sel.length)drawWrite()}}}
+  if(now>goalAt){goalAt=now+1000;for(const g of GOALS)if(!S.goals[g.id]&&g.test()){S.goals[g.id]=1;toast(`Goal: ${g.name} · +${g.b}% ink forever`);if(tab==='goals')render()}}
+  refresh()}
 setInterval(tick,250);setInterval(saveI,5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveI();else tick()});addEventListener('pagehide',saveI);
 // offline progress since last visit
-{const away=Math.min(8*3600,(Date.now()-(S.last||Date.now()))/1000),r=ips();if(r>0&&away>60){const got=r*away;gain(got);S.away={got,secs:away}}}
+{const away=Math.min((8+4*L('night'))*3600,(Date.now()-(S.last||Date.now()))/1000),r=ips();if(r>0&&away>60){const got=r*away*(1+.25*L('night'));gain(got);S.away={got,secs:away}}}
 
 return {open(){ensureRack();render();
     if(S.away){const a=S.away;delete S.away;modal(`<h2>Welcome back!</h2><p>Your scribes wrote <b>${nf(a.got)} ink</b> while you were away (${Math.floor(a.secs/3600)}h ${Math.floor(a.secs%3600/60)}m).</p><button class="big" data-act="close">Nice</button>`,true)}},
-  info:()=>`Books ${S.books} · ${S.nfound} words`};
+  info:()=>`Books ${S.books} · ${S.nfound} words`,_test:{get S(){return S},find:()=>findWords(S.rack,60),GOALS,tick,museNow(){museOn=Date.now()+12000;hud()},ghostNow(){ghostAt=0}}};
 })();
 
 /* ---------- Word Dash ---------- */
@@ -2795,7 +2871,7 @@ return {open(){if(!G1){play.style.display='none';menu.style.display='';renderMen
   _test:{verify,TPL,build,get G(){return G1},keys,setKey(k,v){if(k==='j'&&v&&!keys.j)jp=1;keys[k]=v}}};
 })();
 
-if(window.__exp)window.__DASH=DASH,window.__PLAT=PLAT;
+if(window.__exp)window.__DASH=DASH,window.__PLAT=PLAT,window.__IDLE=IDLE;
 applyLook();applyCard();renderMenu();
 }
 </script>
