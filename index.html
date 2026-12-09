@@ -789,6 +789,7 @@ const newProfile=()=>({v2:1,inf:{total:0,score:0,seed:null,letters:null,found:[]
   av:{skin:SKIN[2],face:'oval',eyes:'dot',mouth:'smirk',hair:'messy',hairColor:HAIRC[1],shirt:PAL[1],bg:PAL[5],top:'hoodie',pattern:'dots',cheeks:false}});
 const prof=load('wr-profile',newProfile());
 const saveP=()=>save('wr-profile',prof);
+if(!prof.v5){prof.v5=1;prof.theme='dusk'}
 prof.cardStyle=prof.cardStyle||'cs-torn';prof.cardColor=prof.cardColor||'cc-theme';
 ['teal','dusk','antique','cs-torn','cs-ticket','cc-theme'].forEach(x=>{if(!prof.owned.includes(x))prof.owned.push(x)});
 if(!prof.v3){prof.theme='dusk';prof.tile='antique';prof.v3=1}
@@ -805,7 +806,7 @@ const TORN=(()=>{const pts=[];let x=0;while(x<100){pts.push(`${x.toFixed(1)}% ${
 document.documentElement.style.setProperty('--torn',TORN);
 function applyLook(){
   const th=THEMES.find(t=>t.id===prof.theme)||THEMES[0],tl=TILES.find(t=>t.id===prof.tile)||TILES[0],r=document.documentElement.style;
-  r.setProperty('--bg',th.bg);r.setProperty('--bg2',th.bg2);r.setProperty('--hi',th.hi);r.setProperty('--slot',th.slot);r.setProperty('--pat',th.pat??.07);r.setProperty('--card',th.card||'#fbf5e6');r.setProperty('--enter',th.enter||'#ffffff');r.setProperty('--btn',th.btn||'#ff6a4d');r.setProperty('--btnE',th.btnE||'#b8432d');r.setProperty('--btnI',th.btnI||'#2a0d06');r.setProperty('--specks',th.specks?SPECKS:'none');
+  r.setProperty('--bg',th.bg);r.setProperty('--bg2',th.bg2);r.setProperty('--hi',th.hi);r.setProperty('--slot',th.slot);const lift=(c,k)=>`color-mix(in srgb,${c},#fff ${k}%)`;r.setProperty('--pat',0);r.setProperty('--card',th.card||lift(th.hi,72));r.setProperty('--enter',th.enter||lift(th.hi,62));r.setProperty('--btn',th.btn||lift(th.hi,62));r.setProperty('--btnE',th.btnE||lift(th.bg,25));r.setProperty('--btnI',th.btnI||'#1d1b3a');r.setProperty('--specks',SPECKS);
   r.setProperty('--tbg',tl.bg);r.setProperty('--tedge',tl.edge);r.setProperty('--thi',tl.hi);r.setProperty('--tink',tl.ink);r.setProperty('--tts',tl.ts);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',th.bg);
 }
@@ -930,7 +931,7 @@ $('#shop').addEventListener('click',e=>{
   if(sl){shopSlot=sl.dataset.slot2;sfx.tap();renderShop()}
   if(buy){const kind=buy.dataset.kind,list=LISTS[kind](),it=list.find(x=>x.id===buy.dataset.buy);
     if(prof.coins<it.price){toast(`Need ${it.price-prof.coins} more coins`);sfx.bad();return}
-    prof.coins-=it.price;prof.owned.push(it.id);equip(it,kind,true);sfx.coin();toast(`Bought ${it.name}!`)}
+    prof.coins-=it.price;prof.owned.push(it.id);if(kind==='theme'){saveP();renderShop()}else equip(it,kind,true);sfx.coin();toast(`Bought ${it.name}!`)}
   if(eq){const kind=eq.dataset.kind,list=LISTS[kind]();equip(list.find(x=>x.id===eq.dataset.eq),kind);sfx.tap()}
 });
 function equip(it,kind,force){
