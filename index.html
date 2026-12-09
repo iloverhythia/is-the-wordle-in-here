@@ -401,7 +401,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 <div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="words.js?v=5"></script>
+<script src="words.js?v=6"></script>
 <script>
 /* Word Rack — 20 extra word games. installGames(W) is called by the main script with its helpers. */
 function installGames(W){
@@ -705,11 +705,14 @@ const MODES=[
   {id:'normal',name:'Normal',desc:'6 letters · 60 seconds',time:60,len:6,badge:'60'},
   {id:'long',name:'3 Minutes',desc:'6 letters · 3 minutes',time:180,len:6,badge:'3m'},
   {id:'seven',name:'7 Letters',desc:'7 letters · 60 seconds',time:60,len:7,badge:'7'},
+  {id:'eight',name:'8 Letters',desc:'8 letters · 90 seconds',time:90,len:8,badge:'8'},
+  {id:'nine',name:'9 Letters',desc:'9 letters · 2 minutes',time:120,len:9,badge:'9'},
+  {id:'ten',name:'10 Letters',desc:'10 letters · 2 minutes',time:120,len:10,badge:'10'},
   {id:'infinite',name:'Infinite',desc:'8 letters · no timer · earn XP every word',time:0,len:8,badge:'∞',inf:true}];
-const PTS={3:100,4:400,5:1200,6:2000,7:3000,8:4000};
+const PTS={3:100,4:400,5:1200,6:2000,7:3000,8:4000,9:5500,10:7500};
 const DICT=new Set(WORDS.dict.split(' '));
 const DLIST=WORDS.dict.split(' ');
-const SEEDS={6:WORDS.s6.split(' '),7:WORDS.s7.split(' '),8:WORDS.s8.split(' ')};
+const SEEDS={6:WORDS.s6.split(' '),7:WORDS.s7.split(' '),8:WORDS.s8.split(' '),9:(WORDS.s9||WORDS.s8).split(' '),10:(WORDS.s10||WORDS.s8).split(' ')};
 const COIN='<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f5c542" stroke="#b8860b" stroke-width="2"/><circle cx="10" cy="10" r="5" fill="none" stroke="#d9a520" stroke-width="1.6"/></svg>';
 
 /* ---------- look: tiles & themes ---------- */
@@ -1071,7 +1074,7 @@ function prepare(mode){
   updCard();
   $('#kbHint').style.display=setVal('hint')?'':'none';
   if(settings.howto){
-    const demo='ABCDEFGH'.slice(0,mode.len);
+    const demo='ABCDEFGHIJ'.slice(0,mode.len);
     modal(`<h2>How to play:</h2><p>${mode.inf?'Combine letters to make words. There’s no timer: every word earns XP and coins, and your total word count is saved. Tap “New letters” whenever you want a fresh set.':`Combine letters to make words. Make as many words as you can in ${mode.time===180?'3 minutes':'60 seconds'}.`}</p>
       <div class="demo">${demo.split('').map(c=>`<div class="t">${c}</div>`).join('')}</div>
       <div class="pts">${Object.keys(PTS).filter(n=>n<=mode.len).map(n=>`<div><b>${PTS[n]}</b>${n} letters</div>`).join('')}</div>
@@ -1086,7 +1089,7 @@ function start(){
     t.classList.toggle('low',G.left<=10);if(G.left<=10&&G.left>0)sfx.tick();if(G.left<=0)finish()},1000);
 }
 function layout(){
-  const n=G.mode.len,w=Math.min(480,innerWidth-32),g=n===8?5:n===7?6:8;
+  const n=G.mode.len,w=Math.min(480,innerWidth-32),g=n>=10?3:n===9?4:n===8?5:n===7?6:8;
   const ts=Math.min(64,Math.floor((w-g*(n-1))/n));
   document.documentElement.style.setProperty('--ts',ts+'px');document.documentElement.style.setProperty('--g',g+'px');
 }
