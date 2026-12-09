@@ -152,6 +152,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 
 /* word merge */
 #merge .col{max-width:520px}
+#merge .tabs button{flex:1 0 auto;padding:0 10px;font-size:13.5px}.mlayer .big:disabled{opacity:.5;filter:grayscale(.7);box-shadow:none}
 .mbox{width:100%;height:46px;border-radius:14px;background:rgba(0,0,0,.25);position:relative;overflow:hidden;margin-bottom:10px;flex:none}
 .mbox i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7df0c4,#ffd76a);border-radius:14px;transition:width .1s linear}
 .mbox span{position:relative;display:block;font:800 13.5px/46px Archivo;color:#fff;text-shadow:0 1px 2px #0009}
@@ -175,6 +176,17 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .mtip{font-weight:700;font-size:13px;opacity:.8;text-align:center;margin:12px 4px 0;line-height:1.45}
 .mabc{background:rgba(0,0,0,.16);border-radius:14px;padding:10px;margin-top:8px}.mabc>b{font-size:15px}.mabc>small{float:right;font-weight:800;opacity:.75}
 .mabc>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;margin-top:8px}.mabc .mt{height:auto;aspect-ratio:1;border-radius:9px;cursor:default}.mabc .mt span{font-size:20px;margin:0}.mabc .mt sub{display:none}.mabc em{font-style:normal;align-self:center;opacity:.6}
+.mt.word{box-shadow:inset 0 -5px 0 hsl(var(--h) 60% 32%),0 0 0 3px #7df0c4,0 0 14px #7df0c4aa}
+.mt .mlat{position:absolute;left:6px;top:4px;font:800 10px/1 Archivo;font-style:normal;opacity:.75}
+.mbin{margin-top:8px;padding:10px;border-radius:14px;border:2px dashed rgba(255,255,255,.25);text-align:center;font-weight:800;font-size:13px;opacity:.75}.mbin.over{background:rgba(255,90,110,.3);opacity:1;border-color:#ff7a90}
+.mwords{font-weight:700;font-size:13px;text-align:center;margin:8px 4px 0;opacity:.9}.mwords b{color:#7df0c4}
+.mrush{margin-top:6px;padding:8px 14px;border-radius:999px;background:linear-gradient(90deg,#ffd76a,#ff9fe0);color:#3a1a30;font-weight:800;animation:mRushP .8s ease-in-out infinite alternate}@keyframes mRushP{to{transform:scale(1.06)}}
+.mrushon{color:#ffd76a;font-weight:800}
+.mlayer{background:rgba(0,0,0,.18);border-radius:16px;padding:12px;margin-bottom:10px;border-left:4px solid var(--lc,#fff);display:flex;flex-direction:column;gap:6px}.mlayer.lock{opacity:.55;border-left-color:#555}
+.mlayer small{font-weight:700;font-size:13px;opacity:.85;line-height:1.4}.mlh{display:flex;justify-content:space-between;align-items:baseline}.mlh b{font:400 20px "Archivo Black";color:var(--lc)}.mlh span{font-weight:800}
+.mlayer .big{margin:2px 0 0}.mmiles{display:flex;flex-direction:column;gap:4px;margin-top:4px}.mmiles>div{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700;opacity:.5;background:rgba(0,0,0,.15);border-radius:10px;padding:6px 8px}.mmiles>div.on{opacity:1}
+.mmiles em{font-style:normal;color:var(--lc);flex:none;min-width:74px}.mmiles span{flex:1}.mmiles button{flex:none;min-width:48px;min-height:30px;border-radius:8px;background:rgba(255,255,255,.15);font-weight:800;font-size:12px}.mmiles button.on{background:#7df0c4;color:#0d3a2c}
+.mstats{background:rgba(0,0,0,.16);border-radius:14px;padding:10px 12px;margin-top:10px;display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px}.mstats span{display:flex;justify-content:space-between;gap:10px}.mstats i{font-style:normal;color:#ffd76a;text-align:right}
 /* word pinball */
 #pin{padding:0}
 #pnMenu{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px 14px;overflow-y:auto}
@@ -480,7 +492,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 <!-- WORD MERGE -->
 <section class="screen" id="merge"><div class="col">
   <div class="head"><button class="back" data-go="modes">‹ Back</button><h2>Word Merge</h2></div>
-  <div class="ihud"><div><b id="mPts">0</b><span class="u">points</span></div><small id="mRate"></small></div>
+  <div class="ihud"><div><b id="mPts">0</b><span class="u">points</span></div><small id="mRate"></small><small id="mRushOn" class="mrushon"></small><button id="mRush" class="mrush" hidden>✨ The Muse is here! Tap for ×7</button></div>
   <div class="tabs" id="mTabs" role="tablist"></div>
   <div class="scroll" id="mPanel"></div>
 </div></section>
@@ -3401,6 +3413,7 @@ return {open(){if(!G){play.style.display='none';menu.style.display='';renderMenu
 
 const MERGE=(()=>{
 const KEY='wr-merge';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ---------- letters: A to Z, then real alphabets from around the world, then invented ones forever ---------- */
 const RG=(a,b,skip=[],st=1)=>{const r=[];for(let c=a;c<=b;c+=st)if(!skip.includes(c))r.push(String.fromCodePoint(c));return r};
 const SCRIPTS=[
@@ -3442,7 +3455,8 @@ function invImg(t){if(invCache[t])return invCache[t];let s=(t*2654435761)>>>0;co
 const SYL=['ka','lo','mi','ra','su','te','vo','zan','qui','el','or','ith','yu','ba','den','fa','ghi','pho','sha','tor'];
 function invName(t){let s=(t*40503)>>>0,o='';for(let i=0;i<2+t%2;i++){o+=SYL[s%SYL.length];s=Math.floor(s/SYL.length)+t*7}return o[0].toUpperCase()+o.slice(1)}
 const hue=t=>(t*47+10)%360;
-const tileHTML=(o,big)=>{const g=glyph(o.t);return `<div class="mt${o.g?' gold':''}${g.sc>=2?' world':''}" style="--h:${hue(o.t)}">${g.inv?`<img alt="${invName(o.t)}" src="${invImg(o.t)}">`:`<span>${g.ch}</span>`}<sub>${o.t+1}</sub></div>`};
+const LAT='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const tileHTML=(o,w)=>{const g=glyph(o.t);return `<div class="mt${o.g?' gold':''}${w?' word':''}" style="--h:${hue(o.t)}">${g.inv?`<img alt="${invName(o.t)}" src="${invImg(o.t)}">`:`<span>${g.ch}</span>`}${o.t>=26?`<i class="mlat">${LAT[o.t%26]}</i>`:''}<sub>${o.t+1}</sub></div>`};
 
 /* ---------- numbers ---------- */
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
@@ -3478,37 +3492,46 @@ const spawnGap=l=>Math.max(.25,4*.9**l),tapFill=l=>.15+.05*l,autoGap=l=>15*.88**
 const glyphTxt=t=>{const g=glyph(t);return g.inv?invName(t):g.ch};
 
 /* ---------- state ---------- */
-const fresh=()=>({lp:NEG,lrun:NEG,lall:NEG,lq:NEG,B:[],up:{},max:-1,merges:0,spawned:0,quills:0,rewrites:0,best:0,fill:0,last:Date.now(),scr:0});
+const fresh=()=>({lp:NEG,lrun:NEG,lall:NEG,lq:NEG,lv:NEG,lt:NEG,ls:NEG,pubs:0,trans:0,asc:0,auto:{},goals:{},words:{},nwords:0,longest:'',rushes:0,sold:0,rushUntil:0,B:[],up:{},max:-1,merges:0,spawned:0,quills:0,rewrites:0,best:0,fill:0,last:Date.now(),scr:0});
 let S=Object.assign(fresh(),load(KEY,{}));if(S.rb==null)S.rb=S.best;
-['lp','lrun','lall','lq'].forEach(k=>S[k]=fixL(S[k]));
+['lp','lrun','lall','lq','lv','lt','ls'].forEach(k=>S[k]=fixL(S[k]));S.auto=S.auto||{};S.goals=S.goals||{};S.words=S.words||{};
 // older saves kept plain numbers (which could overflow into infinity)
 if('pts' in S){const ok=v=>typeof v==='number'&&isFinite(v);S.lp=ok(S.pts)?lg(S.pts):NEG;S.lrun=ok(S.run)?lg(S.run):S.lp;S.lall=ok(S.all)?lg(S.all):S.lp;S.lq=ok(S.quills)?lg(S.quills):S.quills==null&&'quills' in S?(S.rb-18)*Math.log10(1.6):NEG;S.fixPts=!ok(S.pts);delete S.pts;delete S.run;delete S.all;delete S.quills}
 const L=id=>S.up[id]||0;
-const slots=()=>10+L('slot');
+const slots=()=>10+L('slot')+(S.trans>=5?5:0);
 const saveM=()=>{S.last=Date.now();save(KEY,S)};
 const lqm=()=>S.lq===NEG?0:S.lq>15?S.lq-1:Math.log10(1+.1*10**S.lq);
+const l1p=l=>l===NEG?0:lgAdd(l,0);
 const colB=()=>1+.02*(S.max+1);
 const lV=t=>t*LG23;
 const tileRate=o=>lV(o.t)+(o.g?LG5:0);
-const rate=()=>{let a=NEG;for(const o of S.B)if(o)a=lgAdd(a,tileRate(o));return a===NEG?NEG:a+L('val')*LG125+lqm()+Math.log10(colB())};
-const mergePay=t=>lV(t)+LG4+L('mrg')*LG15+lqm()+Math.log10(colB());
+const nGoals=()=>Object.keys(S.goals).length;
+const rushOn=()=>Date.now()<S.rushUntil;
+// everything you earn gets these multipliers (as powers of ten)
+const lmult=()=>L('val')*LG125+lqm()+1.5*l1p(S.lv)+3*l1p(S.lt)+5*l1p(S.ls)+Math.log10(colB())+nGoals()*Math.log10(1.1)+(rushOn()?Math.log10(7):0);
+let WB=[];// cells in words: [{cells,word}]
+const wordMul=()=>{const m={};WB.forEach(w=>w.cells.forEach(i=>{m[i]=Math.max(m[i]||0,w.word.length)}));return m};
+const rate=()=>{let a=NEG;const wm=wordMul();S.B.forEach((o,i)=>{if(o&&i<slots())a=lgAdd(a,tileRate(o)+(wm[i]?Math.log10(1+wm[i]):0))});return a===NEG?NEG:a+lmult()};
+const mergePay=t=>lV(t)+LG4+L('mrg')*LG15+lmult();
 function norm(){S.B.length=Math.max(S.B.length,slots());for(let i=0;i<S.B.length;i++)if(S.B[i]===undefined)S.B[i]=null}
 norm();
 
 /* ---------- actions ---------- */
 function gain(v){if(v===NEG)return;S.lp=lgAdd(S.lp,v);S.lrun=lgAdd(S.lrun,v);S.lall=lgAdd(S.lall,v)}
-function spawn(){norm();const free=[];for(let i=0;i<slots();i++)if(!S.B[i])free.push(i);if(!free.length)return false;
+function spawn(n=S.trans>=2?2:1){let ok=false;for(let k=0;k<n;k++)if(spawn1())ok=true;return ok}
+function spawn1(){norm();const free=[];for(let i=0;i<slots();i++)if(!S.B[i])free.push(i);if(!free.length)return false;
   let t=L('tier');if(Math.random()<L('luck')*.03)t++;const g=Math.random()<L('gold')*.01;
   const i=free[Math.floor(Math.random()*free.length)];S.B[i]={t,g};S.spawned++;discover(t);if(on())renderBoard(i,'spawn');return true}
 function discover(t){S.rb=Math.max(S.rb||0,t);if(t<=S.max)return;const prevSc=S.max>=0?glyph(S.max).sc:-1;S.max=t;S.best=Math.max(S.best,t);
   const g=glyph(t);prof.coins+=2;let extra='';if(g.sc!==prevSc&&t>0){prof.coins+=50;extra=` · new alphabet: <b>${ALLS[g.sc]}</b>! ${COIN}+50`;sfx.level()}
   saveP();if(on()&&t>0)toast(`New letter <b>${g.inv?invName(t):g.ch}</b> (${ALLS[g.sc]}) ${COIN}+2${extra}`)}
 function merge(i,j){const a=S.B[i],b=S.B[j];if(!a||!b||a.t!==b.t||i===j)return false;
-  let t=a.t+1;if(Math.random()<L('jump')*.02)t++;const g=(a.g&&b.g)||((a.g||b.g)&&Math.random()<.5);
+  let t=a.t+1;if(Math.random()<L('jump')*.02+(S.asc>=3?.1:0))t++;const g=(a.g&&b.g)||((a.g||b.g)&&Math.random()<.5);
   S.B[j]={t,g};S.B[i]=null;S.merges++;const pay=mergePay(t);gain(pay);discover(t);
   if(on()){renderBoard(j,'pop');floatAt(j,'+'+nfl(pay));if(settings.sound)tone(Math.min(1400,320+t*18),.09,'triangle',.09)}
   return true}
-function act(i,j){if(i===j||!S.B[i])return;const a=S.B[i],b=S.B[j];
+function sell(i){const o=S.B[i];if(!o)return;const v=tileRate(o)+lmult()+Math.log10(20);S.B[i]=null;S.sold++;gain(v);sfx.coin();toast(`Sold <b>${glyphTxt(o.t)}</b> for ${nfl(v)} points`);renderBoard()}
+function act(i,j){if(j==='bin'){sell(i);return}if(i===j||!S.B[i])return;const a=S.B[i],b=S.B[j];
   if(b&&a.t===b.t){merge(i,j);return}
   S.B[j]=a;S.B[i]=b||null;sfx.tap();renderBoard()}
 function autoMerge(){const seen={};for(let i=0;i<slots();i++){const o=S.B[i];if(!o)continue;if(seen[o.t]!=null){merge(seen[o.t],i);return true}seen[o.t]=i}return false}
@@ -3521,14 +3544,75 @@ function buyN(id,n){const u=UPS.find(x=>x.id===id),l=L(id);const c=costN(u,l,n);
 function afterBuy(ids){if(ids.includes('slot'))norm();if(ids.includes('tier')){const nt=L('tier');let n=0;S.B.forEach((o,i)=>{if(o&&o.t<nt){S.B[i]={t:nt,g:o.g};n++}});discover(nt);if(n)toast(`Better Ink! ${n} letter${n>1?'s':''} upgraded to <b>${glyphTxt(nt)}</b>`)}sfx.coin();render()}
 function buy(id){if(!buy1(id)){sfx.bad();return}afterBuy([id])}
 function buyMax(id){const n=buyN(id,canBuy(id));if(!n){sfx.bad();return}afterBuy([id]);toast(`Bought ${n.toLocaleString('en-US')} level${n>1?'s':''} of ${UPS.find(x=>x.id===id).name}`)}
-function buyAll(){const got={};let n=0;
+function buyAll(quiet){const got={};let n=0;
   // with a huge pile of points, first split it evenly across the upgrades
   const open=UPS.filter(u=>L(u.id)<u.max);if(open.length&&S.lp>3){const share=S.lp-Math.log10(open.length);for(const u of open){const k=canBuy(u.id,share);if(k>1){const b=buyN(u.id,k-1);if(b){got[u.id]=(got[u.id]||0)+b;n+=b}}}}
   // then keep buying whatever is cheapest
   for(let i=0;i<3000;i++){let best=null,bc=Infinity;for(const u of UPS){const l=L(u.id);if(l>=u.max)continue;const c=u.cost(l);if(c<=S.lp&&c<bc){bc=c;best=u.id}}if(!best)break;buy1(best);got[best]=(got[best]||0)+1;n++}
+  if(quiet){if(n){const ks=Object.keys(got);if(ks.includes('slot'))norm();if(ks.includes('tier')){const nt=L('tier');S.B.forEach((o,i)=>{if(o&&o.t<nt)S.B[i]={t:nt,g:o.g}});discover(nt)}if(on()&&tab!=='board')render()}return}
   if(!n){sfx.bad();toast('Nothing you can afford yet');return}afterBuy(Object.keys(got));toast(`Bought ${n.toLocaleString('en-US')} upgrade level${n>1?'s':''}`)}
-const quillGain=()=>S.rb<19?NEG:S.rb-18<1000?lg(Math.floor(1.6**(S.rb-18))):(S.rb-18)*Math.log10(1.6);
-function rewrite(){const q=quillGain();if(q===NEG)return;S.lq=lgAdd(S.lq,q);S.rewrites++;Object.assign(S,{lp:NEG,lrun:NEG,B:[],up:{},fill:0,rb:0});norm();saveM();sfx.level();toast(`Rewritten! +${nfl(q)} quills`);tab='board';render()}
+/* ---------- reset layers: each one resets everything below it for a bigger, permanent currency ---------- */
+const flo=x=>x===NEG?NEG:x<15?lg(Math.floor(10**x+1e-9)):x;
+const quillGain=()=>S.rb<19?NEG:(S.rb-18<1000?lg(Math.floor(1.6**(S.rb-18))):(S.rb-18)*Math.log10(1.6))+l1p(S.lv);
+const LAYERS=[
+ {id:'re',verb:'Rewrite',cur:'quills',key:'lq',cnt:'rewrites',gain:quillGain,need:()=>`Reach letter 20 (${glyphTxt(19)}) this run`,
+  eff:'Every quill adds +10% to everything you earn.',resets:'points, board and upgrades'},
+ {id:'pub',verb:'Publish',cur:'volumes',key:'lv',cnt:'pubs',gain:()=>S.lq<4?NEG:flo((S.lq-4)/2+l1p(S.lt)),need:()=>'Own 10K quills',
+  eff:'Everything you earn ×(1 + volumes)^1.5, and you get more quills.',resets:'quills, points, board and upgrades'},
+ {id:'tr',verb:'Translate',cur:'tongues',key:'lt',cnt:'trans',gain:()=>S.lv<3?NEG:flo((S.lv-3)/2+l1p(S.ls)),need:()=>'Own 1K volumes',
+  eff:'Everything you earn ×(1 + tongues)³, and you get more volumes.',resets:'volumes, quills, points, board and upgrades'},
+ {id:'asc',verb:'Ascend',cur:'stars',key:'ls',cnt:'asc',gain:()=>S.lt<2?NEG:flo((S.lt-2)/2),need:()=>'Own 100 tongues',
+  eff:'Everything you earn ×(1 + stars)⁵, and you get more tongues.',resets:'tongues, volumes, quills, points, board and upgrades'},
+];
+const MILES=[
+ {l:1,n:1,t:'Keep Faster Press, Quick Hands and Bigger Desk when you reset'},
+ {l:1,n:2,t:'Auto-buy: buys upgrades for you',auto:'buy'},
+ {l:1,n:4,t:'Auto-Rewrite: rewrites when it would at least double your quills',auto:'re'},
+ {l:1,n:6,t:'Keep Auto-Merger, Lucky Draw, Double Merge, Golden Letters and Night Shift'},
+ {l:2,n:1,t:'Auto-Publish: publishes when it would at least double your volumes',auto:'pub'},
+ {l:2,n:2,t:'The letter box drops 2 letters at a time'},
+ {l:2,n:3,t:'The Muse visits twice as often'},
+ {l:2,n:5,t:'+5 spaces on the board'},
+ {l:3,n:1,t:'Auto-Translate: translates when it would at least double your tongues',auto:'tr'},
+ {l:3,n:2,t:'Every run starts with Better Ink 10'},
+ {l:3,n:3,t:'+10% chance any merge skips a letter'},
+];
+const mileOn=mi=>S[LAYERS[mi.l].cnt]>=mi.n;
+function resetRun(){const keep={};if(S.pubs>=1)['spd','click','slot'].forEach(k=>keep[k]=L(k));if(S.pubs>=6)['auto','luck','jump','gold','off'].forEach(k=>keep[k]=L(k));
+  if(S.asc>=2)keep.tier=Math.max(10,keep.tier||0);
+  Object.assign(S,{lp:NEG,lrun:NEG,B:[],up:keep,fill:0,rb:0});norm();if(keep.tier)discover(keep.tier)}
+function doReset(k,quiet){const Ly=LAYERS[k],g=Ly.gain();if(g===NEG)return false;S[Ly.key]=lgAdd(S[Ly.key],g);S[Ly.cnt]++;
+  for(let j=0;j<k;j++)S[LAYERS[j].key]=NEG;resetRun();saveM();checkGoals();
+  if(!quiet){sfx.level();toast(`${Ly.verb}! +${nfl(g)} ${Ly.cur}`);tab='board';render()}else if(on()&&tab==='board')renderBoard();return true}
+function rewrite(){doReset(0)}
+
+/* ---------- goals: each one gives +10% to everything forever, plus coins ---------- */
+const GOALS=[];{const G=(id,name,ok)=>GOALS.push({id,name,ok});
+  [10,100,1e3,1e4,1e5].forEach(n=>G('m'+n,`Merge ${n.toLocaleString('en-US')} times`,()=>S.merges>=n));
+  G('z','Make a Z',()=>S.max>=25);
+  [['Greek',1],['Cyrillic',2],['Hebrew',4],['Arabic',5],['Devanagari',6],['Thai',9],['Cherokee',12],['Hiragana',14]].forEach(([n,i])=>G('s'+i,`Discover ${n} letters`,()=>S.max>=START[i]));
+  G('cjk','Discover Chinese characters',()=>S.max>=NSCR);G('inv','Discover an invented letter',()=>S.max>=INV0);
+  [1,10,50,200].forEach(n=>G('w'+n,`Spell ${n} different word${n>1?'s':''} on the board`,()=>S.nwords>=n));
+  G('w5','Spell a 5-letter word',()=>S.longest.length>=5);
+  [1,10,100].forEach(n=>G('r'+n,`Rewrite ${n} time${n>1?'s':''}`,()=>S.rewrites>=n));
+  [1,10].forEach(n=>G('p'+n,`Publish ${n} time${n>1?'s':''}`,()=>S.pubs>=n));
+  [1,5].forEach(n=>G('t'+n,`Translate ${n} time${n>1?'s':''}`,()=>S.trans>=n));
+  G('a1','Ascend',()=>S.asc>=1);
+  [1,25].forEach(n=>G('mu'+n,`Catch the Muse ${n} time${n>1?'s':''}`,()=>S.rushes>=n));
+  G('g5','Have 5 golden letters at once',()=>S.B.filter(o=>o&&o.g).length>=5);
+  G('sell','Sell a letter',()=>S.sold>=1);
+  [[6,'a million'],[12,'a trillion'],[100,'a googol'],[308,'past the old limit (10^308)'],[1000,'10^1000']].forEach(([l,n])=>G('pt'+l,`Earn ${n} points in total`,()=>S.lall>=l));
+}
+function checkGoals(){let n=0;for(const g of GOALS)if(!S.goals[g.id]&&g.ok()){S.goals[g.id]=Date.now();n++;prof.coins+=10;if(on())toast(`🏆 Goal: <b>${g.name}</b> · +10% forever · ${COIN}+10`)}if(n){saveP();if(on()&&tab==='goals')render()}}
+
+/* ---------- words on the board: letters in a row or column that spell a word earn more ---------- */
+function findWords(){const C=5,n=slots(),out=[],used=new Set();const ch=i=>{const o=i<n&&S.B[i];return o?LAT[o.t%26].toLowerCase():null};
+  const lines=[];for(let r=0;r*C<n;r++)lines.push(Array.from({length:C},(_,c)=>r*C+c).filter(i=>i<n));for(let c=0;c<C;c++){const col=[];for(let i=c;i<n;i+=C)col.push(i);lines.push(col)}
+  for(const ln of lines)for(let len=Math.min(6,ln.length);len>=3;len--)for(let st=0;st+len<=ln.length;st++){const cells=ln.slice(st,st+len);if(cells.some(i=>used.has(i)))continue;const w=cells.map(ch);if(w.includes(null))continue;const word=w.join('');
+    if(DICT.has(word)){out.push({cells,word});cells.forEach(i=>used.add(i))}}
+  return out}
+function refreshWords(){WB=findWords();for(const w of WB)if(!S.words[w.word]){S.words[w.word]=1;S.nwords++;if(w.word.length>S.longest.length)S.longest=w.word;const r=rate();if(r!==NEG)gain(r+Math.log10(30));
+  if(on())toast(`Spelled <b>${w.word.toUpperCase()}</b>! New word bonus · letters in it earn ×${w.word.length+1}`);sfx.good(w.word.length)}}
 
 /* ---------- loop ---------- */
 let autoT=0,lastT=performance.now();
@@ -3536,7 +3620,14 @@ function tick(){const now=performance.now(),dt=Math.min(1,(now-lastT)/1000);last
   {const r=rate();if(r!==NEG)gain(r+Math.log10(dt))}
   S.fill+=dt/spawnGap(L('spd'));if(S.fill>=1){if(spawn())S.fill-=1;else S.fill=1}
   if(L('auto')){autoT+=dt;if(autoT>=autoGap(L('auto'))){autoT=0;autoMerge()}}
+  autoT2+=dt;if(autoT2>=1){autoT2=0;slowTick()}
   if(on())hud()}
+let autoT2=0,rushAt=Date.now()+60000,rushShow=0;
+function slowTick(){refreshWords();checkGoals();
+  if(S.pubs>=2&&S.auto.buy)buyAll(true);
+  const dbl=(k)=>{const Ly=LAYERS[k],g=Ly.gain();return g!==NEG&&g>=S[Ly.key]+Math.log10(1)};
+  if(S.asc>=1&&S.auto.tr&&dbl(2))doReset(2,true);else if(S.trans>=1&&S.auto.pub&&dbl(1))doReset(1,true);else if(S.pubs>=4&&S.auto.re&&dbl(0))doReset(0,true);
+  const now=Date.now();if(!rushShow&&now>rushAt){rushShow=now+12000}if(rushShow&&now>rushShow){rushShow=0;rushAt=now+(S.trans>=3?30000:60000)*(1+Math.random())}}
 setInterval(tick,100);setInterval(saveM,5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveM();else lastT=performance.now()});addEventListener('pagehide',saveM);
 {const away=Math.min((2+2*L('off'))*3600,(Date.now()-(S.last||Date.now()))/1000),r=rate();if(r!==NEG&&away>60){const got=r+Math.log10(away*.5);gain(got);S.away={got,secs:away}}
@@ -3545,18 +3636,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveM();els
 /* ---------- UI ---------- */
 const el=$('#merge');const on=()=>el.classList.contains('on');
 let tab='board',sel=null;
-function hud(){$('#mPts').textContent=nfl(S.lp);$('#mRate').textContent=`${nfl(rate())} points/sec`+(S.lq!==NEG?` · quills ×${nfl(lqm())}`:'');
+function hud(){$('#mPts').textContent=nfl(S.lp);$('#mRate').textContent=`${nfl(rate())} points/sec · ×${nfl(lmult())} bonus`;
+  const rb=$('#mRush');rb.hidden=!(rushShow&&Date.now()<rushShow);const ro=$('#mRushOn');const left=S.rushUntil-Date.now();ro.textContent=left>0?`✨ The Muse! ×7 for ${Math.ceil(left/1000)}s`:'';
   const box=$('#mBox');if(box){const full=S.fill>=1;box.querySelector('i').style.width=Math.min(100,S.fill*100)+'%';box.querySelector('span').textContent=full?'Board full: merge to make room!':`Letter box · tap to fill faster`}
   if(tab==='ups'){el.querySelectorAll('[data-mup]').forEach(b=>{const u=UPS.find(x=>x.id===b.dataset.mup),l=L(u.id);b.disabled=l>=u.max||S.lp<u.cost(l)});
     el.querySelectorAll('[data-mmax]').forEach(b=>{const n=canBuy(b.dataset.mmax);b.disabled=!n;b.textContent=n?`Max ×${n.toLocaleString('en-US')}`:'Max'});const a=$('#mAll');if(a)a.disabled=!UPS.some(u=>L(u.id)<u.max&&S.lp>=u.cost(L(u.id)))}}
 function renderBoard(fx,kind){const g=$('#mGrid');if(!g)return;if(drag){drag.dirty=true;return}norm();
-  g.innerHTML=S.B.slice(0,slots()).map((o,i)=>`<div class="mcell${sel===i?' sel':''}" data-c="${i}">${o?tileHTML(o):''}</div>`).join('');
+  WB=findWords();const wm=wordMul();
+  g.innerHTML=S.B.slice(0,slots()).map((o,i)=>`<div class="mcell${sel===i?' sel':''}" data-c="${i}">${o?tileHTML(o,wm[i]):''}</div>`).join('');
+  const wl=$('#mWords');if(wl)wl.innerHTML=WB.length?'On the board: '+WB.map(w=>`<b>${w.word.toUpperCase()}</b> ×${w.word.length+1}`).join(' · '):'Line letters up in a row or column to spell a word: those letters earn more.';
   if(fx!=null){const c=g.querySelector(`[data-c="${fx}"] .mt`);if(c)c.classList.add(kind)}}
 function floatAt(i,t){const c=$('#mGrid')&&$('#mGrid').querySelector(`[data-c="${i}"]`);if(!c)return;const e=document.createElement('div');e.className='mfloat';e.textContent=t;c.appendChild(e);setTimeout(()=>e.remove(),900)}
 function render(){if(!on())return;
-  $('#mTabs').innerHTML=[['board','Board'],['ups','Upgrades'],['abc','Alphabets'],['re','Rewrite']].map(([k,n])=>`<button role="tab" data-mt2="${k}" aria-selected="${tab===k}">${n}</button>`).join('');
+  $('#mTabs').innerHTML=[['board','Board'],['ups','Upgrades'],['re','Resets'],['goals','Goals'],['abc','ABC']].map(([k,n])=>`<button role="tab" data-mt2="${k}" aria-selected="${tab===k}">${n}</button>`).join('');
   const p=$('#mPanel');
-  if(tab==='board'){const nx=glyph(S.max+1);p.innerHTML=`<button class="mbox" id="mBox"><i></i><span></span></button><div class="mgrid" id="mGrid"></div>
+  if(tab==='board'){const nx=glyph(S.max+1);p.innerHTML=`<button class="mbox" id="mBox"><i></i><span></span></button><div class="mgrid" id="mGrid"></div><div class="mbin" data-bin="1">🗑 Drop a letter here to sell it</div><p class="mwords" id="mWords"></p>
     <p class="mtip">Drag a letter onto the same letter to merge it into the next one. Next to discover: <b>${S.max+1<1?'A':nx.inv?'an invented letter':nx.ch}</b> (${ALLS[nx.sc]}) · Collection bonus ×${colB().toFixed(2)}</p>`;renderBoard()}
   else if(tab==='ups')p.innerHTML=`<button class="big" id="mAll" style="width:100%;margin:0 0 10px">Buy max: all upgrades</button>`+UPS.map(u=>{const l=L(u.id),mx=l>=u.max;return `<div class="irow"><div class="t" style="--s:42px">${u.icon}</div><div><b>${u.name} <small style="display:inline">Lv ${l}${isFinite(u.max)?'/'+u.max:''}</small></b><small>${mx?'Maxed':u.desc(l)}</small></div><div class="mbtns"><button data-mup="${u.id}" ${mx||S.lp<u.cost(l)?'disabled':''}>${mx?'Maxed':nfl(u.cost(l))}<small>points</small></button>${mx?'':`<button class="mmax" data-mmax="${u.id}" disabled>Max</button>`}</div></div>`}).join('');
   else if(tab==='abc'){const top=Math.max(0,S.max);let h=`<p class="mtip">You've discovered <b>${S.max+1}</b> letters. Each one adds +2% to everything you earn.</p>`;
@@ -3565,37 +3659,46 @@ function render(){if(!on())return;
       const got=Math.max(0,Math.min(n,S.max+1-st)),show=Math.min(isFinite(n)?n:got+1,si>=SCRIPTS.length?got+1:n,300);
       h+=`<div class="mabc"><b>${ALLS[si]}</b><small>${got}${isFinite(n)?' / '+n:''}</small><div>${Array.from({length:show},(_,k)=>{const t=st+k;return t<=S.max?tileHTML({t}):'<div class="mt q"><span>?</span></div>'}).join('')}${show<n&&got>=show?'<em>…</em>':''}</div></div>`}
     p.innerHTML=h}
-  else{const q=quillGain();p.innerHTML=`<div class="irow" style="flex-direction:column;align-items:stretch;text-align:center"><b style="font-size:20px">Rewrite</b><small>Start over with an empty board and no upgrades, but earn <b>quills</b>. Every quill adds +10% to everything you earn, forever. Letters you've discovered stay discovered.</small>
-    <small>Quills: <b>${nfl(S.lq)}</b> (×${nfl(lqm())}) · Rewrites: ${S.rewrites}</small>
-    <small>Best letter this run: <b>${glyphTxt(S.rb)}</b> (letter ${S.rb+1}). ${S.rb<19?`Reach letter 20 (<b>${glyphTxt(19)}</b>) to unlock.`:'Make better letters before you rewrite to earn more quills.'}</small>
-    <button class="big" id="mRe" ${q!==NEG?'':'disabled'} style="margin-top:8px">${q!==NEG?`Rewrite for ${nfl(q)} quills`:'Not yet'}</button></div>`}
+  else if(tab==='re'){p.innerHTML=LAYERS.map((Ly,k)=>{const g=Ly.gain(),seen=k===0||S[LAYERS[k-1].cnt]>0||S[Ly.cnt]>0||g!==NEG;
+      if(!seen)return `<div class="mlayer lock"><b>??? · layer ${k+1}</b><small>${Ly.need()} to find out what's here.</small></div>`;
+      const ms=MILES.filter(mi=>mi.l===k);
+      return `<div class="mlayer" style="--lc:${['#ffd76a','#7df0c4','#9fb6ff','#ff9fe0'][k]}"><div class="mlh"><b>${Ly.verb}</b><span>${nfl(S[Ly.key])} ${Ly.cur}</span></div>
+        <small>${Ly.eff} Resets your ${Ly.resets}. Done ${S[Ly.cnt]} time${S[Ly.cnt]===1?'':'s'}.</small>
+        ${k===0?`<small>Best letter this run: <b>${glyphTxt(S.rb)}</b> (letter ${S.rb+1})</small>`:''}
+        <button class="big" data-lay="${k}" ${g!==NEG?'':'disabled'}>${g!==NEG?`${Ly.verb} for +${nfl(g)} ${Ly.cur}`:Ly.need()}</button>
+        ${ms.length?`<div class="mmiles">${ms.map(mi=>`<div class="${mileOn(mi)?'on':''}"><em>${mi.n} ${LAYERS[mi.l].verb.toLowerCase()}${mi.n>1?'s':''}</em><span>${mi.t}</span>${mi.auto&&mileOn(mi)?`<button data-auto="${mi.auto}" class="${S.auto[mi.auto]?'on':''}">${S.auto[mi.auto]?'ON':'OFF'}</button>`:''}</div>`).join('')}</div>`:''}</div>`}).join('')}
+  else if(tab==='goals'){const got=nGoals();p.innerHTML=`<p class="mtip" style="margin-top:0">${got} / ${GOALS.length} goals · ×${(1.1**got).toFixed(2)} to everything you earn</p>`+
+      GOALS.map(g=>`<div class="igoal ${S.goals[g.id]?'on':''}"><div class="gi">${S.goals[g.id]?'✓':'🏆'}</div><div><b>${esc(g.name)}</b><small>+10% forever · ${COIN}10</small></div></div>`).join('')+
+      `<div class="mstats"><b>Stats</b><span>Merges <i>${S.merges.toLocaleString('en-US')}</i></span><span>Letters made <i>${S.spawned.toLocaleString('en-US')}</i></span><span>Best letter ever <i>${glyphTxt(S.best)} (${S.best+1})</i></span><span>Words spelled <i>${S.nwords}</i></span><span>Longest word <i>${S.longest?S.longest.toUpperCase():'–'}</i></span><span>Muse visits caught <i>${S.rushes}</i></span><span>Letters sold <i>${S.sold}</i></span><span>Total points <i>${nfl(S.lall)}</i></span><span>Rewrites / Publishes / Translations / Ascensions <i>${S.rewrites} / ${S.pubs} / ${S.trans} / ${S.asc}</i></span></div>`}
   hud()}
 el.addEventListener('click',e=>{const t=e.target.closest('[data-mt2]');if(t){tab=t.dataset.mt2;sel=null;sfx.tap();render();$('#mPanel').scrollTop=0;return}
   const u=e.target.closest('[data-mup]');if(u){buy(u.dataset.mup);return}
-  const mm=e.target.closest('[data-mmax]');if(mm){buyMax(mm.dataset.mmax);return}if(e.target.closest('#mAll')){buyAll();return}if(e.target.closest('#mRe')){askRewrite();return}
+  const mm=e.target.closest('[data-mmax]');if(mm){buyMax(mm.dataset.mmax);return}if(e.target.closest('#mAll')){buyAll();return}const ly=e.target.closest('[data-lay]');if(ly){askReset(+ly.dataset.lay);return}const au=e.target.closest('[data-auto]');if(au){const k=au.dataset.auto;S.auto[k]=!S.auto[k];sfx.tap();render();return}
+  if(e.target.closest('#mRush')){rushShow=0;rushAt=Date.now()+(S.trans>=3?30000:60000)*(1+Math.random());S.rushUntil=Date.now()+20000;S.rushes++;sfx.level();checkGoals();hud();return}
   if(e.target.closest('#mBox')){S.fill=Math.min(1,S.fill+tapFill(L('click')));if(S.fill>=1&&spawn())S.fill=0;const b=$('#mBox');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');if(settings.sound)tone(660,.03,'square',.03);hud()}});
-function askRewrite(){const q=quillGain();if(q===NEG){sfx.bad();return}modal(`<h2>Rewrite?</h2><p>You'll lose your points, board and upgrades, and get <b>${nfl(q)} quills</b> (your bonus goes from ×${nfl(lqm())} to ×${nfl((()=>{const l=lgAdd(S.lq,q);return l>15?l-1:Math.log10(1+.1*10**l)})())} forever).</p><button class="big" data-act="mRewriteGo">Rewrite</button><button class="big ghost" data-act="close">Not yet</button>`,true)}
-ACTS.push(a=>{if(a==='mRewriteGo'){close();rewrite();return true}});
+let pendK=0;
+function askReset(k){const Ly=LAYERS[k],g=Ly.gain();if(g===NEG){sfx.bad();return}pendK=k;modal(`<h2>${Ly.verb}?</h2><p>You'll reset your ${Ly.resets}, and get <b>${nfl(g)} ${Ly.cur}</b>.</p><p style="opacity:.8;font-size:14px">${Ly.eff}</p><button class="big" data-act="mResetGo">${Ly.verb}</button><button class="big ghost" data-act="close">Not yet</button>`,true)}
+ACTS.push(a=>{if(a==='mResetGo'){close();doReset(pendK);return true}});
 // drag and drop (or tap one letter, then another)
 let drag=null;
 el.addEventListener('pointerdown',e=>{const c=e.target.closest('.mcell');if(!c)return;const i=+c.dataset.c;if(!S.B[i])return;e.preventDefault();if(drag&&drag.ghost)drag.ghost.remove();drag={i,x:e.clientX,y:e.clientY,moved:false,ghost:null,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}});
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.moved=true;sel=null;if(!S.B[drag.i]){drag=null;renderBoard();return}const c=$('#mGrid').querySelector(`[data-c="${drag.i}"]`);const r=c.getBoundingClientRect();
     const gh=document.createElement('div');gh.className='mghost';gh.style.width=r.width+'px';gh.style.height=r.height+'px';gh.innerHTML=tileHTML(S.B[drag.i]);document.body.appendChild(gh);drag.ghost=gh;drag.w=r.width;c.classList.add('lift')}
   if(drag.ghost){drag.ghost.style.transform=`translate(${e.clientX-drag.w/2}px,${e.clientY-drag.w/2}px) scale(1.1)`;
-    const over=document.elementFromPoint(e.clientX,e.clientY);el.querySelectorAll('.mcell.over').forEach(x=>x.classList.remove('over'));const oc=over&&over.closest('.mcell');if(oc&&+oc.dataset.c!==drag.i)oc.classList.add('over')}});
+    const over=document.elementFromPoint(e.clientX,e.clientY);el.querySelectorAll('.mcell.over,.mbin.over').forEach(x=>x.classList.remove('over'));const oc=over&&(over.closest('.mcell')||over.closest('.mbin'));if(oc&&+oc.dataset.c!==drag.i)oc.classList.add('over')}});
 function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;try{el.releasePointerCapture(e.pointerId)}catch(_){}
-  if(d.ghost){d.ghost.remove();const over=document.elementFromPoint(e.clientX,e.clientY),oc=over&&over.closest('.mcell');if(oc&&S.B[d.i])act(d.i,+oc.dataset.c);else renderBoard();return}
+  if(d.ghost){d.ghost.remove();const over=document.elementFromPoint(e.clientX,e.clientY),oc=over&&over.closest('.mcell'),bin=over&&over.closest('.mbin');if(bin&&S.B[d.i])act(d.i,'bin');else if(oc&&S.B[d.i])act(d.i,+oc.dataset.c);else renderBoard();return}
   // tap: select, then tap a second cell
   if(!S.B[d.i]){sel=null;renderBoard();return}
   if(sel==null||!S.B[sel]){sel=d.i;renderBoard()}else{const s=sel;sel=null;if(s===d.i)renderBoard();else act(s,d.i)}}
 addEventListener('pointerup',endDrag);el.addEventListener('lostpointercapture',e=>{if(drag&&e.pointerId===drag.id&&!drag.ending)setTimeout(()=>{if(drag&&drag.id===e.pointerId){if(drag.ghost)drag.ghost.remove();drag=null;renderBoard()}},50)});addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){if(drag.ghost)drag.ghost.remove();drag=null;renderBoard()}});
 // tapping an empty cell while a letter is selected moves it there
-el.addEventListener('pointerup',e=>{if(drag)return;const u=document.elementFromPoint(e.clientX,e.clientY),c=u&&u.closest('.mcell');if(c&&sel!=null&&!S.B[+c.dataset.c]){const s=sel;sel=null;act(s,+c.dataset.c)}});
+el.addEventListener('pointerup',e=>{if(drag)return;const u=document.elementFromPoint(e.clientX,e.clientY),c=u&&u.closest('.mcell');if(u&&u.closest('.mbin')&&sel!=null&&S.B[sel]){const s=sel;sel=null;act(s,'bin');return}if(c&&sel!=null&&!S.B[+c.dataset.c]){const s=sel;sel=null;act(s,+c.dataset.c)}});
 
 return {open(){norm();if(S.max<0)discover(0);while(!S.B.slice(0,slots()).some(Boolean)&&spawn());render();
     if(S.away){const a=S.away;delete S.away;modal(`<h2>Welcome back!</h2><p>Your letters earned <b>${nfl(a.got)} points</b> while you were away (${Math.floor(a.secs/3600)}h ${Math.floor(a.secs%3600/60)}m).</p><button class="big" data-act="close">Nice</button>`,true)}},
   info:()=>`${S.max>=0?glyphTxt(S.max):'–'} · ${S.max+1}`,
-  _test:{get S(){return S},glyph,merge,spawn,autoMerge,rate,nf,nfl,tick,render,INV0,NSCR,invName,buyAll,canBuy}};
+  _test:{get S(){return S},LAYERS,doReset,GOALS,checkGoals,findWords,refreshWords,slowTick,lmult,glyph,merge,spawn,autoMerge,rate,nf,nfl,tick,render,INV0,NSCR,invName,buyAll,canBuy}};
 })();
 if(window.__exp)window.__DASH=DASH,window.__PLAT=PLAT,window.__IDLE=IDLE,window.__PIN=PIN,window.__MERGE=MERGE;
 applyLook();applyCard();renderMenu();
