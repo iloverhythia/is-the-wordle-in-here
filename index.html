@@ -1890,7 +1890,7 @@ function step(){if(P.dead||P.won)return;simT+=DT;P.t+=DT;if(cur.lv.trig)applyGro
   P.vy=Math.max(-40,Math.min(40,P.vy));P.y+=P.vy*DT;
   P.onG=false;
   if(P.y<0){P.y=0;if(P.vy<0)P.vy=0;if(P.grav===1)P.onG=true}
-  const top=s.ceil??TOPB;if(P.y+1>top){P.y=top-1;if(P.vy>0)P.vy=0;if(P.grav===-1)P.onG=true}
+  const top=s.ceil??TOPB;if(s.ceil==null&&P.grav===-1&&P.y>TOPB+.5){die();return}if(P.y+1>top&&!(s.ceil==null&&P.grav===-1)){P.y=top-1;if(P.vy>0)P.vy=0;if(P.grav===-1)P.onG=true}
   const o=cur.lv.objs,i0=firstIdx(P.x-2);
   const hitB=b=>{
     if(b.t==='b'){if(b.k==='frag'&&b.touch&&simT-b.touch>.3)return 0;const by=b.y+mvOff(b,P.x);if(P.x+1>b.x&&P.x<b.x+b.w&&P.y+1>by&&P.y<by+b.h){
@@ -1905,7 +1905,7 @@ function step(){if(P.dead||P.won)return;simT+=DT;P.t+=DT;if(cur.lv.trig)applyGro
     else if(b.t==='T'){if(!b.used2&&P.x+.5>b.x+.5&&Math.abs(P.y+.5-(b.y+.5))<1.8){b.used2=1;if(!SIM)burst(P.x+.5,P.y+.5,'#6ec6ff',14);P.x=Math.max(P.x,b.tx);P.y=b.ty;P.vy=0;P.onG=false;if(!SIM)burst(P.x+.5,P.y+.5,'#ffa64d',14)}}
     else if(b.t==='p'){if(!b.used2&&P.x+.5>b.x-.1&&P.x+.5<b.x+1.1&&Math.abs(P.y-b.y)<.35&&P.grav===1&&P.mode!=='wave'&&P.mode!=='ship'){
         if(b.k==='b'){P.grav=-1;P.vy=6}else{P.vy=PADV*(b.k==='p'?.68:1)*P.grav}P.onG=false;b.used2=1;if(!SIM){burst(b.x+.5,b.y+.2,PADC[b.k],10);sfx.tap()}}}
-    else if(b.t==='o'){if(!b.used&&pressed&&Math.hypot(P.x+.5-b.cx,P.y+.5-b.cy)<1.05){const k=b.k||'y';
+    else if(b.t==='o'){if(!b.used&&(pressed||hold&&m!=='ship'&&m!=='wave')&&Math.hypot(P.x+.5-b.cx,P.y+.5-b.cy)<1.15){const k=b.k||'y';
         if(k==='d'){P.dash=DT;P.vy=0}else if(k==='b'){P.grav*=-1;P.vy=-P.grav*4}else if(k==='g'){P.grav*=-1;P.vy=JV*P.grav}else{P.vy=JV*ORB[k].v*P.grav}
         if(P.mode==='robot')P.boost=0;P.onG=false;b.used=true;pressT=-1;if(!SIM)burst(b.cx,b.cy,ORB[k].c,14)}}
     else if(b.t==='g'){if(!b.got&&Math.hypot(P.x+.5-b.cx,P.y+.5-b.cy)<1.0){b.got=true;if(!SIM){burst(b.cx,b.cy,pal.card,16);sfx.good(4);hudGems()}}}
@@ -2370,6 +2370,7 @@ return {music:{start:(b,seed,sty)=>music.start(b,seed,0,sty),stop:()=>music.stop
     const r=dfs();SIM=false;parts=[];const out={ok:r,best:Math.round(best),len:Math.round(lv.len),nodes,objs:lv.objs.length};cur=null;return out},
     endlessLevel(seed,len){const g=Gen(seed,1,{modes:MODES,feat:F7,len:0,gems:0});g.x=8;g.build(120);while(g.x<len){g.diff=Math.min(10,1+Math.max(0,g.x-60)/180);g.build(g.x+40)}g.objs.sort((a,b)=>a.x-b.x);return {objs:g.objs,secs:g.secs,len:g.x-10}},
     dailyInfo(day){const s=+day.replace(/-/g,''),R=rng(s);return {id:'daily',w:WORLDS[6+Math.floor(R()*4)],diff:5.5,len:280,seed:s,daily:true}},
+    sim(lv,fn,n){SIM=true;readPal();cur={info:{},lv,att:0};P=newP();simT=0;pressT=-1;hold=false;for(let i=0;i<n&&!P.dead&&!P.won;i++){const h=fn(P,simT);if(h&&!hold)pressT=simT;hold=h;step()}const r={dead:!!P.dead,x:+P.x.toFixed(2),y:+P.y.toFixed(2),grav:P.grav,used:lv.objs.filter(o=>o.t==='o').map(o=>!!o.used)};SIM=false;parts=[];cur=null;return r},
     levelInfo,buildLevel,fromEditor,encodeLevel,decodeLevel,get P(){return P},get cur(){return cur},get MY(){return MY}}};
 })();
 
