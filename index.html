@@ -433,11 +433,12 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
   <button class="big" data-go="modes">Play</button>
   <div class="duo"><button class="big ghost" data-go="shop">Shop</button><button class="big ghost" data-go="avatar">Avatar</button></div>
   <div class="duo"><button class="big ghost" data-go="stats">Stats</button><button class="big ghost" data-go="settings">Settings</button></div>
-  <div class="duo"><button class="big ghost" data-go="sino">🎰 WordSINO</button></div>
+  <div class="duo"><button class="big ghost" data-go="sino">🎰 WordSINO</button><button class="big ghost" data-go="conomy">💰 WordConomy</button></div>
 </div></section>
 
 <!-- WORDSINO -->
 <section class="screen" id="sino"></section>
+<section class="screen" id="conomy"></section>
 
 <!-- MODES -->
 <section class="screen" id="modes"><div class="col">
@@ -1136,7 +1137,7 @@ const sfx={
 
 /* ---------- navigation & shared ---------- */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-  ({menu:renderMenu,modes:renderModes,stats:renderStats,settings:renderSettings,shop:renderShop,avatar:renderAvatar,idle:()=>IDLE.open(),dash:()=>DASH.open(),plat:()=>PLAT.open(),pin:()=>PIN.open(),merge:()=>MERGE.open(),sino:()=>window.SINO&&SINO.open()}[id]||(()=>{}))();}
+  ({menu:renderMenu,modes:renderModes,stats:renderStats,settings:renderSettings,shop:renderShop,avatar:renderAvatar,idle:()=>IDLE.open(),dash:()=>DASH.open(),plat:()=>PLAT.open(),pin:()=>PIN.open(),merge:()=>MERGE.open(),sino:()=>window.SINO&&SINO.open(),conomy:()=>window.CONOMY&&CONOMY.open()}[id]||(()=>{}))();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){sfx.back();show(b.dataset.go)}});
 const veil=$('#veil'),sheet=$('#sheet');
 // sideways tab strips (worlds): let a mouse wheel or a mouse drag scroll them on a PC
@@ -3979,5 +3980,6 @@ applyLook();applyCard();renderMenu();
 }
 </script>
 <script src="sino.js?v=1"></script>
+<script src="conomy.js?v=1"></script>
 </body>
 </html>
