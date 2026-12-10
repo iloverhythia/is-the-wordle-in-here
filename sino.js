@@ -16,15 +16,42 @@ const root=$('#sino');let game=null,cleanup=null;
 /* ---------- money ---------- */
 function balUI(){root.querySelectorAll('[data-bal]').forEach(e=>e.innerHTML=TOK+fmt(st.bal))}
 function take(b){if(!(b>0)){note('Enter a bet');return false}if(b>st.bal+1e-9){note('Not enough WordTokens');return false}
-  st.bal=Math.round((st.bal-b)*100)/100;st.stats.bets++;st.stats.wag+=b;save();balUI();return true}
+  st.bal=Math.round((st.bal-b)*100)/100;st.stats.bets++;st.stats.wag+=b;save();balUI();vipCheck();return true}
 function pay(gid,bet,mult){const win=Math.round(bet*mult*100)/100;st.bal=Math.round((st.bal+win)*100)/100;st.stats.won+=win;
-  if(win-bet>st.stats.big)st.stats.big=win-bet;st.hist.unshift({g:gid,b:bet,m:mult,t:Date.now()});st.hist.length=Math.min(st.hist.length,30);save();balUI();
+  if(win-bet>st.stats.big)st.stats.big=win-bet;chalTrack(gid,bet,mult);st.hist.unshift({g:gid,b:bet,m:mult,t:Date.now()});st.hist.length=Math.min(st.hist.length,30);save();balUI();
   if(mult>=1.0001){snd('coin');flash(`+${fmt(win)}`,mult>=10)}else snd('back');return win}
 function flash(t,big){const el=document.createElement('div');el.className='sn-flash'+(big?' big':'');el.innerHTML=TOK+t;root.appendChild(el);setTimeout(()=>el.remove(),1500)}
 const betBox=(id,def=10)=>`<div class="sn-bet"><label>Bet</label><div class="sn-betin">${TOK}<input type="number" min="1" step="1" value="${def}" data-betin="${id}" inputmode="decimal"><button data-bm="0.5">½</button><button data-bm="2">2×</button><button data-bm="max">Max</button></div></div>`;
 const getBet=el=>{const i=el.querySelector('[data-betin]');return Math.round(Math.max(0,+i.value||0)*100)/100};
 root.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)return;const i=b.closest('.sn-bet').querySelector('input');let v=+i.value||0;
   v=b.dataset.bm==='max'?Math.floor(st.bal):Math.max(1,Math.round(v*+b.dataset.bm*100)/100);i.value=Math.min(v,Math.max(1,Math.floor(st.bal)));snd('tap')});
+
+/* ---------- VIP, daily reward, challenges, favourites ---------- */
+const VIP=[[0,'Bronze',0],[1000,'Silver',200],[5000,'Gold',750],[25000,'Platinum',2500],[100000,'Diamond',8000],[500000,'Ruby',30000],[2e6,'Legend',100000]];
+const vipLv=w=>{let l=0;VIP.forEach((v,i)=>{if(w>=v[0])l=i});return l};
+if(st.vip==null)st.vip=vipLv(st.stats.wag);
+function vipCheck(){const l=vipLv(st.stats.wag);while(st.vip<l){st.vip++;const [,n,b]=VIP[st.vip];st.bal=Math.round((st.bal+b)*100)/100;save();balUI();snd('coin');note(`VIP ${n}! Level-up bonus: ${b.toLocaleString()} WordTokens`)}}
+const DAY_MS=20*3600e3;
+st.daily=st.daily||{t:0,streak:0};
+const dailyLeft=()=>Math.max(0,st.daily.t+DAY_MS-Date.now());
+const dailyAmt=()=>250*Math.min(7,(Date.now()-st.daily.t<48*3600e3?st.daily.streak:0)+1);
+function claimDaily(){if(dailyLeft())return;st.daily.streak=Date.now()-st.daily.t<48*3600e3?st.daily.streak+1:1;st.daily.t=Date.now();const a=250*Math.min(7,st.daily.streak);
+  st.bal=Math.round((st.bal+a)*100)/100;save();balUI();snd('coin');flash('+'+a.toLocaleString())}
+// three challenges a day
+const CHAL=[['bets','Place 25 bets',25,300],['wins','Win 10 bets',10,400],['big5','Hit a 5× or bigger win',1,500],['games','Play 5 different games',5,400],['wag','Bet 2,000 WordTokens in total',2000,500],
+  ['big2x','Win 2× or more 5 times',5,450],['cards','Win 3 card games',3,400],['bets60','Place 60 bets',60,700]];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function chals(){if(!st.ch||st.ch.day!==today()){const ids=CHAL.map(c=>c[0]);for(let i=ids.length-1;i>0;i--){const j=ri(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
+  st.ch={day:today(),list:ids.slice(0,3).map(id=>({id,p:0,cl:0})),games:[]};save()}return st.ch}
+const CARDG=new Set(['Blackjack','Higher Lower','Video Poker','Baccarat']);
+function chalTrack(gid,bet,mult){const c=chals();if(!c.games.includes(gid))c.games.push(gid);
+  c.list.forEach(x=>{const d=CHAL.find(k=>k[0]===x.id);if(!d)return;
+    if(x.id==='bets'||x.id==='bets60')x.p++;else if(x.id==='wins'&&mult>1)x.p++;else if(x.id==='big5'&&mult>=5)x.p++;else if(x.id==='games')x.p=c.games.length;
+    else if(x.id==='wag')x.p+=bet;else if(x.id==='big2x'&&mult>=2)x.p++;else if(x.id==='cards'&&mult>1&&CARDG.has(gid))x.p++;x.p=Math.min(x.p,d[2])})}
+st.fav=st.fav||[];
+const CATS=[['all','All'],['fav','★ Favourites'],['orig','Originals'],['cards','Cards & table'],['slots','Slots & wheels'],['lotto','Lottery & cases']];
+const CATOF={slots:'slots',cases:'lotto',plinko:'orig',coin:'orig',hilo:'cards',wheel:'slots',mines:'orig',towers:'orig',crash:'orig',dice:'orig',bj:'cards',roul:'cards',keno:'lotto'};
+let lcat='all',lq='';
 
 /* ---------- styles ---------- */
 const css=`#sino *{box-sizing:border-box}
@@ -88,13 +115,33 @@ const css=`#sino *{box-sizing:border-box}
 canvas.sn-cv{width:100%;max-width:520px;display:block}
 .sn-faucet{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}.sn-faucet .scr{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.sn-faucet .scr .t{--s:40px}
 .sn-faucet input{width:100%;min-height:50px;padding:0 12px;border-radius:14px;border:0;background:rgba(0,0,0,.12);color:inherit;font:400 20px "Archivo Black";text-align:center;text-transform:uppercase}
-.sn-faucet .big{margin:0}`;
+.sn-faucet .big{margin:0}
+.sn-vip{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.1);margin-bottom:10px}.sn-vip>.t{--s:48px;font-size:22px;flex:none}.sn-vip>div{flex:1;min-width:0}.sn-vip b{font:400 18px "Archivo Black"}.sn-vip small{display:block;font-size:12.5px;opacity:.75;margin-top:4px}
+.sn-bar{height:8px;border-radius:99px;background:rgba(0,0,0,.22);overflow:hidden;margin-top:6px}.sn-bar i{display:block;height:100%;background:var(--card);border-radius:99px}
+.sn-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sn-quick .big{min-height:64px;font-size:16px;line-height:1.15;margin-bottom:6px;display:flex;flex-direction:column;align-items:center;justify-content:center}.sn-quick .big small{font:700 12px Archivo;opacity:.75;margin-top:3px}.sn-quick .big:disabled{opacity:.6;cursor:default}
+.sn-ch .row{min-height:64px;padding:8px 0}.sn-ch span{font-weight:700;font-size:14px}.sn-ch small{font-size:12px;opacity:.65}.sn-ch .w{color:var(--card);font-size:13px}
+.sn-claim{min-height:38px;padding:0 12px;border-radius:11px;background:var(--btn);color:var(--btnI);box-shadow:0 3px 0 var(--btnE);font:400 14px "Archivo Black";white-space:nowrap;display:flex;align-items:center}.sn-claim:disabled{opacity:.4;box-shadow:none}
+.sn-cats{display:flex;gap:6px;overflow-x:auto;margin:18px 0 10px;scrollbar-width:none}.sn-cats button{flex:none;min-height:40px;padding:0 13px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800;font-size:14px}.sn-cats button[aria-selected=true]{background:var(--card);color:#14201f}
+.sn-search{width:100%;min-height:44px;border-radius:12px;border:0;background:rgba(0,0,0,.2);color:var(--ink);padding:0 14px;font:700 15px Archivo;margin-bottom:12px;outline:0}
+.sn-lobby .mode{position:relative}.sn-lobby .mode[hidden]{display:none}.sn-fav{margin-left:auto;font-size:22px;opacity:.3;padding:6px;line-height:1;flex:none}.sn-fav.on{opacity:1;color:#ffd76a}.sn-fav:hover{opacity:.8}
+.sn-chip{padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.25);font:400 12px "Archivo Black"}.sn-chip.w{background:var(--card);color:#14201f}
+.sn-vpt{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:12.5px}.sn-vpt div{display:flex;justify-content:space-between;padding:3px 8px;border-radius:7px}.sn-vpt div.on{background:var(--card);color:#14201f}.sn-vpt b{font-family:"Archivo Black";font-weight:400}
+.sn-vcard{width:clamp(54px,16vw,84px);aspect-ratio:5/7;border-radius:11px;background:#fbf7ee;color:#1d1b3a;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 clamp(18px,5vw,28px) "Archivo Black";box-shadow:0 4px 0 rgba(0,0,0,.25);position:relative;transition:transform .15s}
+.sn-vcard.r{color:#d23c3c}.sn-vcard span{font-size:.9em}.sn-vcard.back{background:var(--btn)}.sn-vcard.hold{transform:translateY(-10px);outline:3px solid var(--card)}.sn-vcard em{position:absolute;bottom:-22px;font:400 11px "Archivo Black";color:var(--card);font-style:normal}
+.sn-bac{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;text-align:center}.sn-bac .sn-row{min-height:66px;margin-top:6px}
+.sn-scr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,300px);touch-action:none}.sn-sc{aspect-ratio:1;border-radius:14px;background:repeating-linear-gradient(45deg,#b9b4c8 0 6px,#a9a3bb 6px 12px);font:400 30px "Archivo Black";color:#5e5873;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.sn-sc.off{background:var(--slot);box-shadow:inset 0 3px 6px rgba(0,0,0,.4)}.sn-sc .t{--s:62%;font-size:26px}.sn-sc.hit{outline:4px solid var(--card)}
+.sn-track2{width:100%;display:flex;flex-direction:column;gap:6px}.sn-track2 .lane{position:relative;height:46px;border-radius:12px;background:var(--slot);box-shadow:inset 0 3px 6px rgba(0,0,0,.35)}.sn-track2 .lane::after{content:"";position:absolute;right:8px;top:6px;bottom:6px;width:4px;background:repeating-linear-gradient(#fff 0 5px,#000 5px 10px);opacity:.5}
+.sn-track2 .t{--s:38px;font-size:18px;position:absolute;top:4px;left:0;transition:left .05s linear}.sn-track2 .t.me{outline:3px solid var(--card);outline-offset:1px}
+.sn-balloon{--z:1;width:110px;height:130px;position:relative;transform:scale(var(--z));transform-origin:50% 100%;transition:transform .15s}.sn-balloon span{position:absolute;inset:0;border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 30%),var(--coral);box-shadow:inset -8px -10px 0 rgba(0,0,0,.15)}
+.sn-balloon::after{content:"";position:absolute;left:50%;bottom:-14px;border:8px solid transparent;border-top-color:var(--coral);transform:translateX(-50%)}.sn-balloon.pop span{animation:snpop .35s forwards}.sn-balloon.pop::after{opacity:0}@keyframes snpop{50%{transform:scale(1.3)}to{transform:scale(0);opacity:0}}
+.sn-rps button{min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.sn-rps span{font-size:30px}.sn-hand{font-size:72px;line-height:1}`;
 document.head.insertAdjacentHTML('beforeend',`<style>${css}</style>`);
 
 /* ---------- games ---------- */
 const G={};
 const TC=()=>{const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();return {card:v('--card')||'#bfe3dc',btn:v('--btn')||'#aeadf2',slot:v('--slot')||'#272036',coral:v('--coral')||'#ff6a4d',bad:v('--bad')||'#ff8f84',ink:v('--ink')||'#f6efe1'}};
-const BADGE={slots:'SL',cases:'CA',plinko:'PL',coin:'CF',hilo:'HL',wheel:'FW',mines:'MI',towers:'TW',crash:'CR',dice:'DI',bj:'BJ',roul:'RO',keno:'KE'};
+const BADGE={slots:'SL',cases:'CA',plinko:'PL',coin:'CF',hilo:'HL',wheel:'FW',mines:'MI',towers:'TW',crash:'CR',dice:'DI',bj:'BJ',roul:'RO',keno:'KE',limbo:'LI',vpoker:'VP',bacc:'BA',scratch:'SC',race:'LR',pump:'BP',rps:'RP'};
 const COL={slots:['#7c3aed','#db2777'],cases:['#ea580c','#b45309'],plinko:['#0891b2','#2563eb'],coin:['#ca8a04','#a16207'],hilo:['#be123c','#7f1d1d'],wheel:['#9333ea','#4f46e5'],
   mines:['#15803d','#065f46'],towers:['#0f766e','#1e3a8a'],crash:['#dc2626','#9a3412'],dice:['#4338ca','#1e40af'],bj:['#166534','#14532d'],roul:['#991b1b','#1f2937'],keno:['#c026d3','#6d28d9'],word:['#0d9488','#0369a1']};
 
@@ -333,6 +380,114 @@ G.keno={name:'Letter Keno',ic:'🔤',d:'Pick letters, 10 get drawn',
       const iv=setInterval(()=>{const l=drawn[i],b=el.querySelector(`[data-l="${l}"]`);b.classList.add(sel.has(l)?'gem':'boom');snd('tap');
         if(++i>=10){clearInterval(iv);const h=[...sel].filter(l=>drawn.includes(l)).length,m=PAY[sel.size][h]||0;pay('Keno',bet,m);q('[data-msg]').textContent=`${h} hit${h===1?'':'s'} — ${m?fx(m):'no win'}`;busy=false}},160)}}};
 
+// LIMBO: the result is 0.99/(1-u), so the chance to reach a target t is 0.99/t
+const limboRoll=()=>Math.max(1,Math.floor(99/(100*(1-rnd()))*100)/100);
+G.limbo={name:'Limbo',ic:'🎈',d:'Pick a target multiplier. Beat it to win.',cat:'orig',
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('limbo',10)}<div class="sn-lab">Target multiplier</div><div class="sn-betin"><input type="number" min="1.01" max="10000" step="0.01" value="2" data-tgt><span style="font-weight:800;opacity:.7;padding-right:8px">×</span></div>
+   <div class="sn-info"><span>Win chance <b data-ch></b></span><span>Payout <b data-px></b></span></div><button class="big" data-play>Bet</button></div>
+   <div class="sn-stage"><div class="sn-big" data-res style="font-size:64px">1.00×</div><div class="sn-info"><span data-msg>Beat your target to win.</span></div><div class="sn-row" data-last></div></div></div>`,
+  init(el){const q=k=>el.querySelector(k);let busy=false,last=[];const tg=()=>Math.min(10000,Math.max(1.01,+q('[data-tgt]').value||2));
+    const upd=()=>{q('[data-ch]').textContent=(99/tg()).toFixed(2)+'%';q('[data-px]').textContent=fx(tg())};upd();q('[data-tgt]').oninput=upd;
+    q('[data-play]').onclick=()=>{if(busy)return;const t=tg(),bet=getBet(el);if(!take(bet))return;busy=true;const r=limboRoll(),win=r>=t,out=q('[data-res]');out.style.color='';
+      const t0=performance.now(),D=650,show=Math.min(r,t*3,10000);(function a(now){const k=Math.min(1,(now-t0)/D),v=1+(show-1)*(1-Math.pow(1-k,3));out.textContent=(k<1?v:r).toFixed(2)+'×';
+        if(k<1)return requestAnimationFrame(a);out.style.color=win?'var(--card)':'var(--bad)';pay('Limbo',bet,win?t:0);q('[data-msg]').textContent=win?`Beat ${fx(t)}!`:`Needed ${fx(t)}`;
+        last.unshift(r);last.length=Math.min(8,last.length);q('[data-last]').innerHTML=last.map(v=>`<span class="sn-chip ${v>=2?'w':''}">${fx(v)}</span>`).join('');busy=false})(t0)}}};
+
+// VIDEO POKER (Jacks or Better)
+const VP=[['Royal Flush',800],['Straight Flush',50],['Four of a Kind',25],['Full House',9],['Flush',6],['Straight',4],['Three of a Kind',3],['Two Pair',2],['Jacks or Better',1]];
+function vpEval(h){const vs=h.map(c=>c.v).sort((a,b)=>a-b),cnt={};vs.forEach(v=>cnt[v]=(cnt[v]||0)+1);const n=Object.values(cnt).sort((a,b)=>b-a);
+  const fl=h.every(c=>c.s===h[0].s),uniq=new Set(vs).size===5,royal=uniq&&vs.join()==='1,10,11,12,13',str=uniq&&(vs[4]-vs[0]===4||royal);
+  if(fl&&royal)return 0;if(fl&&str)return 1;if(n[0]===4)return 2;if(n[0]===3&&n[1]===2)return 3;if(fl)return 4;if(str)return 5;if(n[0]===3)return 6;if(n[0]===2&&n[1]===2)return 7;
+  if(n[0]===2){const p=+Object.keys(cnt).find(k=>cnt[k]===2);if(p===1||p>=11)return 8}return -1}
+const deck=()=>{const d=[];for(let s=0;s<4;s++)for(let v=1;v<=13;v++)d.push({v,s});for(let i=d.length-1;i>0;i--){const j=ri(i+1);[d[i],d[j]]=[d[j],d[i]]}return d};
+G.vpoker={name:'Video Poker',ic:'🂡',d:'Jacks or Better. Hold cards, then draw.',cat:'cards',
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('vpoker',10)}<button class="big" data-play>Deal</button><div class="sn-vpt">${VP.map(([n,m],i)=>`<div data-vr="${i}"><span>${n}</span><b>${m}×</b></div>`).join('')}</div></div>
+   <div class="sn-stage"><div class="sn-row" data-hand>${'<div class="sn-vcard back"></div>'.repeat(5)}</div><div class="sn-info"><span data-msg>Deal, tap cards to hold, then draw.</span></div></div></div>`,
+  init(el){const q=k=>el.querySelector(k);let D=null,H=[],hold=[],phase=0,bet=0;
+    const card=(c,i)=>`<button class="sn-vcard ${c.s===1||c.s===2?'r':''} ${hold[i]?'hold':''}" data-ci="${i}" ${phase!==1?'disabled':''}><b>${CR[c.v-1]}</b><span>${SU[c.s]}</span>${hold[i]?'<em>HELD</em>':''}</button>`;
+    const ren=()=>{q('[data-hand]').innerHTML=H.map(card).join('');q('[data-play]').textContent=phase===1?'Draw':'Deal'};
+    q('[data-hand]').onclick=e=>{const b=e.target.closest('[data-ci]');if(!b||phase!==1)return;hold[+b.dataset.ci]=!hold[+b.dataset.ci];snd('tap');ren()};
+    q('[data-play]').onclick=()=>{el.querySelectorAll('[data-vr]').forEach(x=>x.classList.remove('on'));
+      if(phase!==1){bet=getBet(el);if(!take(bet))return;D=deck();H=D.splice(0,5);hold=[0,0,0,0,0];phase=1;snd('tap');ren();const r=vpEval(H);q('[data-msg]').textContent=r>=0?`You have ${VP[r][0]} — hold it!`:'Tap the cards you want to keep.';return}
+      H=H.map((c,i)=>hold[i]?c:D.shift());phase=2;ren();const r=vpEval(H),m=r>=0?VP[r][1]:0;if(r>=0)q(`[data-vr="${r}"]`).classList.add('on');pay('Video Poker',bet,m);q('[data-msg]').textContent=r>=0?`${VP[r][0]}! ${fx(m)}`:'No win'}}};
+
+// BACCARAT
+const bv=c=>c>=10?0:c;
+function baccaratDeal(){const c=()=>ri(13)+1,P=[c(),c()],B=[c(),c()],t=h=>h.reduce((a,x)=>a+bv(x),0)%10;let p3=null;
+  if(t(P)<8&&t(B)<8){if(t(P)<=5){p3=c();P.push(p3)}const b=t(B);
+    if(p3==null){if(b<=5)B.push(c())}else{const v=bv(p3);if(b<=2||(b===3&&v!==8)||(b===4&&v>=2&&v<=7)||(b===5&&v>=4&&v<=7)||(b===6&&v>=6&&v<=7))B.push(c())}}
+  return {P,B,p:t(P),b:t(B)}}
+G.bacc={name:'Baccarat',ic:'🎴',d:'Player, Banker or Tie',cat:'cards',
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('bacc',20)}<div class="sn-seg" data-side><button data-v="P" class="on">Player 2×</button><button data-v="B">Banker 1.95×</button><button data-v="T">Tie 9×</button></div><button class="big" data-play>Deal</button><div class="sn-lab">A tie returns Player and Banker bets.</div></div>
+   <div class="sn-stage"><div class="sn-bac"><div><div class="sn-lab">Player <b data-pv></b></div><div class="sn-row" data-ph></div></div><div><div class="sn-lab">Banker <b data-bv></b></div><div class="sn-row" data-bh></div></div></div><div class="sn-big" data-msg style="font-size:24px">Place a bet</div></div></div>`,
+  init(el){const q=k=>el.querySelector(k);let side='P',busy=false;
+    q('[data-side]').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;side=b.dataset.v;el.querySelectorAll('[data-side] button').forEach(x=>x.classList.toggle('on',x===b));snd('tap')};
+    const mini=v=>{const s=ri(4);return `<div class="sn-mini ${s===1||s===2?'r':''}">${CR[v-1]}${SU[s]}</div>`};
+    q('[data-play]').onclick=()=>{if(busy)return;const bet=getBet(el);if(!take(bet))return;busy=true;const r=baccaratDeal();q('[data-ph]').innerHTML='';q('[data-bh]').innerHTML='';q('[data-pv]').textContent='';q('[data-bv]').textContent='';q('[data-msg]').textContent='…';
+      const seq=[['p',r.P[0]],['b',r.B[0]],['p',r.P[1]],['b',r.B[1]],...(r.P[2]?[['p',r.P[2]]]:[]),...(r.B[2]?[['b',r.B[2]]]:[])];let i=0;
+      const iv=setInterval(()=>{const [w,v]=seq[i++];q(w==='p'?'[data-ph]':'[data-bh]').insertAdjacentHTML('beforeend',mini(v));snd('tap');
+        if(i>=seq.length){clearInterval(iv);q('[data-pv]').textContent=r.p;q('[data-bv]').textContent=r.b;const res=r.p>r.b?'P':r.b>r.p?'B':'T';
+          const m=res==='T'?(side==='T'?9:1):side===res?(res==='P'?2:1.95):0;pay('Baccarat',bet,m);q('[data-msg]').textContent=res==='T'?'Tie!':(res==='P'?'Player wins':'Banker wins');busy=false}},420)}}};
+
+// SCRATCH CARDS: the outcome is chosen first (about a 95% return), then a card is built to show it
+const SCR=[['W',100,.0013],['Q',20,.0075],['K',5,.05],['R',2,.12],['E',1,.18]];
+function scratchCard(){let r=rnd(),win=null;for(const s of SCR){if((r-=s[2])<0){win=s;break}}
+  const L='EKQRWABCDFGHIJLMNOPSTUVXYZ'.split(''),cells=[],used={};if(win){cells.push(win[0],win[0],win[0]);used[win[0]]=3}
+  while(cells.length<9){const l=pick(L);if((used[l]||0)>=2)continue;used[l]=(used[l]||0)+1;cells.push(l)}
+  for(let i=cells.length-1;i>0;i--){const j=ri(i+1);[cells[i],cells[j]]=[cells[j],cells[i]]}return {cells,win}}
+G.scratch={name:'Scratch Cards',ic:'🎟️',d:'Scratch 9 tiles. Three of a kind wins.',cat:'lotto',
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('scratch',10)}<button class="big" data-play>Buy card</button><button class="big alt" data-all disabled>Reveal all</button><div class="sn-paytab">${SCR.map(s=>`<div>${[0,1,2].map(()=>`<i class="t">${s[0]}</i>`).join('')}<br>${s[1]}×</div>`).join('')}</div></div>
+   <div class="sn-stage"><div class="sn-scr" data-grid>${'<button class="sn-sc" disabled></button>'.repeat(9)}</div><div class="sn-info"><span data-msg>Buy a card, then tap or drag to scratch.</span></div></div></div>`,
+  init(el){const q=k=>el.querySelector(k);let C=null,bet=0,left=0,down=false;
+    const reveal=b=>{if(!C||b.classList.contains('off'))return;b.classList.add('off');b.innerHTML=`<i class="t">${C.cells[+b.dataset.i]}</i>`;snd('tap');if(--left===0)finish()};
+    const finish=()=>{const m=C.win?C.win[1]:0;if(C.win)el.querySelectorAll('.sn-sc').forEach(b=>{if(C.cells[+b.dataset.i]===C.win[0])b.classList.add('hit')});pay('Scratch',bet,m);
+      q('[data-msg]').textContent=C.win?`Three ${C.win[0]}s — ${fx(m)}!`:'No match this time';q('[data-all]').disabled=true;q('[data-play]').disabled=false;C=null};
+    q('[data-play]').onclick=()=>{if(C)return;bet=getBet(el);if(!take(bet))return;C=scratchCard();left=9;
+      q('[data-grid]').innerHTML=C.cells.map((_,i)=>`<button class="sn-sc" data-i="${i}">?</button>`).join('');q('[data-all]').disabled=false;q('[data-play]').disabled=true;q('[data-msg]').textContent='Scratch!';snd('tap')};
+    q('[data-all]').onclick=()=>el.querySelectorAll('.sn-sc:not(.off)').forEach(reveal);
+    const g=q('[data-grid]');g.addEventListener('pointerdown',e=>{down=true;const b=e.target.closest('.sn-sc[data-i]');if(b)reveal(b)});
+    g.addEventListener('pointerover',e=>{if(!down)return;const b=e.target.closest('.sn-sc[data-i]');if(b)reveal(b)});addEventListener('pointerup',()=>down=false)}};
+
+// LETTER RACE: six identical runners, so each wins 1 time in 6
+const RUN=['A','B','C','D','E','F'];
+function raceSim(){const pos=RUN.map(()=>0),fin=[],frames=[];let t=0;while(fin.length<6&&t<400){t++;RUN.forEach((_,i)=>{if(fin.includes(i))return;pos[i]+=.55+rnd()*1.1+(rnd()<.06?1.8:0)});
+  RUN.map((_,i)=>i).filter(i=>!fin.includes(i)&&pos[i]>=100).sort((a,b)=>pos[b]-pos[a]).forEach(i=>fin.push(i));frames.push(pos.map(p=>Math.min(100,p)))}return {fin,frames}}
+G.race={name:'Letter Race',ic:'🏁',d:'Back a letter to win or place',cat:'orig',
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('race',10)}<div class="sn-lab">Your runner</div><div class="sn-seg" data-run>${RUN.map((l,i)=>`<button data-v="${i}" class="${i?'':'on'}">${l}</button>`).join('')}</div>
+   <div class="sn-seg" data-kind><button data-v="win" class="on">Win 5.7×</button><button data-v="top2">Top 2 2.85×</button></div><button class="big" data-play>Start race</button></div>
+   <div class="sn-stage"><div class="sn-track2">${RUN.map((l,i)=>`<div class="lane"><i class="t" data-r="${i}">${l}</i></div>`).join('')}</div><div class="sn-info"><span data-msg>Pick a letter and start the race.</span></div></div></div>`,
+  init(el){const q=k=>el.querySelector(k);let me=0,kind='win',busy=false;
+    const seg=(sel,f)=>q(sel).onclick=e=>{const b=e.target.closest('[data-v]');if(!b||busy)return;f(b.dataset.v);q(sel).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));snd('tap')};
+    seg('[data-run]',v=>{me=+v;el.querySelectorAll('[data-r]').forEach((t,i)=>t.classList.toggle('me',i===me))});seg('[data-kind]',v=>kind=v);q('[data-r="0"]').classList.add('me');
+    q('[data-play]').onclick=()=>{if(busy)return;const bet=getBet(el);if(!take(bet))return;busy=true;const {fin,frames}=raceSim(),rs=[...el.querySelectorAll('[data-r]')];let f=0;q('[data-msg]').textContent='And they’re off!';
+      const iv=setInterval(()=>{const fr=frames[Math.min(f,frames.length-1)];rs.forEach((t,i)=>t.style.left=`calc(${fr[i]}% - ${fr[i]*.44}px)`);
+        if(++f>=frames.length){clearInterval(iv);const place=fin.indexOf(me),win=kind==='win'?place===0:place<=1;pay('Letter Race',bet,win?(kind==='win'?5.7:2.85):0);
+          q('[data-msg]').textContent=`${RUN[fin[0]]} wins, ${RUN[fin[1]]} second — your ${RUN[me]} came ${['1st','2nd','3rd','4th','5th','6th'][place]}`;busy=false;setTimeout(()=>{if(!busy)rs.forEach(t=>t.style.left='0')},2500)}},45)}}};
+
+// BALLOON PUMP: each pump survives with chance s; cashing out after k pumps pays 0.97/s^k
+const BAL={low:.9,med:.8,high:.65};
+G.pump={name:'Balloon Pump',ic:'🎈',d:'Pump it up, cash out before it pops',cat:'orig',
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('pump',10)}<div class="sn-seg" data-risk><button data-v="low" class="on">Low</button><button data-v="med">Medium</button><button data-v="high">High</button></div>
+   <button class="big" data-play>Start</button><div class="sn-row" style="flex-wrap:nowrap"><button class="big alt" data-pump style="flex:1" disabled>Pump</button><button class="big alt" data-cash style="flex:1" disabled>Cash out</button></div></div>
+   <div class="sn-stage"><div class="sn-balloon" data-b><span></span></div><div class="sn-big" data-m>1.00×</div><div class="sn-info"><span data-msg>Each pump raises the multiplier.</span></div></div></div>`,
+  init(el){const q=k=>el.querySelector(k);let risk='low',on=false,k=0,bet=0;const m=n=>.97/Math.pow(BAL[risk],n);
+    const ren=()=>{const b=q('[data-b]');b.style.setProperty('--z',1+k*.12);q('[data-m]').textContent=fx(k?m(k):1);q('[data-pump]').disabled=!on;q('[data-cash]').disabled=!on||!k;q('[data-play]').disabled=on;
+      q('[data-msg]').textContent=on?`Next pump: ${fx(m(k+1))} · ${(100-BAL[risk]*100).toFixed(0)}% pop chance`:q('[data-msg]').textContent};
+    q('[data-risk]').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||on)return;risk=b.dataset.v;q('[data-risk]').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));snd('tap')};
+    q('[data-play]').onclick=()=>{bet=getBet(el);if(!take(bet))return;on=true;k=0;q('[data-b]').classList.remove('pop');snd('tap');ren()};
+    q('[data-pump]').onclick=()=>{if(!on)return;if(rnd()<BAL[risk]){k++;snd('tap');ren()}else{on=false;q('[data-b]').classList.add('pop');q('[data-msg]').textContent='POP! The balloon burst.';pay('Balloon',bet,0);k=0;ren()}};
+    q('[data-cash]').onclick=()=>{if(!on||!k)return;on=false;const mm=m(k);pay('Balloon',bet,mm);q('[data-msg]').textContent=`Cashed out at ${fx(mm)}`;k=0;ren()};ren()}};
+
+// ROCK PAPER SCISSORS: win 1.94×, draw returns the bet
+const RPS=[['✊','Rock'],['✋','Paper'],['✌️','Scissors']];
+G.rps={name:'Rock Paper Scissors',ic:'✊',d:'Beat the house. A draw returns your bet.',cat:'orig',
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('rps',10)}<div class="sn-lab">Your throw · win 1.94×</div><div class="sn-seg sn-rps" data-th>${RPS.map(([e,n],i)=>`<button data-v="${i}"><span>${e}</span>${n}</button>`).join('')}</div></div>
+   <div class="sn-stage"><div class="sn-row" style="gap:28px;align-items:center"><div class="sn-hand" data-me>❔</div><b style="font:400 22px 'Archivo Black';opacity:.6">VS</b><div class="sn-hand" data-house>❔</div></div><div class="sn-info"><span data-msg>Pick a throw to play.</span></div></div></div>`,
+  init(el){const q=k=>el.querySelector(k);let busy=false;
+    q('[data-th]').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||busy)return;const bet=getBet(el);if(!take(bet))return;busy=true;const me=+b.dataset.v,h=ri(3);q('[data-me]').textContent=RPS[me][0];
+      let n=0;const iv=setInterval(()=>{q('[data-house]').textContent=RPS[n++%3][0];if(n>9){clearInterval(iv);q('[data-house]').textContent=RPS[h][0];const r=(me-h+3)%3;
+        pay('RPS',bet,r===1?1.94:r===0?1:0);q('[data-msg]').textContent=r===1?`${RPS[me][1]} beats ${RPS[h][1].toLowerCase()} — you win!`:r===0?'Draw — bet returned':`${RPS[h][1]} beats ${RPS[me][1].toLowerCase()}`;busy=false}},70)}}};
+
 /* ---------- free tokens ---------- */
 const FAU_MS=2*3600e3;
 let fau=null;
@@ -344,18 +499,32 @@ function faucetUI(){const wait=st.claim+FAU_MS-Date.now();const list=((window.WO
    <p class="sn-note">WordTokens are play money. They can't be bought, sold or cashed out, and they don't affect your Word Rack coins.</p></div>`}
 
 /* ---------- screens ---------- */
-function lobby(){game=null;if(cleanup){cleanup();cleanup=null}
+function lobby(){game=null;if(cleanup){cleanup();cleanup=null}const c=chals(),v=st.vip,nx=VIP[v+1],pr=nx?Math.min(100,(st.stats.wag-VIP[v][0])/(nx[0]-VIP[v][0])*100):100,dl=dailyLeft();
+  const hm=ms=>{const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m'};
   root.innerHTML=`<div class="sn-wrap"><div class="head"><button class="back" data-home>‹ Back</button><h2>WordSINO</h2><div class="money sn-bal"><span data-bal></span><button data-fau aria-label="Get free WordTokens">+</button></div></div>
-   <div class="sn-scroll sn-lobby">${Object.entries(G).map(([k,g])=>`<button class="mode" data-g="${k}"><div class="t">${BADGE[k]}</div><div><b>${g.name}</b><span>${g.d}</span></div></button>`).join('')}
+   <div class="sn-scroll sn-lobby">
+   <div class="sn-vip"><i class="t">${VIP[v][1][0]}</i><div><b>VIP ${VIP[v][1]}</b><div class="sn-bar"><i style="width:${pr}%"></i></div><small>${nx?`${fmt(Math.max(0,nx[0]-st.stats.wag))} more bet to ${nx[1]} · bonus ${TOK}${nx[2].toLocaleString()}`:'Top level reached!'}</small></div></div>
+   <div class="sn-quick"><button class="big ${dl?'alt':''}" data-daily ${dl?'disabled':''}>${dl?`Daily reward in ${hm(dl)}`:`<span>Daily reward ${TOK}${dailyAmt().toLocaleString()}</span>`}<small>Streak ${st.daily.streak||0} day${st.daily.streak===1?'':'s'}</small></button><button class="big alt" data-fau>Free tokens<small>Every 2 hours</small></button></div>
+   <h3 class="sn-h">Today’s challenges</h3><div class="panel sn-ch">${c.list.map((x,i)=>{const d=CHAL.find(k=>k[0]===x.id);const done=x.p>=d[2];return `<div class="row"><div style="flex:1;min-width:0"><span>${d[1]}</span><div class="sn-bar"><i style="width:${x.p/d[2]*100}%"></i></div><small>${fmt(x.p)} / ${fmt(d[2])}</small></div>${x.cl?'<b class="w">Done ✓</b>':`<button class="sn-claim" data-chc="${i}" ${done?'':'disabled'}>${TOK}${d[3]}</button>`}</div>`}).join('')}</div>
+   <div class="sn-cats" role="tablist">${CATS.map(([k,n])=>`<button role="tab" aria-selected="${lcat===k}" data-cat="${k}">${n}</button>`).join('')}</div>
+   <input class="sn-search" type="search" placeholder="Search games…" value="${lq}" data-q autocomplete="off">
+   <div data-glist>${Object.entries(G).map(([k,g])=>`<button class="mode" data-g="${k}" data-c="${g.cat||CATOF[k]||'orig'}" data-n="${(g.name+' '+g.d).toLowerCase()}"><div class="t">${BADGE[k]}</div><div><b>${g.name}</b><span>${g.d}</span></div><span class="sn-fav ${st.fav.includes(k)?'on':''}" data-fav="${k}" role="button" aria-label="Favourite ${g.name}">★</span></button>`).join('')}<p class="sn-note" data-none hidden>No games here yet.</p></div>
    <h3 class="sn-h">Your stats</h3><div class="panel sn-hist"><div class="row"><span>Bets placed</span><b>${st.stats.bets.toLocaleString()}</b></div><div class="row"><span>Total bet</span><b>${fmt(st.stats.wag)}</b></div><div class="row"><span>Total won</span><b>${fmt(st.stats.won)}</b></div><div class="row"><span>Biggest win</span><b class="w">+${fmt(st.stats.big)}</b></div></div>
    <h3 class="sn-h">Recent bets</h3><div class="panel sn-hist">${st.hist.length?st.hist.slice(0,12).map(h=>`<div class="row"><span>${h.g} · ${fmt(h.b)}</span><b class="${h.m>=1?'w':'l'}">${fx(h.m)} ${h.m>=1?'+':''}${fmt(h.b*h.m-h.b)}</b></div>`).join(''):'<div class="row"><span>No bets yet</span></div>'}</div>
-   <p class="sn-note">WordTokens are free play money, just for fun. They can't be bought, sold or cashed out.</p></div></div>`;balUI()}
+   <p class="sn-note">WordTokens are free play money, just for fun. They can't be bought, sold or cashed out.</p></div></div>`;balUI();filt()}
+function filt(){const l=root.querySelector('[data-glist]');if(!l)return;let n=0;l.querySelectorAll('.mode').forEach(m=>{const k=m.dataset.g,ok=(lcat==='all'||(lcat==='fav'?st.fav.includes(k):m.dataset.c===lcat))&&(!lq||m.dataset.n.includes(lq));m.hidden=!ok;if(ok)n++});
+  l.querySelector('[data-none]').hidden=n>0;l.querySelector('[data-none]').textContent=lcat==='fav'&&!lq?'Tap ★ on a game to add it here.':'No games match.'}
+root.addEventListener('input',e=>{if(e.target.matches('[data-q]')){lq=e.target.value.trim().toLowerCase();filt()}});
 function open(k){const g=G[k];if(!g)return;if(cleanup){cleanup();cleanup=null}game=k;
   root.innerHTML=`<div class="sn-wrap"><div class="head"><button class="back" data-lobby>‹ Lobby</button><h2>${g.name}</h2><div class="money sn-bal"><span data-bal></span><button data-fau aria-label="Get free WordTokens">+</button></div></div><div class="sn-scroll" data-gel>${g.ui()}</div></div>`;
   balUI();cleanup=g.init(root.querySelector('[data-gel]'))||null}
 root.addEventListener('click',e=>{
   if(e.target.closest('[data-home]')){if(cleanup){cleanup();cleanup=null}snd('back');show('menu');return}
   if(e.target.closest('[data-lobby]')){snd('back');lobby();return}
+  const fv=e.target.closest('[data-fav]');if(fv){const k=fv.dataset.fav,i=st.fav.indexOf(k);if(i<0)st.fav.push(k);else st.fav.splice(i,1);fv.classList.toggle('on',i<0);save();snd('tap');filt();return}
+  const ct=e.target.closest('[data-cat]');if(ct){lcat=ct.dataset.cat;root.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-selected',b===ct));snd('tap');filt();return}
+  if(e.target.closest('[data-daily]')){claimDaily();lobby();return}
+  const cc=e.target.closest('[data-chc]');if(cc){const x=chals().list[+cc.dataset.chc],d=CHAL.find(k=>k[0]===x.id);if(x.cl||x.p<d[2])return;x.cl=1;st.bal=Math.round((st.bal+d[3])*100)/100;save();snd('coin');flash('+'+d[3]);lobby();return}
   const c=e.target.closest('.mode[data-g]');if(c){snd('tap');open(c.dataset.g);return}
   if(e.target.closest('[data-fau]')){snd('tap');modal(faucetUI(),true);return}});
 document.addEventListener('click',e=>{
@@ -363,5 +532,5 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-claim]')){if(Date.now()<st.claim+FAU_MS)return;st.claim=Date.now();st.bal+=500;save();balUI();snd('coin');flash('+500');try{closeModal()}catch(x){}}
   if(e.target.closest('[data-solve]')){const i=document.querySelector('[data-ans]');if(!i)return;if(i.value.trim().toLowerCase()===fau){st.bal+=100;save();balUI();snd('coin');flash('+100');try{modal(faucetUI(),true)}catch(x){}}else{note('Not quite, try again');i.select()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#sheet [data-fclose]')&&document.querySelector('#veil.on'))return closeModal();if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-ans]'))document.querySelector('[data-solve]')?.click()});
-return {open(){if(game&&G[game])open(game);else lobby()},_test:{st,G,KPAY:()=>null,slotEval,plinkoMults,WH,CASES,rnd}};
+return {open(){if(game&&G[game])open(game);else lobby()},_test:{st,G,KPAY:()=>null,slotEval,plinkoMults,WH,CASES,rnd,limboRoll,vpEval,baccaratDeal,scratchCard,raceSim,deck,VIP,CHAL,chals}};
 })();
