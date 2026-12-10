@@ -70,11 +70,11 @@ function die(why){if(has('lifesaver')){add('lifesaver',-1);return `…but your $
 const css=`#conomy{padding:0;overflow:hidden}
 #conomy *{box-sizing:border-box}:where(#conomy) :where(button){font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .ec-wrap{width:100%;max-width:640px;height:100%;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom))}
-.ec-wrap>.head{margin-bottom:10px}.ec-money{display:flex;gap:6px}.ec-money .money{font-size:15px;padding:6px 11px}.ec-money .money small{font:800 10px Archivo,sans-serif;opacity:.6;text-transform:uppercase}
+.ec-wrap>.head{margin-bottom:10px}.ec-wrap>.head h2{min-width:0;font-size:clamp(20px,6.4vw,32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:480px){.ec-money .money+.money{display:none}}.ec-money{display:flex;gap:6px}.ec-money .money{font-size:15px;padding:6px 11px}.ec-money .money small{font:800 10px Archivo,sans-serif;opacity:.6;text-transform:uppercase}
 .wb{--s:1.15em;display:inline-grid;font-size:inherit;margin-right:4px;vertical-align:-.2em;font-style:normal;box-shadow:inset 0 -2px 0 var(--tedge),0 1px 0 rgba(0,0,0,.2)}.wb::after{display:none}.wb b{font:400 .62em/1 "Archivo Black";color:var(--tink)}
 .ec-lv{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;margin-bottom:12px}.ec-lv>b{font:400 14px "Archivo Black";white-space:nowrap}.ec-lv>span{opacity:.75;white-space:nowrap}
 .ec-xp{flex:1;height:8px;border-radius:99px;background:rgba(0,0,0,.2);overflow:hidden}.ec-xp i{display:block;height:100%;background:var(--card);border-radius:99px}
-.ec-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none;flex:none}.ec-tabs::-webkit-scrollbar{display:none}.ec-tabs button{flex:none;min-height:40px;padding:0 13px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800;font-size:14px}.ec-tabs button.on{background:var(--card);color:#14201f}
+.ec-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;flex:none;cursor:grab}.ec-tabs::-webkit-scrollbar{height:5px}.ec-tabs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:9px}@media(min-width:700px){.ec-tabs{flex-wrap:wrap;overflow:visible;cursor:auto}}.ec-tabs button{flex:none;min-height:40px;padding:0 13px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800;font-size:14px}.ec-tabs button.on{background:var(--card);color:#14201f}
 .ec-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
 .ec-body>p{font-size:14px;opacity:.8;margin:0 2px 12px;line-height:1.4}
 .ec-res{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(0,0,0,.16);border-left:5px solid rgba(255,255,255,.3);margin-bottom:12px;animation:ecin .3s ease}
@@ -219,7 +219,7 @@ function act0(k){
       setCd(k);const r=rnd();if(chance(.03)){add('laptop',-1);xp(2);return say('💥','Your laptop exploded','People hated your '+p+' so much the laptop gave up.','bad')}
       const likes=Math.floor((r<.15?ri(0,20):r<.8?ri(50,900):r<.97?ri(900,5000):ri(5000,60000))*(lucky()?1.5:1)),n=gain(Math.round(likes*1.1)+ri(10,60));xp(9);
       say('💻',`You posted a ${p}`,`${fmt(likes)} likes · ads paid ${B}${fmt(n)}.${likes>5000?' It went viral! 🚀':''}`,likes>5000?'good':'')})}
-  if(k==='work'){if(!S.job){tab='jobs';render();return note('Pick a job first')}return workShift()}
+  if(k==='work'){if(S.job==null){tab='jobs';render();return note('Pick a job first')}return workShift()}
   if(k==='highlow'){const h=ri(1,100);return choose('🔢',`Your hint is ${h}. Is the secret number higher or lower?`,[['higher','⬆️'],['lower','⬇️'],['jackpot (exact)','🎯']],p=>{setCd(k);const s=ri(1,100);
       const win=p==='higher'?s>h:p==='lower'?s<h:s===h;if(win){const n=gain(p[0]==='j'?50000:ri(80,320));xp(4);return say('🔢','High-Low',`The number was ${s}. You win ${B}${fmt(n)}!`,'good')}xp(1);say('🔢','High-Low',`The number was ${s}. No luck.`,'bad')})}
 }
@@ -329,8 +329,8 @@ function bodyHTML(){
     <div class="ec-card"><h3>🏅 Achievements ${S.ach.length}/${ACH.length}</h3><div class="ec-badges">${ACH.map(([id,n,d])=>`<div class="ec-badge ${S.ach.includes(id)?'on':''}"><b>${S.ach.includes(id)?'🏅':'🔒'} ${n}</b>${d}</div>`).join('')}</div></div></div>
     <p style="text-align:center;margin-top:16px"><button class="ec-btn r" data-ecreset>Start over</button></p><p style="font-size:12px;opacity:.55;text-align:center">Wordbucks are play money for this game only.</p>`;
   return ''}
-function render(){if(!root.classList.contains('on'))return;const sc=root.querySelector('.ec-body')?.scrollTop||0;
-  root.innerHTML=`<div class="ec-wrap">${topHTML()}<div class="ec-body">${bodyHTML()}</div></div>`;root.querySelector('.ec-body').scrollTop=sc;mountScene();
+function render(){if(!root.classList.contains('on'))return;const sc=root.querySelector('.ec-body')?.scrollTop||0,tx=root.querySelector('.ec-tabs')?.scrollLeft||0;
+  root.innerHTML=`<div class="ec-wrap">${topHTML()}<div class="ec-body">${bodyHTML()}</div></div>`;root.querySelector('.ec-body').scrollTop=sc;const ts=root.querySelector('.ec-tabs');ts.scrollLeft=tx;const on=ts.querySelector('.on');if(on){const l=on.offsetLeft-ts.offsetLeft,r=l+on.offsetWidth;if(l<ts.scrollLeft)ts.scrollLeft=l-8;else if(r>ts.scrollLeft+ts.clientWidth)ts.scrollLeft=r-ts.clientWidth+8}mountScene();
   root.querySelectorAll('[data-ecchart]').forEach(c=>chart(c,c.dataset.ecchart))}
 function lightTick(){if(!root.classList.contains('on'))return;tick++;S.seen=Date.now();
   if(tab==='play'){let need=false;root.querySelectorAll('[data-cdk]').forEach(el=>{const k=el.dataset.cdk;if(k==='daily'||k==='weekly')return;const c=cdLeft(k);if(c)el.textContent=c+'s';else need=true});if(need)render()}

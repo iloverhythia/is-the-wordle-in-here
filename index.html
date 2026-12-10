@@ -2030,7 +2030,7 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){sfx.back();show(b.dataset.go)}});
 const veil=$('#veil'),sheet=$('#sheet');
 // sideways tab strips (worlds): let a mouse wheel or a mouse drag scroll them on a PC
-{const strip=e=>e.target.closest&&e.target.closest('#dMenu .tabs,#pMenu .tabs');
+{const strip=e=>e.target.closest&&e.target.closest('#dMenu .tabs,#pMenu .tabs,#conomy .ec-tabs');
   document.addEventListener('wheel',e=>{const t=strip(e);if(!t||t.scrollWidth<=t.clientWidth+1)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
     const max=t.scrollWidth-t.clientWidth;if((d<0&&t.scrollLeft<=0)||(d>0&&t.scrollLeft>=max-1))return;e.preventDefault();t.scrollLeft+=d*(e.deltaMode===1?30:1)},{passive:false});
   let dr=null;document.addEventListener('pointerdown',e=>{const t=e.pointerType==='mouse'&&strip(e);if(t&&t.scrollWidth>t.clientWidth+1)dr={t,x:e.clientX,s:t.scrollLeft,moved:false}});
@@ -4864,6 +4864,6 @@ applyLook();applyCard();renderMenu();
 }
 </script>
 <script src="sino.js?v=3"></script>
-<script src="conomy.js?v=3"></script>
+<script src="conomy.js?v=4"></script>
 </body>
 </html>
