@@ -86,7 +86,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .icon{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
 .icon svg{width:22px;height:22px}
 .timer{font:400 15px "Archivo Black";background:rgba(0,0,0,.3);padding:8px 14px;border-radius:99px;font-variant-numeric:tabular-nums;min-width:76px;text-align:center}
-.infn{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}.infn button{flex:1;max-width:62px;padding:10px 0 8px;border-radius:12px;background:color-mix(in srgb,currentColor 9%,transparent);border:2px solid color-mix(in srgb,currentColor 18%,transparent);font-size:22px;font-weight:900;color:inherit;line-height:1}.infn button small{display:block;font-size:10px;font-weight:700;opacity:.7;margin-top:3px}.infn button.on{border-color:currentColor}.infn button:active{transform:scale(.95)}
+.infn{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}.infn button{flex:1;max-width:58px;padding:10px 0 8px;border-radius:12px;background:color-mix(in srgb,currentColor 9%,transparent);border:2px solid color-mix(in srgb,currentColor 18%,transparent);font-size:22px;font-weight:900;color:inherit;line-height:1}.infn button small{display:block;font-size:10px;font-weight:700;opacity:.7;margin-top:3px}.infn button.on{border-color:currentColor}.infn button:active{transform:scale(.95)}
 .ihf{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.ihf input,.ihf select{min-height:40px;border-radius:10px;border:2px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:600 14px inherit;font-family:inherit;padding:0 10px;min-width:0}
 .ihf input{flex:1 1 150px}.ihf select{flex:1 1 120px}.ihn{display:flex;gap:4px;width:100%}.ihn button{flex:1;min-height:32px;border-radius:8px;font-weight:800;font-size:13px;color:inherit;background:color-mix(in srgb,currentColor 8%,transparent);border:2px solid transparent}.ihn button.on{border-color:currentColor}
 .ihplay{display:block;width:100%;margin-top:10px;min-height:42px;border-radius:10px;font-weight:900;font-size:15px;background:var(--mint,#6fd6b0);color:#08251b;box-shadow:0 3px 0 #0003}.ihplay:active{transform:translateY(2px)}
@@ -350,7 +350,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .msg.bad{color:#ff9d9d}.msg.good{color:#fff}
 @keyframes floatup{0%{opacity:0;transform:translateY(6px)}10%{opacity:1;transform:translateY(0)}70%{opacity:1}100%{opacity:0;transform:translateY(-44px)}}
 .slots,.rack{display:flex;gap:var(--g);justify-content:center;width:100%}
-.rack{margin-top:10px}
+.rack{margin-top:10px}.rack.wide{flex-wrap:wrap;row-gap:var(--g);margin-left:auto;margin-right:auto}
 .cell{width:var(--ts);height:var(--ts);border-radius:calc(var(--ts)*.16);flex:none;display:grid;place-items:center;position:relative}
 .slots .cell{background:var(--slot);box-shadow:inset 0 4px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.18)}
 .slots .cell::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none}
@@ -877,7 +877,8 @@ const MODES=[
   {id:'eight',name:'8 Letters',desc:'8 letters · 90 seconds',time:90,len:8,badge:'8'},
   {id:'nine',name:'9 Letters',desc:'9 letters · 2 minutes',time:120,len:9,badge:'9'},
   {id:'ten',name:'10 Letters',desc:'10 letters · 2 minutes',time:120,len:10,badge:'10'},
-  {id:'infinite',name:'Infinite',desc:'Pick 6 to 10 letters · no timer · earn XP every word',time:0,len:8,badge:'∞',inf:true}];
+  {id:'abc',name:'26 Letters',desc:'26 letters · 5 minutes · words up to 10 letters',time:300,len:26,badge:'26'},
+  {id:'infinite',name:'Infinite',desc:'Pick 6 to 10 or 26 letters · no timer · earn XP every word',time:0,len:8,badge:'∞',inf:true}];
 const PTS={3:100,4:400,5:1200,6:2000,7:3000,8:4000,9:5500,10:7500};
 const DICT=new Set(WORDS.dict.split(' '));
 const DLIST=WORDS.dict.split(' ');
@@ -1956,7 +1957,10 @@ function ACCART(hc){const line=(d,c='#1d1410',w=2.6)=>`<path d="${d}" fill="none
 /* ---------- storage ---------- */
 const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k))||{})}catch(e){return d}};
 let NOSAVE=false,cloudMark=null;
-const save=(k,v)=>{if(NOSAVE)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(cloudMark)cloudMark(k)};
+// past Infinite sets are unlimited; only if the browser's storage is ever full do the oldest ones make room
+const save=(k,v)=>{if(NOSAVE)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){
+    const h=v&&v.inf&&v.inf.hist;if(Array.isArray(h)&&h.length){let n=0;while(h.length>1){h.length=Math.floor(h.length*.9);n++;try{localStorage.setItem(k,JSON.stringify(v));try{toast('Storage full: made room by removing your oldest past sets')}catch(_){}break}catch(_){}}}}
+  if(cloudMark)cloudMark(k)};
 const PC=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const settings=load('wr-settings',{sound:true,haptics:true,howto:true,missed:true,hint:null,anim:'normal'});
 const SPEEDS={slow:1.8,normal:1,fast:.6,off:1};const SP=()=>SPEEDS[settings.anim]||1;
@@ -2084,10 +2088,10 @@ $('#modeList').addEventListener('click',e=>{const b=e.target.closest('[data-mode
 const INFM=()=>MODES.find(m=>m.inf);
 const infHist=()=>prof.inf.hist||(prof.inf.hist=[]);
 function infArchive(){const I=prof.inf;if(!I.seed)return;
-  const h=infHist();h.unshift({s:I.seed,l:(I.letters||[]).join(''),f:(I.found||[]).slice(),n:allWords(I.seed).length,sc:I.setScore||0,d:Date.now()});if(h.length>100)h.length=100}
+  const h=infHist();h.unshift({s:I.seed,l:(I.letters||[]).join(''),f:(I.found||[]).slice(),n:allWords(I.seed).length,sc:I.setScore||0,d:Date.now()})}
 function infPick(){const I=prof.inf,cur=I.seed?I.letters.length:0;
   modal(`<h2>Infinite</h2><p>How many letters do you want?</p>
-    <div class="infn">${[6,7,8,9,10].map(n=>`<button data-act="infN${n}" class="${n===cur?'on':''}">${n}<small>letters</small></button>`).join('')}</div>
+    <div class="infn">${[6,7,8,9,10,26].map(n=>`<button data-act="infN${n}" class="${n===cur?'on':''}">${n}<small>letters</small></button>`).join('')}</div>
     ${cur?`<button class="big" data-act="infGo">Keep playing your ${cur}-letter set<small style="display:block;font-size:12px;opacity:.75">${I.found.length} word${I.found.length===1?'':'s'} found so far</small></button>`:''}
     <button class="big ghost" data-act="infHist">Past sets (${infHist().length})</button>
     <button data-act="close" style="margin-top:10px;font-size:13px;font-weight:700;opacity:.55;min-height:32px">Back</button>`,true)}
@@ -2098,7 +2102,7 @@ const ihPts=x=>x.f.reduce((a,w)=>a+(PTS[w.length]||0),0);
 function infHistory(){const h=infHist();
   modal(`<h2>Past sets</h2>${h.length?`<div class="ihf"><input id="ihQ" type="search" placeholder="Search letters or words…" value="${IHS.q}" autocomplete="off" spellcheck="false">
       <select id="ihS" aria-label="Sort">${IHSORT.map(([k,n])=>`<option value="${k}" ${IHS.sort===k?'selected':''}>${n}</option>`).join('')}</select>
-      <div class="ihn">${[0,6,7,8,9,10].map(n=>`<button data-ihn="${n}" class="${IHS.n===n?'on':''}">${n||'All'}</button>`).join('')}</div></div><p class="ihc" id="ihC"></p>`:'<p>No past sets yet. When you get new letters, your old set shows up here.</p>'}
+      <div class="ihn">${[0,6,7,8,9,10,26].map(n=>`<button data-ihn="${n}" class="${IHS.n===n?'on':''}">${n||'All'}</button>`).join('')}</div></div><p class="ihc" id="ihC"></p>`:'<p>No past sets yet. When you get new letters, your old set shows up here.</p>'}
     <div class="infh" id="ihL"></div>
     <button class="big ghost" data-act="infBack">Back</button>`,true);
   if(!h.length)return;ihList();
@@ -2231,8 +2235,10 @@ $('#randAv').onclick=()=>{const r=a=>a[Math.random()*a.length|0];
 /* ---------- game ---------- */
 let G=null;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const SLOTN=n=>Math.min(n,10); // the word row: words are at most 10 letters
 function newLetters(len){
-  const pool=SEEDS[len];let seed=pool[Math.random()*pool.length|0],letters;
+  const pick=l=>{const p=SEEDS[l];return p[Math.random()*p.length|0]};
+  let seed=len>10?pick(8)+pick(9)+pick(9):pick(len),letters;
   do{letters=shuffle(seed.toUpperCase().split(''))}while(letters.join('').toLowerCase()===seed);
   return {seed,letters};
 }
@@ -2265,15 +2271,15 @@ function start(){
     t.classList.toggle('low',G.left<=10);if(G.left<=10&&G.left>0)sfx.tick();if(G.left<=0)finish()},1000);
 }
 function layout(){
-  const n=G.mode.len,w=Math.min(480,innerWidth-32),g=n>=10?3:n===9?4:n===8?5:n===7?6:8;
-  const ts=Math.min(64,Math.floor((w-g*(n-1))/n));
+  const L=G.mode.len,n=L>10?Math.ceil(L/2):L,w=Math.min(480,innerWidth-32),g=n>=10?3:n===9?4:n===8?5:n===7?6:8;
+  const ts=Math.min(64,Math.floor((w-g*(n-1))/n));$('#rack').classList.toggle('wide',L>10);if(L>10)$('#rack').style.maxWidth=(n*ts+(n-1)*g)+'px';else $('#rack').style.maxWidth='';
   document.documentElement.style.setProperty('--ts',ts+'px');document.documentElement.style.setProperty('--g',g+'px');
 }
 addEventListener('resize',()=>G&&layout());
 function render(instant,dur=280,spin){dur*=SP();
   const before={};
   if(!instant)document.querySelectorAll('#game .t[data-tile]').forEach(t=>before[t.dataset.tile]=t.getBoundingClientRect());
-  const n=G.mode.len,inSlot=new Set(G.slots);
+  const n=SLOTN(G.mode.len),inSlot=new Set(G.slots);
   let s='';for(let i=0;i<n;i++){const id=G.slots[i];s+=`<div class="cell">${id!=null?`<div class="t" data-tile="${id}">${G.tiles[id].ch}</div>`:''}</div>`}
   $('#slots').innerHTML=s;
   $('#rack').innerHTML=G.home.map(id=>`<div class="cell">${inSlot.has(id)?'':`<div class="t" data-tile="${id}">${G.tiles[id].ch}</div>`}</div>`).join('');
@@ -2287,7 +2293,7 @@ function updCard(){
     $('#info').textContent=`This set: ${G.found.length} of ${G.possible} words`;}
   else{$('#wordsLbl').textContent='WORDS: '+G.found.length;$('#scoreLbl').textContent='SCORE: '+pad(G.shown);$('#info').textContent=''}
 }
-function place(id,at){if(!G.running||G.over||G.slots.includes(id)||G.slots.length>=G.mode.len)return;
+function place(id,at){if(!G.running||G.over||G.slots.includes(id)||G.slots.length>=SLOTN(G.mode.len))return;
   if(at==null||at>G.slots.length)G.slots.push(id);else G.slots.splice(at,0,id);sfx.tap();render()}
 function unplace(id){const i=G.slots.indexOf(id);if(i<0)return;G.slots.splice(i,1);sfx.back();render()}
 
