@@ -17,7 +17,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 75% at 50% 30%,var(--hi) 0%,var(--bg) 48%,var(--bg2) 100%);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background .3s}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:calc(var(--pat)*.6);background-image:linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%);background-size:34px 34px;background-position:0 0,17px 17px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:calc(var(--pat)*.6);background-image:var(--patimg,linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%));background-size:var(--patsz,34px 34px);background-position:var(--patpos,0 0,17px 17px)}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;background:var(--specks),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(140% 100% at 50% 40%,transparent 50%,rgba(5,5,20,.4));background-size:100% 100%,160px 160px,100% 100%;z-index:0}
 .screen{z-index:1}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
@@ -924,6 +924,7 @@ const ACC=[
  {id:'clown',slot:'face',name:'Clown nose',price:120},
  {id:'bowtie',slot:'neck',name:'Bow tie',price:80},{id:'scarf',slot:'neck',name:'Scarf',price:120},{id:'chain',slot:'neck',name:'Gold chain',price:300,lv:4},
  {id:'medal',slot:'neck',name:'Medal',price:500,lv:6}];
+const ACCSVG={};
 const SLOTS={hat:'Hats',glasses:'Glasses',face:'Face',neck:'Neck'};
 
 const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(a<0?v*(1+a):v+(255-v)*a)));return '#'+[n>>16,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
@@ -1027,9 +1028,9 @@ function avatarSVG(a,eq,cls=''){
   // accessories, mapped onto the head
   const X=ACCART(hc);
   const T={hat:'matrix(.88 0 0 .88 6 -1.5)',glasses:'matrix(.88 0 0 .88 6 -.8)',face:'matrix(.88 0 0 1 6 -6.5)',neck:'matrix(.95 0 0 1 2.5 -3)'};
-  let tdefs='';['neck','face','glasses','hat'].forEach(s=>{const v=eq&&eq[s];if(!v)return;const [b,cn]=String(v).split('~');if(!X[b])return;
-    if(cn){const c=SKC.find(q=>q[0].toLowerCase()===cn);if(c){tdefs+=accTint(id+'t'+s,c[1]);P.push(`<g transform="${T[s]}"><g filter="url(#${id}t${s})">${X[b]}</g></g>`);return}}
-    P.push(`<g transform="${T[s]}">${X[b]}</g>`)});
+  let tdefs='';['neck','face','glasses','hat'].forEach(s=>{const v=eq&&eq[s];if(!v)return;const [b,cn]=String(v).split('~'),art=X[b]||ACCSVG[b];if(!art)return;
+    if(cn){const c=SKC.find(q=>q[0].toLowerCase()===cn);if(c){tdefs+=accTint(id+'t'+s,c[1]);P.push(`<g transform="${T[s]}"><g filter="url(#${id}t${s})">${art}</g></g>`);return}}
+    P.push(`<g transform="${T[s]}">${art}</g>`)});
   return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs>${defs}${tdefs}</defs><g clip-path="url(#${id})">${P.join('')}</g></svg>`;
 }
 function ACCART(hc){const line=(d,c='#1d1410',w=2.6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;return {
@@ -1093,6 +1094,7 @@ document.documentElement.style.setProperty('--torn',TORN);
 function applyLook(){
   const th=THEMES.find(t=>t.id===prof.theme)||THEMES[0],tl=TILES.find(t=>t.id===prof.tile)||TILES[0],r=document.documentElement.style;
   r.setProperty('--bg',th.bg);r.setProperty('--bg2',th.bg2);r.setProperty('--hi',th.hi);r.setProperty('--slot',th.slot);const lift=(c,k)=>`color-mix(in srgb,${c},#fff ${k}%)`;r.setProperty('--pat',th.pat||.07);r.setProperty('--card',th.card||lift(th.hi,72));r.setProperty('--enter',th.enter||lift(th.hi,62));r.setProperty('--btn',th.btn||lift(th.hi,62));r.setProperty('--btnE',th.btnE||lift(th.bg,25));r.setProperty('--btnI',th.btnI||'#1d1b3a');r.setProperty('--specks',SPECKS);
+  if(th.pimg){r.setProperty('--patimg',th.pimg);r.setProperty('--patsz',th.psz);r.setProperty('--patpos',th.ppos)}else['--patimg','--patsz','--patpos'].forEach(k=>r.removeProperty(k));
   r.setProperty('--tbg',tl.bg);r.setProperty('--tedge',tl.edge);r.setProperty('--thi',tl.hi);r.setProperty('--tink',tl.ink);r.setProperty('--tts',tl.ts);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',th.bg);
 }
@@ -1287,7 +1289,7 @@ function renderShop(){
   else if(shopTab==='card'&&shopSlot==='style')items=CARDS.map(t=>`<div class="item ${prof.cardStyle===t.id?'eq':''}"><div class="pv">${miniCard(t.id,prof.cardColor)}</div><b>${t.name}</b>${itemState(t,'card')}</div>`);
   else if(shopTab==='card')items=CARDC.map(t=>`<div class="item ${prof.cardColor===t.id?'eq':''}"><div class="pv">${miniCard(FIXED.includes(prof.cardStyle)?'cs-torn':prof.cardStyle,t.id)}</div><b>${t.name}</b>${itemState(t,'ccol')}</div>`);
   else if(shopTab==='tile')items=TILES.map(t=>`<div class="item ${prof.tile===t.id?'eq':''}"><div class="pv"><div class="tiles">${'ABC'.split('').map(c=>`<div class="t" style="${tileStyle(t)}">${c}</div>`).join('')}</div></div><b>${t.name}</b>${itemState(t,'tile')}</div>`);
-  else items=THEMES.map(t=>`<div class="item ${prof.theme===t.id?'eq':''}"><div class="pv" style="background:radial-gradient(120% 90% at 50% 35%,${t.hi},${t.bg} 50%,${t.bg2})"><div class="tiles"><div class="t" style="--s:30px;background:${t.slot};box-shadow:inset 0 3px 6px #0005"></div><div class="t" style="--s:30px;font-size:17px">A</div><div class="t" style="--s:30px;font-size:17px">B</div></div></div><b>${t.name}</b>${itemState(t,'theme')}</div>`);
+  else items=THEMES.map(t=>`<div class="item ${prof.theme===t.id?'eq':''}"><div class="pv" style="position:relative;background:radial-gradient(120% 90% at 50% 35%,${t.hi},${t.bg} 50%,${t.bg2})">${t.pimg&&t.pimg!=='none'?`<i style="position:absolute;inset:0;pointer-events:none;background-image:${t.pimg};background-size:${t.psz};background-position:${t.ppos};opacity:${Math.min(.5,(t.pat||.07)*.9)}"></i>`:''}<div class="tiles" style="position:relative"><div class="t" style="--s:30px;background:${t.slot};box-shadow:inset 0 3px 6px #0005"></div><div class="t" style="--s:30px;font-size:17px">A</div><div class="t" style="--s:30px;font-size:17px">B</div></div></div><b>${t.name}</b>${itemState(t,'theme')}</div>`);
   $('#shopGrid').innerHTML=items.join('');
 }
 $('#shop').addEventListener('click',e=>{
