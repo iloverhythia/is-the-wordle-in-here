@@ -4,7 +4,7 @@ const KEY='wr-conomy',$=s=>document.querySelector(s),root=$('#conomy');
 const rnd=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/2**32};
 const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pick=a=>a[Math.floor(rnd()*a.length)],chance=p=>rnd()<p;
 const fmt=n=>Math.floor(n).toLocaleString();
-const B='<i class="wb">ⓦ</i>';
+const B='<i class="t wb" aria-hidden="true"><b>$</b></i>';
 const snd=k=>{try{(window.sfx&&sfx[k]||(()=>{}))()}catch(e){}};
 const note=t=>{try{toast(t)}catch(e){}};
 
@@ -67,42 +67,45 @@ function die(why){if(has('lifesaver')){add('lifesaver',-1);return `…but your $
   const lost=S.wallet;S.wallet=0;S.deaths++;return `You lost your whole wallet (${B}${fmt(lost)}). Keep a ${IT.lifesaver.ic} Life Saver next time!`}
 
 /* ---------- styles ---------- */
-const css=`#conomy{background:linear-gradient(180deg,#0f2027,#132a3a 40%,#0d1b24);color:#e9f3f7;padding:0;overflow:hidden}
+const css=`#conomy{padding:0;overflow:hidden}
 #conomy *{box-sizing:border-box}:where(#conomy) :where(button){font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.ec-wrap{width:100%;max-width:820px;height:100%;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
-.ec-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ec-back{padding:9px 13px;border-radius:12px;background:#ffffff14;font-weight:800}
-.ec-logo{font:900 21px Archivo,sans-serif;background:linear-gradient(90deg,#ffd76a,#ff9f43);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ec-money{margin-left:auto;display:flex;gap:6px}.ec-pill{padding:7px 11px;border-radius:12px;background:#0006;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:4px}
-.ec-pill small{font-size:10px;opacity:.65;font-weight:800;text-transform:uppercase;margin-right:2px}
-.wb{display:inline-grid;place-items:center;width:1.2em;height:1.2em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c542 60%,#c48a10);color:#5a3a00;font:900 .8em/1 Archivo,sans-serif;font-style:normal;margin-right:3px;vertical-align:-.15em}
-.ec-xp{height:6px;border-radius:99px;background:#ffffff1a;margin:8px 0 6px;overflow:hidden}.ec-xp i{display:block;height:100%;background:linear-gradient(90deg,#4ade80,#a3ff6b)}
-.ec-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.ec-tabs button{flex:none;padding:8px 12px;border-radius:12px;background:#ffffff10;font-weight:800;font-size:14px}.ec-tabs button.on{background:#ffd76a;color:#2a1c00!important}
+.ec-wrap{width:100%;max-width:640px;height:100%;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom))}
+.ec-wrap>.head{margin-bottom:10px}.ec-money{display:flex;gap:6px}.ec-money .money{font-size:15px;padding:6px 11px}.ec-money .money small{font:800 10px Archivo,sans-serif;opacity:.6;text-transform:uppercase}
+.wb{--s:1.15em;display:inline-grid;font-size:inherit;margin-right:4px;vertical-align:-.2em;font-style:normal;box-shadow:inset 0 -2px 0 var(--tedge),0 1px 0 rgba(0,0,0,.2)}.wb::after{display:none}.wb b{font:400 .62em/1 "Archivo Black";color:var(--tink)}
+.ec-lv{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;margin-bottom:12px}.ec-lv>b{font:400 14px "Archivo Black";white-space:nowrap}.ec-lv>span{opacity:.75;white-space:nowrap}
+.ec-xp{flex:1;height:8px;border-radius:99px;background:rgba(0,0,0,.2);overflow:hidden}.ec-xp i{display:block;height:100%;background:var(--card);border-radius:99px}
+.ec-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none;flex:none}.ec-tabs::-webkit-scrollbar{display:none}.ec-tabs button{flex:none;min-height:40px;padding:0 13px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800;font-size:14px}.ec-tabs button.on{background:var(--card);color:#14201f}
 .ec-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
-.ec-res{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(135deg,#ffffff16,#ffffff08);border:1px solid #ffffff1c;margin-bottom:10px;animation:ecin .35s ease}
-.ec-res .ec-big{font-size:46px;line-height:1;filter:drop-shadow(0 4px 6px #0006)}.ec-res b{display:block;font:900 17px Archivo,sans-serif}.ec-res p{margin:3px 0 0;font-size:14px;opacity:.9;line-height:1.35}
-.ec-res.bad{background:linear-gradient(135deg,#ff4d6d22,#ffffff08);border-color:#ff4d6d44}.ec-res.good{background:linear-gradient(135deg,#4ade8022,#ffffff08);border-color:#4ade8044}
-@keyframes ecin{from{opacity:0;transform:translateY(8px) scale(.98)}}
-.ec-acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
-.ec-act{padding:12px 8px;border-radius:16px;background:linear-gradient(160deg,var(--a),var(--b));text-align:center;box-shadow:0 4px 0 #0005;position:relative;min-height:92px}
-.ec-act .ic{font-size:30px;display:block}.ec-act b{display:block;font:900 15px Archivo,sans-serif;margin-top:4px}.ec-act small{display:block;font-size:11px;font-weight:700;opacity:.85}
-.ec-act:disabled{filter:grayscale(.7) brightness(.6);cursor:default}.ec-act .cd{position:absolute;inset:0;border-radius:16px;display:grid;place-items:center;background:#0008;font:900 20px Archivo,sans-serif}
-.ec-h{font:900 13px Archivo,sans-serif;opacity:.65;text-transform:uppercase;letter-spacing:.6px;margin:16px 2px 8px}
-.ec-list{display:flex;flex-direction:column;gap:6px}.ec-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ffffff0c}
-.ec-row .ic{font-size:28px;width:38px;text-align:center}.ec-row .tx{flex:1;min-width:0}.ec-row .tx b{display:block;font-weight:900}.ec-row .tx small{display:block;font-size:12px;opacity:.7}
-.ec-btn{padding:9px 13px;border-radius:11px;background:#ffd76a;color:#2a1c00!important;font-weight:900;font-size:13px;white-space:nowrap}.ec-btn.g{background:#4ade80;color:#062a12!important}.ec-btn.r{background:#ff6b7f;color:#2a0008!important}.ec-btn.n{background:#ffffff1c;color:#fff!important}
-.ec-btn:disabled{opacity:.4;cursor:default}
-.ec-log{display:flex;flex-direction:column;gap:4px}.ec-log div{font-size:13px;padding:7px 10px;border-radius:10px;background:#ffffff08;line-height:1.3}
-.ec-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:560px){.ec-grid2{grid-template-columns:1fr}}
-.ec-card{padding:14px;border-radius:16px;background:#ffffff0c}.ec-card h3{margin:0 0 8px;font:900 16px Archivo,sans-serif}
-.ec-in{display:flex;gap:6px;align-items:center;background:#0006;border-radius:12px;padding:4px 4px 4px 10px}.ec-in input{flex:1;min-width:0;background:none;border:0;color:#fff;font:800 16px Archivo,sans-serif;outline:0}
-.ec-choice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.ec-choice button{padding:14px 6px;border-radius:14px;background:#ffffff14;font-weight:800;font-size:14px}.ec-choice button .ic{font-size:30px;display:block}
-.ec-choice button:hover{background:#ffffff24}
-.ec-game{text-align:center;padding:6px}.ec-game .w{font:900 34px Archivo,sans-serif;letter-spacing:6px;margin:10px 0}.ec-game input{width:100%;padding:12px;border-radius:12px;border:0;background:#0006;color:#fff;font:800 18px Archivo,sans-serif;text-align:center;text-transform:uppercase}
-.ec-timer{height:6px;border-radius:99px;background:#ffffff1a;overflow:hidden;margin:8px 0}.ec-timer i{display:block;height:100%;background:#ffd76a;transition:width linear}
-.ec-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.ec-badge{padding:10px;border-radius:12px;background:#ffffff0a;font-size:12px;font-weight:700;opacity:.45}.ec-badge.on{opacity:1;background:linear-gradient(135deg,#ffd76a33,#ffffff0a)}.ec-badge b{display:block;font-size:14px}
+.ec-body>p{font-size:14px;opacity:.8;margin:0 2px 12px;line-height:1.4}
+.ec-res{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(0,0,0,.16);border-left:5px solid rgba(255,255,255,.3);margin-bottom:12px;animation:ecin .3s ease}
+.ec-res .ec-big{font-size:40px;line-height:1}.ec-res b{display:block;font:400 17px "Archivo Black",sans-serif}.ec-res p{margin:3px 0 0;font-size:14px;opacity:.85;line-height:1.35}
+.ec-res.bad{border-left-color:var(--bad)}.ec-res.good{border-left-color:var(--card)}
+@keyframes ecin{from{opacity:0;transform:translateY(6px)}}
+.ec-acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ec-act{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:16px;background:rgba(255,255,255,.1);border:2px solid transparent;position:relative;min-height:70px;overflow:hidden}
+.ec-act:hover:not(:disabled){border-color:rgba(255,255,255,.25)}.ec-act .t{--s:40px;font-size:16px;flex:none}
+.ec-act b{display:block;font:400 16px "Archivo Black",sans-serif}.ec-act small{display:block;font-size:12px;opacity:.75;line-height:1.25}
+.ec-act.wait{background:rgba(0,0,0,.12)}.ec-act.wait .t{opacity:.45}.ec-act.wait b{opacity:.6}.ec-act .cd{font-weight:800;font-variant-numeric:tabular-nums}
+.ec-h{font:800 15px Archivo,sans-serif;margin:18px 2px 8px}
+.ec-list{width:100%;background:rgba(0,0,0,.16);border-radius:18px;padding:4px 14px}.ec-row{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}.ec-row:last-child{border-bottom:0}
+.ec-row .ic{font-size:26px;width:34px;text-align:center;flex:none}.ec-row .tx{flex:1;min-width:0}.ec-row .tx b{display:block;font-weight:800}.ec-row .tx small{display:block;font-size:13px;opacity:.7}
+.ec-btn{min-height:38px;padding:0 13px;border-radius:11px;background:var(--btn);color:var(--btnI)!important;box-shadow:0 3px 0 var(--btnE);font-weight:800;font-size:13px;white-space:nowrap;margin-bottom:3px}
+.ec-btn.g{background:var(--card);color:#14201f!important;box-shadow:0 3px 0 rgba(0,0,0,.25)}.ec-btn.r{background:var(--bad);color:#fff!important;box-shadow:0 3px 0 rgba(0,0,0,.25)}.ec-btn.n{background:rgba(255,255,255,.13);color:var(--ink)!important;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.ec-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}.ec-btn:disabled{opacity:.4;cursor:default}
+.sheet .ec-btn.n{background:rgba(0,0,0,.08);color:#14201f!important;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.ec-log{background:rgba(0,0,0,.16);border-radius:18px;padding:4px 14px}.ec-log div{font-size:13px;padding:9px 0;line-height:1.35;border-bottom:1px solid rgba(255,255,255,.08)}.ec-log div:last-child{border-bottom:0}
+.ec-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.ec-grid2{grid-template-columns:1fr}}
+.ec-card{padding:16px;border-radius:18px;background:rgba(0,0,0,.16)}.ec-card h3{margin:0 0 8px;font:800 16px Archivo,sans-serif}
+.ec-card .ec-pill{display:flex;justify-content:space-between;font-weight:800;font-size:14px;padding:8px 0}
+.ec-in{display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.2);border-radius:12px;padding:4px 4px 4px 12px;min-height:46px}.ec-in input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:800 16px Archivo,sans-serif;outline:0}
+.ec-choice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.ec-choice button{padding:14px 6px;border-radius:14px;background:rgba(0,0,0,.08);font-weight:800;font-size:14px;box-shadow:0 4px 0 rgba(0,0,0,.12)}.ec-choice button .ic{font-size:30px;display:block}
+.ec-choice button:hover{background:rgba(0,0,0,.14)}
+.ec-game{text-align:center;padding:2px}.ec-game .w{font:400 32px "Archivo Black",sans-serif;letter-spacing:5px;margin:10px 0}.ec-game input{width:100%;padding:12px;border-radius:12px;border:0;background:rgba(0,0,0,.08);color:#14201f;font:800 18px Archivo,sans-serif;text-align:center;text-transform:uppercase;margin-bottom:12px}
+.ec-timer{height:8px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden;margin:8px 0 14px}.ec-timer i{display:block;height:100%;background:var(--btn);transition:width linear}
+.ec-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.ec-badge{padding:10px;border-radius:12px;background:rgba(255,255,255,.06);font-size:12px;font-weight:700;opacity:.45}.ec-badge.on{opacity:1;background:rgba(255,255,255,.12)}.ec-badge b{display:block;font-size:14px}
 canvas.ec-cv{width:100%;height:70px;display:block}
-.ec-pet{font-size:90px;text-align:center;animation:ecb 2.4s ease-in-out infinite}@keyframes ecb{50%{transform:translateY(-8px) rotate(-3deg)}}
-.ec-bar{height:10px;border-radius:99px;background:#ffffff1a;overflow:hidden}.ec-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9f43,#ffd76a)}`;
+.ec-pet{font-size:84px;text-align:center;animation:ecb 2.4s ease-in-out infinite}@keyframes ecb{50%{transform:translateY(-6px)}}
+.ec-bar{height:10px;border-radius:99px;background:rgba(0,0,0,.2);overflow:hidden}.ec-bar i{display:block;height:100%;background:var(--card);border-radius:99px}`;
 document.head.insertAdjacentHTML('beforeend',`<style>${css}</style>`);
 
 /* ---------- actions ---------- */
@@ -203,8 +206,8 @@ function stockTick(){const now=Date.now();let n=Math.min(60,Math.floor((now-(S.p
   if(n)S.pxT+=n*15000;
   S.bots.forEach(b=>{b.w=Math.max(0,Math.round(b.w*(1+(rnd()-.42)*.03*n)))})}
 function chart(cv,t){const a=S.px[t],c=cv.getContext('2d'),W=cv.width=cv.clientWidth*2||300,H=cv.height=140;const mn=Math.min(...a),mx=Math.max(...a),up=a[a.length-1]>=a[0];
-  c.clearRect(0,0,W,H);c.strokeStyle=up?'#4ade80':'#ff6b7f';c.lineWidth=3;c.beginPath();a.forEach((v,i)=>{const x=i/(Math.max(1,a.length-1))*W,y=H-8-(v-mn)/((mx-mn)||1)*(H-16);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
-  c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fillStyle=up?'#4ade8022':'#ff6b7f22';c.fill()}
+  c.clearRect(0,0,W,H);const cs=getComputedStyle(document.body),gc=cs.getPropertyValue('--card').trim()||'#9fe0b0',rc=cs.getPropertyValue('--bad').trim()||'#ff6b7f';c.strokeStyle=up?gc:rc;c.lineWidth=3;c.beginPath();a.forEach((v,i)=>{const x=i/(Math.max(1,a.length-1))*W,y=H-8-(v-mn)/((mx-mn)||1)*(H-16);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+  c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.globalAlpha=.15;c.fillStyle=up?gc:rc;c.fill();c.globalAlpha=1}
 
 /* ---------- achievements ---------- */
 const ACH=[['first','First Steps','Do 1 action',()=>S.stats.actions>=1],['busy','Busy Bee','Do 100 actions',()=>S.stats.actions>=100],['grind','No Life','Do 1,000 actions',()=>S.stats.actions>=1000],
@@ -219,15 +222,15 @@ function checkAch(){ACH.forEach(([id,n,,f])=>{if(!S.ach.includes(id)&&f()){S.ach
 const rank=()=>1+S.bots.filter(b=>b.w>net()).length;
 
 /* ---------- rendering ---------- */
-function topHTML(){const p=Math.min(100,S.xp/needXp(S.lvl)*100);return `<div class="ec-top"><button class="ec-back" data-echome>‹ Back</button><div class="ec-logo">WordConomy</div>
-  <div class="ec-money"><div class="ec-pill"><small>Wallet</small>${B}${fmt(S.wallet)}</div><div class="ec-pill"><small>Bank</small>${fmt(S.bank)}<span style="opacity:.5;font-size:11px">/${fmt(S.bankMax)}</span></div></div></div>
-  <div class="ec-xp" title="Level ${S.lvl}"><i style="width:${p}%"></i></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;opacity:.75"><span>Level ${S.lvl} · ${fmt(S.xp)}/${fmt(needXp(S.lvl))} XP</span><span>${lucky()?'🍀 Lucky ':''}${S.xpb>Date.now()?'📘 2× XP ':''}${petBonus()?`${PETS[S.pet.k].ic} +${Math.round(petBonus()*100)}% `:''}Net worth ${B}${fmt(net())}</span></div>
-  <div class="ec-tabs">${[['play','🎮 Earn'],['jobs','💼 Jobs'],['shop','🛒 Shop'],['inv','🎒 Inventory'],['bank','🏦 Bank'],['craft','🔨 Craft'],['pets','🐾 Pets'],['stocks','📈 Stocks'],['rob','🦝 Rob'],['lb','🏆 Leaderboard'],['prof','🏅 Profile']].map(([k,n])=>`<button data-ectab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`}
+function topHTML(){const p=Math.min(100,S.xp/needXp(S.lvl)*100),bon=[lucky()?'Lucky':'',S.xpb>Date.now()?'2× XP':'',petBonus()?`Pet +${Math.round(petBonus()*100)}%`:''].filter(Boolean).join(' · ');return `<div class="head"><button class="back" data-echome>‹ Back</button><h2>WordConomy</h2>
+  <div class="ec-money"><div class="money" title="Wallet">${B}${fmt(S.wallet)}</div><div class="money" title="Bank"><small>Bank</small>${fmt(S.bank)}</div></div></div>
+  <div class="ec-lv"><b>Lv ${S.lvl}</b><div class="ec-xp" title="${fmt(S.xp)}/${fmt(needXp(S.lvl))} XP"><i style="width:${p}%"></i></div><span>${bon?bon+' · ':''}Worth ${fmt(net())}</span></div>
+  <div class="ec-tabs" role="tablist">${[['play','Earn'],['jobs','Jobs'],['shop','Shop'],['inv','Inventory'],['bank','Bank'],['craft','Craft'],['pets','Pets'],['stocks','Stocks'],['rob','Rob'],['lb','Leaderboard'],['prof','Profile']].map(([k,n])=>`<button data-ectab="${k}" role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`}
 const resHTML=()=>res?`<div class="ec-res ${res.kind||''}"><div class="ec-big">${res.ic}</div><div><b>${res.title}</b><p>${res.text}</p></div></div>`:'';
 function bodyHTML(){
   if(tab==='play')return resHTML()+`<div class="ec-acts">${ACTS.map(([k,n,ic,a,b])=>{const c=k==='daily'?Math.max(0,S.daily+20*3600e3-Date.now()):k==='weekly'?Math.max(0,S.weekly+7*24*3600e3-Date.now()):cdLeft(k)*1000;
       const need={fish:'rod',hunt:'bow',dig:'shovel',post:'laptop'}[k];const sub=need&&!has(need)?`Needs ${IT[need].ic}`:k==='work'?(S.job!=null?JOBS[S.job][0]:'Pick a job'):k==='daily'?`Streak ${S.dstreak}`:k==='weekly'?'Big reward':`${CD[k]}s cooldown`;
-      return `<button class="ec-act" data-eca="${k}" style="--a:${a};--b:${b}"><span class="ic">${ic}</span><b>${n}</b><small>${sub}</small>${c?`<span class="cd" data-cdk="${k}">${k==='daily'||k==='weekly'?hm(c):Math.ceil(c/1000)+'s'}</span>`:''}</button>`}).join('')}</div>
+      return `<button class="ec-act${c?' wait':''}" data-eca="${k}"><i class="t" aria-hidden="true">${{highlow:'HL',daily:'DY',weekly:'WK'}[k]||n[0]}</i><div><b>${n}</b>${c?`<small>Ready in <span class="cd" data-cdk="${k}">${k==='daily'||k==='weekly'?hm(c):Math.ceil(c/1000)+'s'}</span></small>`:`<small>${sub}</small>`}</div></button>`}).join('')}</div>
     <div class="ec-h">Activity</div><div class="ec-log">${S.log.slice(0,15).map(l=>`<div>${l}</div>`).join('')||'<div>Tap an action to start earning Wordbucks!</div>'}</div>`;
   if(tab==='jobs')return `<div class="ec-list">${JOBS.map(([n,ic,lv,pay],i)=>`<div class="ec-row"><span class="ic">${ic}</span><div class="tx"><b>${n}</b><small>Level ${lv}+ · ${B}${fmt(pay)} per shift</small></div>${S.job===i?'<span class="ec-btn g">Your job</span>':`<button class="ec-btn" data-ecjob="${i}" ${S.lvl<lv?'disabled':''}>${S.lvl<lv?'Level '+lv:'Apply'}</button>`}</div>`).join('')}</div>
     <p style="font-size:13px;opacity:.7">Each shift is a quick mini-game: unscramble, type, memory or maths. Do it right for full pay. Shifts worked: ${S.shifts}.${S.job!=null?' <button class="ec-btn n" data-ecquit>Quit job</button>':''}</p>`;
@@ -245,12 +248,12 @@ function bodyHTML(){
        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="ec-btn g" data-ecuse="petfood" ${has('petfood')?'':'disabled'}>Feed 🥫 (${S.inv.petfood||0})</button><button class="ec-btn" data-ecpat>Pat</button><button class="ec-btn n" data-ecrename>Rename</button></div></div>`}
     return `<p style="opacity:.8">Adopt a pet. Fed pets give a bonus on everything you earn and level up as you care for them.</p><div class="ec-list">${Object.entries(PETS).map(([k,p])=>`<div class="ec-row"><span class="ic">${p.ic}</span><div class="tx"><b>${p.n}</b><small>Adopt for ${B}${fmt(p.p)}</small></div><button class="ec-btn" data-ecpet="${k}" ${S.wallet<p.p?'disabled':''}>Adopt</button></div>`).join('')}</div>`}
   if(tab==='stocks')return `<p style="opacity:.8;font-size:13px;margin-top:0">Prices move every 15 seconds, even while you're away. Buy low, sell high!</p><div class="ec-grid2">${STOCKS.map(([t,n])=>{const a=S.px[t],l=last(t),ch=(l/a[0]-1)*100;
-    return `<div class="ec-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${t} <span style="opacity:.6;font-size:12px">${n}</span></h3><b style="color:${ch>=0?'#4ade80':'#ff6b7f'}">${ch>=0?'▲':'▼'} ${Math.abs(ch).toFixed(1)}%</b></div>
+    return `<div class="ec-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${t} <span style="opacity:.6;font-size:12px">${n}</span></h3><b style="color:${ch>=0?'var(--card)':'var(--bad)'}">${ch>=0?'▲':'▼'} ${Math.abs(ch).toFixed(1)}%</b></div>
      <canvas class="ec-cv" data-ecchart="${t}"></canvas><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;font-weight:800"><span>${B}${l.toFixed(2)}</span><span>Own ${S.stk[t]||0}</span></div>
      <div style="display:flex;gap:6px;margin-top:6px"><button class="ec-btn g" data-ecstk="${t}" data-n="1">Buy 1</button><button class="ec-btn g" data-ecstk="${t}" data-n="10">Buy 10</button><button class="ec-btn r" data-ecstk="${t}" data-n="-1">Sell 1</button><button class="ec-btn r" data-ecstk="${t}" data-n="-all">Sell all</button></div></div>`}).join('')}</div>`;
   if(tab==='rob')return resHTML()+`<p style="opacity:.8;font-size:13px;margin-top:0">Try to steal from another player's wallet. Get caught and you pay them a fine. Some carry padlocks… You need ${B}1,000 in your wallet to rob.</p>
     <div class="ec-list">${S.bots.slice().sort((a,b)=>b.w-a.w).map(b=>`<div class="ec-row"><span class="ic">🦝</span><div class="tx"><b>${b.n}</b><small>Wallet about ${B}${fmt(b.w*.2)}</small></div><button class="ec-btn r" data-ecrob="${b.n}" ${cdLeft('rob')||S.wallet<1000?'disabled':''}>${cdLeft('rob')?cdLeft('rob')+'s':'Rob'}</button></div>`).join('')}</div>`;
-  if(tab==='lb'){const all=[...S.bots.map(b=>({n:b.n,w:b.w})),{n:'You',w:net(),me:1}].sort((a,b)=>b.w-a.w);return `<div class="ec-list">${all.map((x,i)=>`<div class="ec-row" style="${x.me?'background:#ffd76a22;outline:2px solid #ffd76a66':''}"><span class="ic" style="font:900 18px Archivo">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</span><div class="tx"><b>${x.n}</b><small>Net worth</small></div><b>${B}${fmt(x.w)}</b></div>`).join('')}</div>`}
+  if(tab==='lb'){const all=[...S.bots.map(b=>({n:b.n,w:b.w})),{n:'You',w:net(),me:1}].sort((a,b)=>b.w-a.w);return `<div class="ec-list">${all.map((x,i)=>`<div class="ec-row" style="${x.me?'margin:0 -14px;padding-left:14px;padding-right:14px;background:rgba(255,255,255,.12)':''}"><span class="ic" style="font:900 18px Archivo">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</span><div class="tx"><b>${x.n}</b><small>Net worth</small></div><b>${B}${fmt(x.w)}</b></div>`).join('')}</div>`}
   if(tab==='prof')return `<div class="ec-grid2"><div class="ec-card"><h3>📊 Stats</h3>${[['Level',S.lvl],['Net worth',fmt(net())],['Total earned',fmt(S.stats.earned)],['Actions',fmt(S.stats.actions)],['Fish caught',S.stats.fishC],['Animals hunted',S.stats.huntC],['Things dug',S.stats.digC],['Successful robberies',S.stats.robs],['Times robbed',S.stats.robbed],['Deaths',S.deaths],['Shifts worked',S.shifts],['Rank','#'+rank()]].map(([a,b])=>`<div style="display:flex;justify-content:space-between;font-size:14px;padding:3px 0"><span style="opacity:.75">${a}</span><b>${b}</b></div>`).join('')}</div>
     <div class="ec-card"><h3>🏅 Achievements ${S.ach.length}/${ACH.length}</h3><div class="ec-badges">${ACH.map(([id,n,d])=>`<div class="ec-badge ${S.ach.includes(id)?'on':''}"><b>${S.ach.includes(id)?'🏅':'🔒'} ${n}</b>${d}</div>`).join('')}</div></div></div>
     <p style="text-align:center;margin-top:16px"><button class="ec-btn r" data-ecreset>Start over</button></p><p style="font-size:12px;opacity:.55;text-align:center">Wordbucks are play money for this game only.</p>`;

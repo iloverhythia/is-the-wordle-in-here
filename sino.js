@@ -8,7 +8,7 @@ const rnd=()=>{const a=new Uint32Array(2);crypto.getRandomValues(a);return (a[0]
 const ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
 const fx=n=>(n>=100?n.toFixed(0):n>=10?n.toFixed(1):n.toFixed(2))+'×';
-const TOK='<i class="wt" aria-hidden="true">W</i>';
+const TOK='<i class="t wt" aria-hidden="true"><b>W</b></i>';
 const snd=k=>{try{(window.sfx&&sfx[k]||(()=>{}))()}catch(e){}};
 const note=t=>{try{toast(t)}catch(e){}};
 const root=$('#sino');let game=null,cleanup=null;
@@ -27,94 +27,92 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)re
   v=b.dataset.bm==='max'?Math.floor(st.bal):Math.max(1,Math.round(v*+b.dataset.bm*100)/100);i.value=Math.min(v,Math.max(1,Math.floor(st.bal)));snd('tap')});
 
 /* ---------- styles ---------- */
-const css=`#sino{background:radial-gradient(120% 70% at 50% 0,#22184a,#0d0f1f 60%,#07080f);color:#eef0ff;padding:0;overflow:hidden}
-#sino *{box-sizing:border-box}:where(#sino) :where(button){font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.sn-wrap{width:100%;max-width:760px;height:100%;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
-.sn-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.sn-back{padding:9px 14px;border-radius:12px;background:#ffffff14;font-weight:800}
-.sn-logo{font:900 22px/1 Archivo,sans-serif;letter-spacing:.5px;background:linear-gradient(90deg,#7cff6b,#3fe0ff 50%,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #7cff6b55)}
-.sn-bal{margin-left:auto;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-radius:14px;background:#0008;border:1px solid #7cff6b44;font-weight:900;font-variant-numeric:tabular-nums}
-.sn-bal button{width:28px;height:28px;border-radius:9px;background:#7cff6b;color:#0b1a0a!important;font-weight:900}
-.wt{display:inline-grid;place-items:center;width:1.25em;height:1.25em;border-radius:30%;background:linear-gradient(160deg,#a8ff9a,#3fcf4a);color:#0b2a0d;font:900 .75em/1 Archivo,sans-serif;font-style:normal;margin-right:4px;box-shadow:inset 0 -2px 0 #0003;vertical-align:-.2em}
-.sn-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:20px}
-.sn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.sn-card{position:relative;padding:16px 12px 14px;border-radius:18px;text-align:left;background:linear-gradient(160deg,var(--c1),var(--c2));min-height:118px;overflow:hidden;box-shadow:0 6px 18px #0006,inset 0 1px 0 #fff3;transition:transform .15s}
-.sn-card:hover{transform:translateY(-3px)}.sn-card b{display:block;font:900 18px/1.1 Archivo,sans-serif;margin-top:6px}.sn-card span{display:block;font-size:12px;opacity:.85;margin-top:3px;font-weight:600}
-.sn-card .ic{font-size:34px;line-height:1;filter:drop-shadow(0 3px 4px #0005)}.sn-card .tag{position:absolute;right:10px;top:10px;font-size:10px;font-weight:900;padding:3px 7px;border-radius:99px;background:#0006}
-.sn-h{font:900 14px Archivo,sans-serif;opacity:.7;letter-spacing:.6px;text-transform:uppercase;margin:18px 2px 8px}
-.sn-hist{display:flex;flex-direction:column;gap:4px}.sn-hist div{display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:#ffffff0d;font-size:13px;font-weight:700}
-.sn-hist .w{color:#7cff6b}.sn-hist .l{color:#ff7a8a}
-.sn-note{font-size:12px;opacity:.6;text-align:center;margin-top:16px;line-height:1.4}
-.sn-game{display:grid;grid-template-columns:260px 1fr;gap:12px;align-items:start}@media(max-width:640px){.sn-game{grid-template-columns:1fr}.sn-ctl{order:2}}
-.sn-ctl,.sn-stage{background:#ffffff0b;border:1px solid #ffffff14;border-radius:18px;padding:14px}
-.sn-ctl{display:flex;flex-direction:column;gap:10px}.sn-stage{min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden}
-.sn-bet label,.sn-lab{font-size:12px;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.5px}
-.sn-betin{display:flex;align-items:center;gap:4px;background:#0006;border-radius:12px;padding:4px 4px 4px 10px;margin-top:4px}
-.sn-betin input{flex:1;min-width:0;background:none;border:0;color:#fff;font:800 16px Archivo,sans-serif;outline:0}
-.sn-betin button{padding:7px 9px;border-radius:9px;background:#ffffff16;font-weight:800;font-size:13px}
-.sn-go{padding:14px;border-radius:14px;background:linear-gradient(180deg,#8dff7d,#3fcf4a);color:#08210a!important;font:900 17px Archivo,sans-serif;box-shadow:0 4px 0 #23802b,0 0 20px #7cff6b44}
-.sn-go:active{transform:translateY(2px);box-shadow:0 2px 0 #23802b}.sn-go:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
-.sn-go.alt{background:linear-gradient(180deg,#ffd76a,#f0a020);color:#2a1800!important;box-shadow:0 4px 0 #a86a00}
-.sn-seg{display:flex;gap:4px;background:#0006;border-radius:12px;padding:4px}.sn-seg button{flex:1;padding:8px 4px;border-radius:9px;font-weight:800;font-size:13px}.sn-seg button.on{background:#7cff6b;color:#08210a!important}
-.sn-info{display:flex;justify-content:space-between;font-size:13px;font-weight:700;opacity:.85}
-.sn-big{font:900 44px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
-.sn-flash{position:fixed;left:50%;top:22%;transform:translateX(-50%);padding:12px 20px;border-radius:16px;background:#0b1a0ccc;border:2px solid #7cff6b;font:900 26px Archivo,sans-serif;color:#7cff6b;z-index:50;animation:snf 1.5s ease forwards;pointer-events:none}
-.sn-flash.big{font-size:40px;border-color:#ffd76a;color:#ffd76a;box-shadow:0 0 40px #ffd76a77}
-@keyframes snf{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
-.sn-reels{display:flex;gap:8px;padding:12px;border-radius:18px;background:#000a;box-shadow:inset 0 0 0 3px #c77dff66,0 0 30px #c77dff33}
-.sn-reel{display:flex;flex-direction:column;gap:6px}.sn-sym{width:74px;height:70px;border-radius:12px;background:linear-gradient(#fff,#e6e2f5);color:#1d1b3a;display:grid;place-items:center;font:900 36px Archivo,sans-serif}
-.sn-sym.hit{box-shadow:0 0 0 3px #7cff6b,0 0 16px #7cff6b;animation:snp .6s ease infinite alternate}@keyframes snp{to{transform:scale(1.06)}}
-.sn-paytab{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;font-weight:700;opacity:.85;width:100%}.sn-paytab div{background:#0005;border-radius:8px;padding:5px;text-align:center}
-.sn-cases{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.sn-case{padding:12px 6px;border-radius:14px;background:#0005;border:2px solid transparent;text-align:center;font-weight:800;font-size:13px}
-.sn-case.on{border-color:#7cff6b}.sn-case .ic{font-size:34px;display:block}
-.sn-strip{width:100%;height:120px;overflow:hidden;position:relative;border-radius:14px;background:#0008}.sn-strip::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ffd76a;box-shadow:0 0 12px #ffd76a}
-.sn-track{display:flex;gap:6px;position:absolute;left:0;top:10px;will-change:transform}
-.sn-item{width:94px;height:100px;flex:none;border-radius:12px;background:#ffffff10;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;border-bottom:4px solid var(--r);text-align:center;padding:4px}
-.sn-item .ic{font-size:34px}.sn-odds{display:flex;flex-wrap:wrap;gap:4px;width:100%}.sn-odds div{flex:1 1 30%;font-size:11px;padding:5px;border-radius:8px;background:#0005;border-left:3px solid var(--r);font-weight:700}
+const css=`#sino *{box-sizing:border-box}
+.sn-wrap{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;align-items:center}
+.sn-wrap .head h2{font-size:clamp(22px,6.5vw,30px)}
+.sn-bal{gap:8px;padding:5px 6px 5px 12px}.sn-bal [data-bal]{display:inline-flex;align-items:center;line-height:1}.sn-bal [data-bal] .wt{vertical-align:0}
+.sn-bal button{width:30px;height:30px;border-radius:50%;background:var(--btn);color:var(--btnI);font:400 18px/1 "Archivo Black";box-shadow:0 3px 0 var(--btnE)}
+.wt{--s:1.15em;display:inline-grid;font-size:inherit;margin-right:5px;vertical-align:-.2em;box-shadow:inset 0 -2px 0 var(--tedge),0 1px 0 rgba(0,0,0,.2)}.wt::after{display:none}
+.wt b{font:400 .62em/1 "Archivo Black";color:var(--tink)}
+.sn-scroll{width:100%;flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px;scrollbar-width:thin}
+.sn-lobby .mode .t{--s:52px;font-size:22px}
+.sn-h{font:800 15px Archivo;margin:18px 2px 8px;opacity:.85}
+.sn-hist .row{min-height:46px;font-size:14px}.sn-hist .row b{font:400 15px "Archivo Black";font-variant-numeric:tabular-nums}
+.sn-hist .w{color:var(--card)}.sn-hist .l{color:var(--bad)}
+.sn-note{font-size:13px;opacity:.7;text-align:center;margin:16px 6px 0;line-height:1.4}
+.sn-game{display:flex;flex-direction:column;gap:12px;width:100%}
+.sn-stage{order:-1;background:rgba(0,0,0,.16);border-radius:18px;padding:16px;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden}
+.sn-ctl{background:rgba(255,255,255,.08);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.sn-ctl .big{margin:4px 0 6px;min-height:52px;font-size:19px}.sn-ctl .big:disabled{opacity:.5;cursor:default;transform:none}
+.sn-ctl .big.alt{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.1));color:var(--ink);text-shadow:none;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+.sn-bet label,.sn-lab{font:800 13px Archivo;opacity:.8}
+.sn-betin{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.22);border-radius:14px;padding:5px 5px 5px 12px;margin-top:5px}
+.sn-betin input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:400 18px "Archivo Black";outline:0}
+.sn-betin button{min-height:38px;padding:0 11px;border-radius:10px;background:rgba(255,255,255,.13);font-weight:800;font-size:14px}
+.sn-seg{display:flex;gap:6px;flex-wrap:wrap}.sn-seg button{flex:1;min-height:42px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800;font-size:14px;padding:0 8px}.sn-seg button.on{background:var(--card);color:#14201f}
+.sn-info{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;opacity:.9;text-align:center}
+.sn-big{font:400 44px/1 "Archivo Black";font-variant-numeric:tabular-nums}
+.sn-flash{position:fixed;left:50%;top:18%;transform:translateX(-50%);display:flex;align-items:center;padding:10px 18px;border-radius:16px;background:var(--card);color:#14201f;font:400 24px "Archivo Black";z-index:50;animation:snf 1.4s ease forwards;pointer-events:none;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.sn-flash.big{font-size:34px;background:#ffd76a;color:#3a2600}
+@keyframes snf{0%{opacity:0;transform:translate(-50%,14px) scale(.9)}15%{opacity:1;transform:translate(-50%,0) scale(1.04)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}
+.sn-reels{display:flex;gap:8px;padding:12px;border-radius:18px;background:var(--slot);box-shadow:inset 0 4px 10px rgba(0,0,0,.35)}
+.sn-reel{display:flex;flex-direction:column;gap:8px}.sn-sym{--s:68px}
+.sn-sym.hit{outline:4px solid var(--card);outline-offset:2px;animation:snp .6s ease infinite alternate}@keyframes snp{to{transform:translateY(-3px)}}
+.sn-paytab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}.sn-paytab div{background:rgba(0,0,0,.16);border-radius:12px;padding:8px 4px;text-align:center;font:400 14px "Archivo Black"}
+.sn-paytab .t{--s:20px;font-size:12px;display:inline-grid;margin:0 1px}
+.sn-cases{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.sn-case{padding:12px 6px;border-radius:16px;background:rgba(255,255,255,.1);border:2px solid transparent;text-align:center;font-weight:800;font-size:14px}
+.sn-case.on{border-color:var(--card);background:rgba(255,255,255,.16)}.sn-case .ic{font-size:32px;display:block}
+.sn-strip{width:100%;height:124px;overflow:hidden;position:relative;border-radius:14px;background:var(--slot);box-shadow:inset 0 4px 10px rgba(0,0,0,.35)}.sn-strip::after{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:4px;margin-left:-2px;border-radius:4px;background:var(--card)}
+.sn-track{display:flex;gap:6px;position:absolute;left:0;top:12px;will-change:transform}
+.sn-item{width:94px;height:100px;flex:none;border-radius:14px;background:rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;border-bottom:4px solid var(--r);text-align:center;padding:4px}
+.sn-item .ic{font-size:32px}.sn-odds{display:flex;flex-wrap:wrap;gap:6px;width:100%}.sn-odds div{flex:1 1 30%;font-size:12px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.16);border-left:4px solid var(--r);font-weight:700}
 .sn-coin{width:140px;height:140px;position:relative;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
-.sn-coin div{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:900 54px Archivo,sans-serif;backface-visibility:hidden;box-shadow:inset 0 0 0 8px #0002,0 8px 20px #0007}
-.sn-coin .h{background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c542 60%,#b8860b);color:#6a4a00}.sn-coin .t{background:radial-gradient(circle at 35% 30%,#e6f0ff,#9fb4d8 60%,#5a6f98);color:#1d2a4a;transform:rotateY(180deg)}
-.sn-pcard{width:110px;height:154px;border-radius:14px;background:#fff;color:#1d1b3a;display:flex;flex-direction:column;justify-content:space-between;padding:10px;font:900 30px Archivo,sans-serif;box-shadow:0 8px 20px #0007}
-.sn-pcard.r{color:#d7263d}.sn-pcard .mid{font-size:52px;text-align:center}.sn-pcard .bt{transform:rotate(180deg)}
+.sn-coin div{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:400 60px "Archivo Black";backface-visibility:hidden;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),inset 0 0 0 6px rgba(255,255,255,.25),0 8px 0 rgba(0,0,0,.2)}
+.sn-coin .h{background:#f5c542;color:#6a4a00}.sn-coin .t{background:var(--card);color:#14201f;transform:rotateY(180deg)}
+.sn-pcard{width:110px;height:154px;border-radius:14px;background:#fbf7ee;color:#1d1b3a;display:flex;flex-direction:column;justify-content:space-between;padding:10px;font:400 28px "Archivo Black";box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.sn-pcard.r{color:#d23c3c}.sn-pcard .mid{font-size:50px;text-align:center}.sn-pcard .bt{transform:rotate(180deg)}
 .sn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.sn-mini{width:44px;height:62px;border-radius:8px;background:#fff;color:#1d1b3a;display:grid;place-items:center;font:900 17px Archivo,sans-serif}.sn-mini.r{color:#d7263d}.sn-mini.back{background:repeating-linear-gradient(45deg,#7c4dff 0 6px,#5a2fd8 6px 12px);color:transparent}
-.sn-mines{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:min(100%,360px)}
-.sn-tile{aspect-ratio:1;border-radius:12px;background:linear-gradient(#3a3f6a,#2a2e52);box-shadow:0 4px 0 #1a1d38;font-size:28px;display:grid;place-items:center;transition:transform .12s}
-.sn-tile:not(:disabled):hover{transform:translateY(-2px);background:linear-gradient(#4a5088,#353a68)}.sn-tile.gem{background:linear-gradient(#2a5a3a,#1f4a2e);box-shadow:0 4px 0 #12301d}.sn-tile.boom{background:linear-gradient(#7a1f2a,#5a1520);box-shadow:0 4px 0 #3a0d14}
+.sn-mini{width:44px;height:62px;border-radius:9px;background:#fbf7ee;color:#1d1b3a;display:grid;place-items:center;font:400 16px "Archivo Black";box-shadow:0 3px 0 rgba(0,0,0,.2)}.sn-mini.r{color:#d23c3c}.sn-mini.back{background:var(--btn);box-shadow:inset 0 0 0 4px rgba(255,255,255,.35),0 3px 0 rgba(0,0,0,.2);color:transparent}
+.sn-mines{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(100%,360px)}
+.sn-tile{aspect-ratio:1;border-radius:12px;background:var(--slot);box-shadow:inset 0 3px 6px rgba(0,0,0,.4);font-size:26px;display:grid;place-items:center;transition:transform .1s}
+.sn-tile:not(:disabled):hover{background:color-mix(in srgb,var(--slot),#fff 12%)}.sn-tile.gem{background:var(--card);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}.sn-tile.boom{background:var(--bad);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
 .sn-tile.dim{opacity:.45}
-.sn-tower{display:flex;flex-direction:column-reverse;gap:6px;width:min(100%,360px)}.sn-trow{display:flex;gap:6px;align-items:center}.sn-trow .m{width:58px;font-size:12px;font-weight:800;opacity:.7;text-align:right}
-.sn-trow .sn-tile{flex:1;aspect-ratio:auto;height:40px;font-size:20px}.sn-trow.act .sn-tile:not(.gem):not(.boom){box-shadow:0 4px 0 #1a1d38,0 0 0 2px #7cff6b}
-.sn-range{width:100%;accent-color:#7cff6b}
-.sn-dice{width:100%;height:16px;border-radius:99px;position:relative;background:linear-gradient(90deg,#ff5a6e var(--a),#4ade80 var(--a))}.sn-dice.under{background:linear-gradient(90deg,#4ade80 var(--a),#ff5a6e var(--a))}
-.sn-dice i{position:absolute;top:-30px;transform:translateX(-50%);background:#fff;color:#1d1b3a;font:900 13px Archivo,sans-serif;padding:4px 7px;border-radius:8px;font-style:normal;transition:left .5s cubic-bezier(.2,.8,.2,1)}
-.sn-rgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;width:100%}.sn-rgrid button{padding:8px 0;border-radius:6px;font-weight:900;font-size:12px}
-.sn-rgrid .red{background:#c8243a}.sn-rgrid .blk{background:#22252f}.sn-rgrid .grn{background:#1f8a4c;grid-column:span 12}.sn-rgrid button.on{outline:3px solid #ffd76a;outline-offset:-2px}
-.sn-rball{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font:900 46px Archivo,sans-serif;box-shadow:inset 0 0 0 6px #fff3,0 0 30px #0008}
+.sn-tower{display:flex;flex-direction:column-reverse;gap:6px;width:min(100%,380px)}.sn-trow{display:flex;gap:6px;align-items:center}.sn-trow .m{width:58px;font:400 12px "Archivo Black";opacity:.75;text-align:right}
+.sn-trow .sn-tile{flex:1;aspect-ratio:auto;height:40px;font-size:20px}.sn-trow.act .sn-tile:not(.gem):not(.boom){box-shadow:inset 0 3px 6px rgba(0,0,0,.4),0 0 0 3px var(--card)}
+.sn-range{width:100%;accent-color:var(--card)}
+.sn-dice{width:100%;height:16px;border-radius:99px;position:relative;background:linear-gradient(90deg,var(--bad) var(--a),var(--card) var(--a))}.sn-dice.under{background:linear-gradient(90deg,var(--card) var(--a),var(--bad) var(--a))}
+.sn-dice i{position:absolute;top:-34px;transform:translateX(-50%);background:#fbf7ee;color:#1d1b3a;font:400 13px "Archivo Black";padding:5px 8px;border-radius:9px;font-style:normal;transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.sn-rgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;width:100%}.sn-rgrid button{min-height:34px;border-radius:7px;font:400 12px "Archivo Black";color:#fff}
+.sn-rgrid .red{background:#c43d4c}.sn-rgrid .blk{background:#26232f}.sn-rgrid .grn{background:#2f8a4c;grid-column:span 12}.sn-rgrid button.on{outline:3px solid #ffd76a;outline-offset:-2px}
+.sn-rball{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font:400 46px "Archivo Black";color:#fff;box-shadow:inset 0 -8px 0 rgba(0,0,0,.2),0 6px 0 rgba(0,0,0,.2)}
 canvas.sn-cv{width:100%;max-width:520px;display:block}
-.sn-faucet{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}.sn-faucet .scr{font:900 34px Archivo,sans-serif;letter-spacing:6px}
-.sn-faucet input{width:100%;padding:12px;border-radius:12px;border:0;background:#0006;color:#fff;font:800 18px Archivo,sans-serif;text-align:center;text-transform:uppercase}`;
+.sn-faucet{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}.sn-faucet .scr{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.sn-faucet .scr .t{--s:40px}
+.sn-faucet input{width:100%;min-height:50px;padding:0 12px;border-radius:14px;border:0;background:rgba(0,0,0,.12);color:inherit;font:400 20px "Archivo Black";text-align:center;text-transform:uppercase}
+.sn-faucet .big{margin:0}`;
 document.head.insertAdjacentHTML('beforeend',`<style>${css}</style>`);
 
 /* ---------- games ---------- */
 const G={};
+const TC=()=>{const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();return {card:v('--card')||'#bfe3dc',btn:v('--btn')||'#aeadf2',slot:v('--slot')||'#272036',coral:v('--coral')||'#ff6a4d',bad:v('--bad')||'#ff8f84',ink:v('--ink')||'#f6efe1'}};
+const BADGE={slots:'SL',cases:'CA',plinko:'PL',coin:'CF',hilo:'HL',wheel:'FW',mines:'MI',towers:'TW',crash:'CR',dice:'DI',bj:'BJ',roul:'RO',keno:'KE'};
 const COL={slots:['#7c3aed','#db2777'],cases:['#ea580c','#b45309'],plinko:['#0891b2','#2563eb'],coin:['#ca8a04','#a16207'],hilo:['#be123c','#7f1d1d'],wheel:['#9333ea','#4f46e5'],
   mines:['#15803d','#065f46'],towers:['#0f766e','#1e3a8a'],crash:['#dc2626','#9a3412'],dice:['#4338ca','#1e40af'],bj:['#166534','#14532d'],roul:['#991b1b','#1f2937'],keno:['#c026d3','#6d28d9'],word:['#0d9488','#0369a1']};
 
 // SLOTS: 3 reels x 3 rows, 5 lines
-G.slots={name:'Slots',ic:'🎰',d:'5 lines, letter jackpot',
-  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('slots',10)}<button class="sn-go" data-play>Spin</button><div class="sn-lab">3 in a line pays (per line = bet ÷ 5)</div><div class="sn-paytab">${SL.map(s=>`<div>${s[0]} ${s[0]} ${s[0]}<br>${s[1]}×</div>`).join('')}<div>🍒 🍒 ·<br>2.2×</div></div></div>
-   <div class="sn-stage"><div class="sn-reels">${[0,1,2].map(r=>`<div class="sn-reel" data-reel="${r}">${[0,1,2].map(()=>`<div class="sn-sym">${pick(SL)[0]}</div>`).join('')}</div>`).join('')}</div><div class="sn-info" style="gap:18px"><span data-msg>Good luck!</span></div></div></div>`,
+G.slots={name:'Letter Slots',ic:'🎰',d:'Line up three letters. W W W pays 330×.',
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('slots',10)}<button class="big" data-play>Spin</button><div class="sn-lab">3 in a line pays (per line = bet ÷ 5)</div><div class="sn-paytab">${SL.map(s=>`<div>${[0,1,2].map(()=>`<i class="t">${s[0]}</i>`).join('')}<br>${s[1]}×</div>`).join('')}<div><i class="t">E</i><i class="t">E</i> ·<br>2.2×</div></div></div>
+   <div class="sn-stage"><div class="sn-reels">${[0,1,2].map(r=>`<div class="sn-reel" data-reel="${r}">${[0,1,2].map(()=>`<div class="sn-sym t">${pick(SL)[0]}</div>`).join('')}</div>`).join('')}</div><div class="sn-info" style="gap:18px"><span data-msg>Good luck!</span></div></div></div>`,
   init(el){let busy=false;el.querySelector('[data-play]').onclick=()=>{if(busy)return;const bet=getBet(el);if(!take(bet))return;busy=true;snd('tap');
     const grid=[0,1,2].map(()=>[0,1,2].map(()=>slotSym()));const reels=[...el.querySelectorAll('[data-reel]')];el.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));
     reels.forEach((r,i)=>{const cells=[...r.children];const iv=setInterval(()=>cells.forEach(c=>c.textContent=pick(SL)[0]),60);
       setTimeout(()=>{clearInterval(iv);cells.forEach((c,k)=>c.textContent=grid[i][k][0]);snd('tap');if(i===2)done()},600+i*380)});
     function done(){const {mult,hits}=slotEval(grid);hits.forEach(([c,r])=>reels[c].children[r].classList.add('hit'));pay('Slots',bet,mult);
       el.querySelector('[data-msg]').textContent=mult>0?`Won ${fx(mult)}!`:'No win';busy=false}}}};
-const SL=[['🍒',9,30],['🍋',13,24],['🔔',22,18],['⭐',44,12],['💎',110,7],['W',330,3.4]];
+const SL=[['E',9,30],['S',13,24],['R',22,18],['K',44,12],['Q',110,7],['W',330,3.4]];
 const slotSym=()=>{const tot=SL.reduce((a,s)=>a+s[2],0);let r=rnd()*tot;for(const s of SL){if((r-=s[2])<0)return s}return SL[0]};
 const LINES=[[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
 function slotEval(g){let m=0;const hits=[];LINES.forEach(L=>{const a=g[0][L[0]][0],b=g[1][L[1]][0],c=g[2][L[2]][0];
-  if(a===b&&b===c){m+=SL.find(s=>s[0]===a)[1]/5;hits.push([0,L[0]],[1,L[1]],[2,L[2]])}else if(a==='🍒'&&b==='🍒'){m+=2.2/5;hits.push([0,L[0]],[1,L[1]])}});return {mult:m,hits}}
+  if(a===b&&b===c){m+=SL.find(s=>s[0]===a)[1]/5;hits.push([0,L[0]],[1,L[1]],[2,L[2]])}else if(a==='E'&&b==='E'){m+=2.2/5;hits.push([0,L[0]],[1,L[1]])}});return {mult:m,hits}}
 
 // CASES
 const CASES=[{n:'Starter Case',ic:'📦',p:50,items:[['Paper Clip','📎',.2,40],['Pencil','✏️',.5,26],['Bookmark','🔖',1,16],['Thesaurus','📗',1.8,10],['Golden Pen','🖋️',4,5.4],['Crystal Quill','🪶',12,2.2],['Diamond Dictionary','💎',40,.4]]},
@@ -122,10 +120,10 @@ const CASES=[{n:'Starter Case',ic:'📦',p:50,items:[['Paper Clip','📎',.2,40]
  {n:'Legend Case',ic:'💼',p:1000,items:[['Dust','🌫️',.1,42],['Coin Pouch','👛',.5,24],['Treasure Map','🧭',1.2,16],['Dragon Egg','🥚',2.5,10],['Phoenix Feather','🔥',6,5.3],['Golden Alphabet','🌟',20,2.3],['The Final Word','🐉',100,.4]]}];
 // scale every case to about a 95% return, keeping the items' relative values
 CASES.forEach(c=>{const t=c.items.reduce((a,x)=>a+x[3],0),ev=c.items.reduce((a,x)=>a+x[2]*x[3],0)/t;c.items.forEach(x=>x[2]=Math.round(x[2]*.95/ev*100)/100)});
-const RAR=['#9aa3ad','#4ade80','#3fa9ff','#8a5cf0','#e040fb','#ff9f1c','#ffd76a'];
+const RAR=['#c9c4b8','#9fe0b0','#8fc8f0','#b9a5f5','#f5a5d0','#ffb13b','#ffd76a'];
 G.cases={name:'Cases',ic:'📦',d:'Open a case, win an item',
   ui:()=>`<div class="sn-game"><div class="sn-ctl"><div class="sn-lab">Pick a case</div><div class="sn-cases">${CASES.map((c,i)=>`<button class="sn-case ${i?'':'on'}" data-case="${i}"><span class="ic">${c.ic}</span>${c.n.split(' ')[0]}<br>${TOK}${c.p}</button>`).join('')}</div>
-   <button class="sn-go" data-play>Open for ${TOK}<span data-cp>${CASES[0].p}</span></button><div class="sn-lab">Inside</div><div class="sn-odds" data-odds></div></div>
+   <button class="big" data-play>Open for ${TOK}<span data-cp>${CASES[0].p}</span></button><div class="sn-lab">Inside</div><div class="sn-odds" data-odds></div></div>
    <div class="sn-stage"><div class="sn-strip"><div class="sn-track" data-track></div></div><div class="sn-info"><span data-msg>Each item is worth a multiple of the case price.</span></div></div></div>`,
   init(el){let ci=0,busy=false;const tr=el.querySelector('[data-track]');
     const item=(it,k)=>`<div class="sn-item" style="--r:${RAR[k]}"><span class="ic">${it[1]}</span>${it[0]}<span style="opacity:.7">${fx(it[2])}</span></div>`;
@@ -146,19 +144,19 @@ function plinkoMults(n,risk){const key=n+risk;if(PK[key])return PK[key];const f=
   const ev=raw.reduce((a,m,k)=>a+m*C(k)/2**n,0),sc=.98/ev;return PK[key]=raw.map(m=>{const v=m*sc;return v>=10?Math.round(v):Math.round(v*10)/10})}
 G.plinko={name:'Plinko',ic:'🔻',d:'Drop balls through the pegs',
   ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('plinko',10)}<div class="sn-lab">Risk</div><div class="sn-seg" data-risk>${['low','med','high'].map(r=>`<button data-v="${r}" class="${r==='med'?'on':''}">${r==='med'?'Medium':r[0].toUpperCase()+r.slice(1)}</button>`).join('')}</div>
-   <div class="sn-lab">Rows</div><div class="sn-seg" data-rows>${[8,12,16].map(r=>`<button data-v="${r}" class="${r===12?'on':''}">${r}</button>`).join('')}</div><button class="sn-go" data-play>Drop ball</button></div>
+   <div class="sn-lab">Rows</div><div class="sn-seg" data-rows>${[8,12,16].map(r=>`<button data-v="${r}" class="${r===12?'on':''}">${r}</button>`).join('')}</div><button class="big" data-play>Drop ball</button></div>
    <div class="sn-stage"><canvas class="sn-cv" width="520" height="460"></canvas></div></div>`,
   init(el){let risk='med',rows=12;const cv=el.querySelector('canvas'),c=cv.getContext('2d'),balls=[];let raf=0,hl={};
     const seg=(sel,f)=>el.querySelector(sel).onclick=e=>{const b=e.target.closest('[data-v]');if(!b||balls.length)return;el.querySelectorAll(sel+' button').forEach(x=>x.classList.toggle('on',x===b));f(b.dataset.v);snd('tap');draw()};
     seg('[data-risk]',v=>risk=v);seg('[data-rows]',v=>rows=+v);
     const geo=()=>{const W=520,top=30,gap=(W-40)/(rows+2),dy=(460-110)/rows;return {W,top,gap,dy}};
     const pegXY=(r,i)=>{const {W,top,gap,dy}=geo();return [W/2+(i-r/2)*gap,top+r*dy]};
-    const binCol=m=>m>=10?'#ff4d6d':m>=3?'#ff9f1c':m>=1.2?'#ffd23f':m>=1?'#a8e05f':'#4ade80';
-    function draw(){const M=plinkoMults(rows,risk),{W,gap,dy,top}=geo();c.clearRect(0,0,520,460);c.fillStyle='#fff';
+    const binCol=m=>m>=10?TC().coral:m>=3?'#ffb13b':m>=1.2?'#ffd76a':m>=1?TC().card:TC().btn;
+    function draw(){const M=plinkoMults(rows,risk),{W,gap,dy,top}=geo();c.clearRect(0,0,520,460);c.fillStyle=TC().ink;
       for(let r=1;r<=rows;r++)for(let i=0;i<=r;i++){const [x,y]=pegXY(r,i);c.beginPath();c.arc(x,y,3.2,0,7);c.fill()}
       const by=top+rows*dy+18;M.forEach((m,k)=>{const x=W/2+(k-rows/2)*gap,w=gap-3;const h=hl[k]&&performance.now()-hl[k]<300?6:0;c.fillStyle=binCol(m);c.beginPath();c.roundRect(x-w/2,by+h,w,28,6);c.fill();
         c.fillStyle='#1d1b3a';c.font=`900 ${rows>12?9:11}px Archivo`;c.textAlign='center';c.textBaseline='middle';c.fillText(m+'×',x,by+14+h)});
-      balls.forEach(b=>{c.fillStyle='#ff4fd8';c.shadowColor='#ff4fd8';c.shadowBlur=12;c.beginPath();c.arc(b.x,b.y,7,0,7);c.fill();c.shadowBlur=0})}
+      balls.forEach(b=>{c.fillStyle=TC().coral;c.beginPath();c.arc(b.x,b.y,7,0,7);c.fill();c.fillStyle='#ffffff88';c.beginPath();c.arc(b.x-2,b.y-2,2.5,0,7);c.fill()})}
     function tick(){const now=performance.now();for(let i=balls.length-1;i>=0;i--){const b=balls[i],t=(now-b.t0)/150,s=Math.floor(t),f=t-s;
         if(s>=b.path.length){const k=b.path.reduce((a,v)=>a+v,0);hl[k]=now;pay('Plinko',b.bet,plinkoMults(b.rows,b.risk)[k]);balls.splice(i,1);continue}
         let col=0;for(let j=0;j<s;j++)col+=b.path[j];const [x0,y0]=s===0?[pegXY(0,0)[0],geo().top-14]:pegXY(s,col),[x1,y1]=pegXY(s+1,col+b.path[s]);
@@ -169,7 +167,7 @@ G.plinko={name:'Plinko',ic:'🔻',d:'Drop balls through the pegs',
 
 // COINFLIP
 G.coin={name:'Coinflip',ic:'🪙',d:'Heads or tails, 1.96×',
-  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('coin',25)}<div class="sn-lab">Call it</div><div class="sn-seg" data-side><button data-v="H" class="on">Heads (W)</button><button data-v="T">Tails (R)</button></div><button class="sn-go" data-play>Flip</button><div class="sn-info"><span>Payout</span><b>1.96×</b></div></div>
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('coin',25)}<div class="sn-lab">Call it</div><div class="sn-seg" data-side><button data-v="H" class="on">Heads (W)</button><button data-v="T">Tails (R)</button></div><button class="big" data-play>Flip</button><div class="sn-info"><span>Payout</span><b>1.96×</b></div></div>
    <div class="sn-stage" style="perspective:800px"><div class="sn-coin" data-coin><div class="h">W</div><div class="t">R</div></div><div class="sn-info"><span data-msg>Heads is W, tails is R.</span></div></div></div>`,
   init(el){let side='H',busy=false,rot=0;el.querySelector('[data-side]').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;side=b.dataset.v;el.querySelectorAll('[data-side] button').forEach(x=>x.classList.toggle('on',x===b));snd('tap')};
     el.querySelector('[data-play]').onclick=()=>{if(busy)return;const bet=getBet(el);if(!take(bet))return;busy=true;const r=rnd()<.5?'H':'T';rot+=1800+(r==='T'?180:0)-(rot%360);
@@ -179,8 +177,8 @@ G.coin={name:'Coinflip',ic:'🪙',d:'Heads or tails, 1.96×',
 const CR=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['♠','♥','♦','♣'];
 const pcard=(v,s)=>`<div class="sn-pcard ${s===1||s===2?'r':''}"><div>${CR[v-1]}${SU[s]}</div><div class="mid">${SU[s]}</div><div class="bt">${CR[v-1]}${SU[s]}</div></div>`;
 G.hilo={name:'Higher Lower',ic:'🃏',d:'Guess the next card, cash out',
-  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('hilo',10)}<button class="sn-go" data-play>Start</button><div class="sn-row" style="flex-wrap:nowrap"><button class="sn-go alt" data-g="hi" style="flex:1" disabled>Higher or same<br><small data-mh></small></button><button class="sn-go alt" data-g="lo" style="flex:1" disabled>Lower or same<br><small data-ml></small></button></div>
-   <button class="sn-go" data-cash disabled>Cash out</button><button data-skip class="sn-back" disabled>Skip card</button></div>
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('hilo',10)}<button class="big" data-play>Start</button><div class="sn-row" style="flex-wrap:nowrap"><button class="big alt" data-g="hi" style="flex:1" disabled>Higher or same<br><small data-mh></small></button><button class="big alt" data-g="lo" style="flex:1" disabled>Lower or same<br><small data-ml></small></button></div>
+   <button class="big" data-cash disabled>Cash out</button><button data-skip class="back" disabled>Skip card</button></div>
    <div class="sn-stage"><div data-card></div><div class="sn-big" data-mult>1.00×</div><div class="sn-row" data-trail></div></div></div>`,
   init(el){let v=ri(13)+1,s=ri(4),on=false,mult=1,bet=0;const q=k=>el.querySelector(k);
     const upd=()=>{q('[data-card]').innerHTML=pcard(v,s);const ph=(14-v)/13,pl=v/13;q('[data-mh]').textContent=fx(.97/ph);q('[data-ml]').textContent=fx(.97/pl);q('[data-mult]').textContent=fx(mult);
@@ -197,15 +195,15 @@ const WH={low:[1.5,1.2,1.2,0,1.5,1.2,1.2,0,1.5,1.2,1.2,0,1.5,1.2,1.2,0,1.5,1.2,1
   med:[0,1.5,0,2,0,1.5,0,3,0,1.5,0,2,0,1.5,0,3.5,0,1.5,0,1.2],
   high:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19.6]};
 G.wheel={name:'Fortune Wheel',ic:'🎡',d:'Spin for a multiplier',
-  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('wheel',10)}<div class="sn-lab">Risk</div><div class="sn-seg" data-risk><button data-v="low" class="on">Low</button><button data-v="med">Medium</button><button data-v="high">High</button></div><button class="sn-go" data-play>Spin</button><div class="sn-odds" data-odds></div></div>
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('wheel',10)}<div class="sn-lab">Risk</div><div class="sn-seg" data-risk><button data-v="low" class="on">Low</button><button data-v="med">Medium</button><button data-v="high">High</button></div><button class="big" data-play>Spin</button><div class="sn-odds" data-odds></div></div>
    <div class="sn-stage"><canvas class="sn-cv" width="440" height="440" style="max-width:380px"></canvas><div class="sn-info"><span data-msg>Spin the wheel!</span></div></div></div>`,
   init(el){let risk='low',ang=0,busy=false;const cv=el.querySelector('canvas'),c=cv.getContext('2d');
-    const col=m=>m===0?'#2a2e52':m<1.4?'#4ade80':m<1.8?'#3fa9ff':m<2.5?'#ffd23f':m<4?'#ff9f1c':'#ff4d6d';
+    const col=m=>m===0?TC().slot:m<1.4?TC().card:m<1.8?TC().btn:m<2.5?'#ffd76a':m<4?'#ffb13b':TC().coral;
     const odds=()=>{const S=WH[risk],u=[...new Set(S)].sort((a,b)=>a-b);el.querySelector('[data-odds]').innerHTML=u.map(m=>`<div style="--r:${col(m)}">${fx(m)} · ${(S.filter(x=>x===m).length/S.length*100).toFixed(0)}%</div>`).join('')};
     function draw(){const S=WH[risk],n=S.length;c.clearRect(0,0,440,440);c.save();c.translate(220,220);c.rotate(ang);
-      for(let i=0;i<n;i++){const a0=i/n*Math.PI*2-Math.PI/2-Math.PI/n,a1=a0+Math.PI*2/n;c.fillStyle=col(S[i]);c.beginPath();c.moveTo(0,0);c.arc(0,0,200,a0,a1);c.fill();c.strokeStyle='#0d0f1f';c.lineWidth=2;c.stroke();
-        c.save();c.rotate((a0+a1)/2);c.fillStyle=S[i]?'#1d1b3a':'#fff8';c.font='900 15px Archivo';c.textAlign='right';c.textBaseline='middle';c.fillText(S[i]?S[i]+'×':'0',188,0);c.restore()}
-      c.restore();c.fillStyle='#0d0f1f';c.beginPath();c.arc(220,220,44,0,7);c.fill();c.fillStyle='#7cff6b';c.font='900 22px Archivo';c.textAlign='center';c.textBaseline='middle';c.fillText('W',220,221);
+      for(let i=0;i<n;i++){const a0=i/n*Math.PI*2-Math.PI/2-Math.PI/n,a1=a0+Math.PI*2/n;c.fillStyle=col(S[i]);c.beginPath();c.moveTo(0,0);c.arc(0,0,200,a0,a1);c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=2;c.stroke();
+        c.save();c.rotate((a0+a1)/2);c.fillStyle=S[i]?'#1d1b3a':'#fff8';c.font='15px "Archivo Black"';c.textAlign='right';c.textBaseline='middle';c.fillText(S[i]?S[i]+'×':'0',188,0);c.restore()}
+      c.restore();c.fillStyle=TC().slot;c.beginPath();c.arc(220,220,44,0,7);c.fill();c.fillStyle=TC().card;c.font='26px "Archivo Black"';c.textAlign='center';c.textBaseline='middle';c.fillText('W',220,221);
       c.fillStyle='#ffd76a';c.beginPath();c.moveTo(205,4);c.lineTo(235,4);c.lineTo(220,34);c.fill()}
     odds();draw();
     el.querySelector('[data-risk]').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||busy)return;risk=b.dataset.v;el.querySelectorAll('[data-risk] button').forEach(x=>x.classList.toggle('on',x===b));odds();draw();snd('tap')};
@@ -217,7 +215,7 @@ G.wheel={name:'Fortune Wheel',ic:'🎡',d:'Spin for a multiplier',
 // MINES
 G.mines={name:'Mines',ic:'💣',d:'Find gems, dodge mines',
   ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('mines',10)}<div class="sn-lab">Mines</div><input type="range" class="sn-range" min="1" max="24" value="3" data-mn><div class="sn-info"><span>Mines: <b data-mv>3</b></span><span>Next: <b data-nx></b></span></div>
-   <button class="sn-go" data-play>Start</button><button class="sn-go alt" data-cash disabled>Cash out</button></div>
+   <button class="big" data-play>Start</button><button class="big alt" data-cash disabled>Cash out</button></div>
    <div class="sn-stage"><div class="sn-mines">${Array.from({length:25},(_,i)=>`<button class="sn-tile" data-t="${i}" disabled></button>`).join('')}</div><div class="sn-big" data-mult>1.00×</div></div></div>`,
   init(el){let mines=3,on=false,bet=0,bombs=new Set(),open=0,mult=1;const q=k=>el.querySelector(k),tiles=[...el.querySelectorAll('[data-t]')];
     const mAt=k=>{let m=.97;for(let i=0;i<k;i++)m*=(25-i)/(25-mines-i);return m};
@@ -235,7 +233,7 @@ G.mines={name:'Mines',ic:'💣',d:'Find gems, dodge mines',
 const TW={easy:[4,1],med:[3,1],hard:[2,1],expert:[3,2]};
 G.towers={name:'Towers',ic:'🗼',d:'Climb 8 floors, avoid traps',
   ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('towers',10)}<div class="sn-lab">Difficulty</div><div class="sn-seg" data-diff>${Object.keys(TW).map(k=>`<button data-v="${k}" class="${k==='med'?'on':''}">${k==='med'?'Medium':k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
-   <button class="sn-go" data-play>Start</button><button class="sn-go alt" data-cash disabled>Cash out</button></div><div class="sn-stage"><div class="sn-tower" data-tw></div></div></div>`,
+   <button class="big" data-play>Start</button><button class="big alt" data-cash disabled>Cash out</button></div><div class="sn-stage"><div class="sn-tower" data-tw></div></div></div>`,
   init(el){let diff='med',on=false,bet=0,row=0,traps=[];const q=k=>el.querySelector(k);
     const p=()=>{const [n,b]=TW[diff];return (n-b)/n},mAt=r=>.97/p()**r;
     function build(){const [n]=TW[diff];q('[data-tw]').innerHTML=Array.from({length:8},(_,r)=>`<div class="sn-trow ${on&&r===row?'act':''}"><span class="m">${fx(mAt(r+1))}</span>${Array.from({length:n},(_,i)=>`<button class="sn-tile" data-r="${r}" data-i="${i}" ${on&&r===row?'':'disabled'}></button>`).join('')}</div>`).join('');
@@ -254,38 +252,38 @@ G.towers={name:'Towers',ic:'🗼',d:'Climb 8 floors, avoid traps',
 // CRASH
 G.crash={name:'Crash',ic:'🚀',d:'Cash out before it crashes',
   ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('crash',10)}<div class="sn-lab">Auto cash out at (optional)</div><div class="sn-betin"><input type="number" min="1.01" step="0.01" placeholder="e.g. 2.00" data-auto><span style="padding-right:8px;font-weight:800">×</span></div>
-   <button class="sn-go" data-play>Launch</button><button class="sn-go alt" data-cash disabled>Cash out</button><div class="sn-lab">Recent crashes</div><div class="sn-row" data-recent style="justify-content:flex-start"></div></div>
+   <button class="big" data-play>Launch</button><button class="big alt" data-cash disabled>Cash out</button><div class="sn-lab">Recent crashes</div><div class="sn-row" data-recent style="justify-content:flex-start"></div></div>
    <div class="sn-stage"><canvas class="sn-cv" width="520" height="320"></canvas><div class="sn-big" data-mult style="position:absolute;top:40%">1.00×</div></div></div>`,
   init(el){const q=k=>el.querySelector(k),cv=el.querySelector('canvas'),c=cv.getContext('2d');let on=false,raf=0,bet=0,cp=1,t0=0,cashed=false,pts=[];const recent=[];
     const mOf=t=>Math.exp(.11*t);
     function draw(m,dead){c.clearRect(0,0,520,320);c.strokeStyle='#ffffff14';for(let i=1;i<5;i++){c.beginPath();c.moveTo(0,i*64);c.lineTo(520,i*64);c.stroke()}
-      if(pts.length>1){const tm=Math.max(8,pts[pts.length-1][0]),mm=Math.max(2,m);c.strokeStyle=dead?'#ff4d6d':'#7cff6b';c.lineWidth=4;c.beginPath();
+      if(pts.length>1){const tm=Math.max(8,pts[pts.length-1][0]),mm=Math.max(2,m);c.strokeStyle=dead?TC().bad:TC().card;c.lineWidth=4;c.beginPath();
         pts.forEach(([t,v],i)=>{const x=20+t/tm*480,y=300-(v-1)/(mm-1)*260;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();const [t,v]=pts[pts.length-1];c.font='28px serif';c.fillText(dead?'💥':'🚀',20+t/tm*480-14,300-(v-1)/(mm-1)*260)}}
     draw(1);
     const fin=()=>{on=false;cancelAnimationFrame(raf);q('[data-play]').disabled=false;q('[data-cash]').disabled=true;recent.unshift(cp);recent.length=Math.min(8,recent.length);
-      q('[data-recent]').innerHTML=recent.map(v=>`<span style="padding:4px 8px;border-radius:8px;font-weight:900;font-size:12px;background:${v>=2?'#1f5a2e':'#5a1f2a'}">${v.toFixed(2)}×</span>`).join('')};
+      q('[data-recent]').innerHTML=recent.map(v=>`<span style="padding:4px 8px;border-radius:8px;font-weight:900;font-size:12px;background:${v>=2?'var(--card)':'var(--bad)'};color:#14201f">${v.toFixed(2)}×</span>`).join('')};
     const cash=m=>{if(!on||cashed)return;cashed=true;pay('Crash',bet,m);q('[data-cash]').disabled=true;q('[data-cash]').textContent=`Cashed ${fx(m)}`};
     q('[data-play]').onclick=()=>{bet=getBet(el);if(!take(bet))return;const u=rnd();cp=Math.max(1,Math.floor(97/(1-u)/100*100)/100);if(u<.03)cp=1;
       on=true;cashed=false;pts=[];t0=performance.now();q('[data-play]').disabled=true;q('[data-cash]').disabled=false;q('[data-cash]').textContent='Cash out';snd('tap');
       const auto=+q('[data-auto]').value||0;
-      const step=now=>{const t=(now-t0)/1000,m=mOf(t);if(m>=cp){pts.push([Math.log(cp)/.11,cp]);draw(cp,true);q('[data-mult]').innerHTML=`<span style="color:#ff4d6d">Crashed ${cp.toFixed(2)}×</span>`;if(!cashed)pay('Crash',bet,0);fin();return}
+      const step=now=>{const t=(now-t0)/1000,m=mOf(t);if(m>=cp){pts.push([Math.log(cp)/.11,cp]);draw(cp,true);q('[data-mult]').innerHTML=`<span style="color:var(--bad)">Crashed ${cp.toFixed(2)}×</span>`;if(!cashed)pay('Crash',bet,0);fin();return}
         pts.push([t,m]);draw(m);q('[data-mult]').textContent=m.toFixed(2)+'×';if(!cashed)q('[data-cash]').textContent=`Cash out ${fmt(bet*m)}`;if(auto>1&&m>=auto)cash(auto);raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
     q('[data-cash]').onclick=()=>{if(on)cash(Math.floor(mOf((performance.now()-t0)/1000)*100)/100)};return ()=>cancelAnimationFrame(raf)}};
 
 // DICE
 G.dice={name:'Dice',ic:'🎲',d:'Roll over or under your target',
   ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('dice',10)}<div class="sn-seg" data-mode><button data-v="over" class="on">Roll over</button><button data-v="under">Roll under</button></div>
-   <div class="sn-lab">Target</div><input type="range" class="sn-range" min="2" max="98" value="50" data-tg><div class="sn-info"><span>Chance <b data-ch></b></span><span>Payout <b data-px></b></span></div><button class="sn-go" data-play>Roll</button></div>
+   <div class="sn-lab">Target</div><input type="range" class="sn-range" min="2" max="98" value="50" data-tg><div class="sn-info"><span>Chance <b data-ch></b></span><span>Payout <b data-px></b></span></div><button class="big" data-play>Roll</button></div>
    <div class="sn-stage"><div class="sn-big" data-roll>50.00</div><div style="width:100%;padding:40px 10px 0"><div class="sn-dice" data-bar><i data-pin style="left:50%">50</i></div></div></div></div>`,
   init(el){let mode='over',tg=50;const q=k=>el.querySelector(k);
     const ch=()=>mode==='over'?(100-tg)/100:tg/100,upd=()=>{q('[data-ch]').textContent=(ch()*100).toFixed(0)+'%';q('[data-px]').textContent=fx(.99/ch());const b=q('[data-bar]');b.style.setProperty('--a',tg+'%');b.classList.toggle('under',mode==='under')};
     upd();q('[data-tg]').oninput=e=>{tg=+e.target.value;upd()};q('[data-mode]').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;mode=b.dataset.v;el.querySelectorAll('[data-mode] button').forEach(x=>x.classList.toggle('on',x===b));upd();snd('tap')};
     q('[data-play]').onclick=()=>{const bet=getBet(el);if(!take(bet))return;const r=Math.floor(rnd()*10000)/100,win=mode==='over'?r>tg:r<tg;
-      q('[data-roll]').textContent=r.toFixed(2);q('[data-roll]').style.color=win?'#7cff6b':'#ff5a6e';q('[data-pin]').style.left=r+'%';q('[data-pin]').textContent=r.toFixed(2);pay('Dice',bet,win?.99/ch():0)}}};
+      q('[data-roll]').textContent=r.toFixed(2);q('[data-roll]').style.color=win?'var(--card)':'var(--bad)';q('[data-pin]').style.left=r+'%';q('[data-pin]').textContent=r.toFixed(2);pay('Dice',bet,win?.99/ch():0)}}};
 
 // BLACKJACK
 G.bj={name:'Blackjack',ic:'♠️',d:'Beat the dealer to 21',
-  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('bj',20)}<button class="sn-go" data-play>Deal</button><div class="sn-row" style="flex-wrap:nowrap"><button class="sn-go alt" data-a="hit" style="flex:1" disabled>Hit</button><button class="sn-go alt" data-a="stand" style="flex:1" disabled>Stand</button></div><button class="sn-go alt" data-a="dbl" disabled>Double</button>
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('bj',20)}<button class="big" data-play>Deal</button><div class="sn-row" style="flex-wrap:nowrap"><button class="big alt" data-a="hit" style="flex:1" disabled>Hit</button><button class="big alt" data-a="stand" style="flex:1" disabled>Stand</button></div><button class="big alt" data-a="dbl" disabled>Double</button>
    <div class="sn-lab">Blackjack pays 3:2 · dealer stands on 17</div></div>
    <div class="sn-stage"><div class="sn-lab">Dealer <b data-dv></b></div><div class="sn-row" data-dh></div><div class="sn-big" data-msg style="font-size:24px">Place a bet</div><div class="sn-row" data-ph></div><div class="sn-lab">You <b data-pv></b></div></div></div>`,
   init(el){const q=k=>el.querySelector(k);let P=[],D=[],on=false,bet=0,hide=true;
@@ -305,7 +303,7 @@ G.bj={name:'Blackjack',ic:'♠️',d:'Beat the dealer to 21',
 // ROULETTE
 const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 G.roul={name:'Roulette',ic:'🎯',d:'Red, black, odd, even or a number',
-  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('roul',10)}<div class="sn-lab">Your bet: <b data-sel>Red (2×)</b></div><div class="sn-seg" data-quick style="flex-wrap:wrap">${[['red','Red'],['black','Black'],['odd','Odd'],['even','Even'],['low','1–18'],['high','19–36']].map(([k,n])=>`<button data-v="${k}" class="${k==='red'?'on':''}" style="flex:1 1 30%">${n}</button>`).join('')}</div><button class="sn-go" data-play>Spin</button></div>
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('roul',10)}<div class="sn-lab">Your bet: <b data-sel>Red (2×)</b></div><div class="sn-seg" data-quick style="flex-wrap:wrap">${[['red','Red'],['black','Black'],['odd','Odd'],['even','Even'],['low','1–18'],['high','19–36']].map(([k,n])=>`<button data-v="${k}" class="${k==='red'?'on':''}" style="flex:1 1 30%">${n}</button>`).join('')}</div><button class="big" data-play>Spin</button></div>
    <div class="sn-stage"><div class="sn-rball" data-ball style="background:#1f8a4c">0</div><div class="sn-rgrid">${'<button class="grn" data-n="0">0 · 36×</button>'+Array.from({length:36},(_,i)=>`<button class="${REDS.has(i+1)?'red':'blk'}" data-n="${i+1}">${i+1}</button>`).join('')}</div><div class="sn-info"><span data-msg>Tap a number for a 36× bet.</span></div></div></div>`,
   init(el){let sel='red',busy=false;const q=k=>el.querySelector(k);const NAMES={red:'Red',black:'Black',odd:'Odd',even:'Even',low:'1–18',high:'19–36'};
     const mark=()=>{el.querySelectorAll('[data-quick] button').forEach(b=>b.classList.toggle('on',b.dataset.v===sel));el.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',b.dataset.n===sel));
@@ -320,7 +318,7 @@ G.roul={name:'Roulette',ic:'🎯',d:'Red, black, odd, even or a number',
 
 // KENO (letters)
 G.keno={name:'Letter Keno',ic:'🔤',d:'Pick letters, 10 get drawn',
-  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('keno',10)}<div class="sn-lab">Pick 1–6 letters</div><div class="sn-odds" data-pays></div><div class="sn-row"><button class="sn-back" data-clear>Clear</button><button class="sn-back" data-rand>Random</button></div><button class="sn-go" data-play>Draw</button></div>
+  ui:()=>`<div class="sn-game"><div class="sn-ctl">${betBox('keno',10)}<div class="sn-lab">Pick 1–6 letters</div><div class="sn-odds" data-pays></div><div class="sn-row"><button class="back" data-clear>Clear</button><button class="back" data-rand>Random</button></div><button class="big" data-play>Draw</button></div>
    <div class="sn-stage"><div class="sn-mines" style="grid-template-columns:repeat(7,1fr)">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>`<button class="sn-tile" data-l="${l}" style="font:900 20px Archivo">${l}</button>`).join('')}</div><div class="sn-info"><span data-msg>10 of 26 letters are drawn.</span></div></div></div>`,
   init(el){const q=k=>el.querySelector(k),sel=new Set();let busy=false;
     // payouts by picks -> hits (about 96% return)
@@ -341,24 +339,24 @@ let fau=null;
 function faucetUI(){const wait=st.claim+FAU_MS-Date.now();const list=((window.WORDS&&WORDS.common)||'planet garden silver rocket puzzle window').split(/\s+/).filter(w=>w.length>=5&&w.length<=7&&/^[a-z]+$/.test(w));
   const w=pick(list);let s=w;for(let k=0;k<20&&s===w;k++)s=w.split('').sort(()=>rnd()-.5).join('');fau=w;
   return `<div class="sn-faucet"><h2 style="margin:0">Free WordTokens</h2>
-   ${wait<=0?`<button class="sn-go" data-claim style="width:100%">Claim ${TOK}500</button>`:`<div class="sn-lab">Next free 500 in ${Math.ceil(wait/60000)} min</div>`}
-   <div class="sn-lab" style="margin-top:8px">Or unscramble a word for ${TOK}100 (any time)</div><div class="scr">${s.toUpperCase()}</div><input data-ans maxlength="10" autocomplete="off" placeholder="Your answer"><button class="sn-go alt" data-solve style="width:100%">Check</button>
+   ${wait<=0?`<button class="big" data-claim style="width:100%">Claim ${TOK}500</button>`:`<div class="sn-lab">Next free 500 in ${Math.ceil(wait/60000)} min</div>`}
+   <div class="sn-lab" style="margin-top:8px">Or unscramble a word for ${TOK}100 (any time)</div><div class="scr">${s.toUpperCase().split('').map(c=>`<div class="t">${c}</div>`).join('')}</div><input data-ans maxlength="10" autocomplete="off" placeholder="Your answer"><button class="big alt" data-solve style="width:100%">Check</button>
    <p class="sn-note">WordTokens are play money. They can't be bought, sold or cashed out, and they don't affect your Word Rack coins.</p></div>`}
 
 /* ---------- screens ---------- */
 function lobby(){game=null;if(cleanup){cleanup();cleanup=null}
-  root.innerHTML=`<div class="sn-wrap"><div class="sn-top"><button class="sn-back" data-home>‹ Back</button><div class="sn-logo">WordSINO</div><div class="sn-bal"><span data-bal></span><button data-fau aria-label="Free tokens">+</button></div></div>
-   <div class="sn-scroll"><div class="sn-grid">${Object.entries(G).map(([k,g])=>`<button class="sn-card" data-g="${k}" style="--c1:${COL[k][0]};--c2:${COL[k][1]}"><span class="ic">${g.ic}</span><b>${g.name}</b><span>${g.d}</span></button>`).join('')}</div>
-   <div class="sn-h">Your stats</div><div class="sn-hist"><div><span>Bets placed</span><b>${st.stats.bets.toLocaleString()}</b></div><div><span>Total wagered</span><b>${fmt(st.stats.wag)}</b></div><div><span>Total paid out</span><b>${fmt(st.stats.won)}</b></div><div><span>Biggest win</span><b class="w">+${fmt(st.stats.big)}</b></div></div>
-   <div class="sn-h">Recent bets</div><div class="sn-hist">${st.hist.length?st.hist.slice(0,12).map(h=>`<div><span>${h.g} · ${fmt(h.b)}</span><b class="${h.m>=1?'w':'l'}">${fx(h.m)} ${h.m>=1?'+':''}${fmt(h.b*h.m-h.b)}</b></div>`).join(''):'<div><span>No bets yet</span></div>'}</div>
-   <p class="sn-note">WordSINO uses WordTokens, a free play-money currency for fun only. Nothing here can be bought, sold or cashed out.</p></div></div>`;balUI()}
+  root.innerHTML=`<div class="sn-wrap"><div class="head"><button class="back" data-home>‹ Back</button><h2>WordSINO</h2><div class="money sn-bal"><span data-bal></span><button data-fau aria-label="Get free WordTokens">+</button></div></div>
+   <div class="sn-scroll sn-lobby">${Object.entries(G).map(([k,g])=>`<button class="mode" data-g="${k}"><div class="t">${BADGE[k]}</div><div><b>${g.name}</b><span>${g.d}</span></div></button>`).join('')}
+   <h3 class="sn-h">Your stats</h3><div class="panel sn-hist"><div class="row"><span>Bets placed</span><b>${st.stats.bets.toLocaleString()}</b></div><div class="row"><span>Total bet</span><b>${fmt(st.stats.wag)}</b></div><div class="row"><span>Total won</span><b>${fmt(st.stats.won)}</b></div><div class="row"><span>Biggest win</span><b class="w">+${fmt(st.stats.big)}</b></div></div>
+   <h3 class="sn-h">Recent bets</h3><div class="panel sn-hist">${st.hist.length?st.hist.slice(0,12).map(h=>`<div class="row"><span>${h.g} · ${fmt(h.b)}</span><b class="${h.m>=1?'w':'l'}">${fx(h.m)} ${h.m>=1?'+':''}${fmt(h.b*h.m-h.b)}</b></div>`).join(''):'<div class="row"><span>No bets yet</span></div>'}</div>
+   <p class="sn-note">WordTokens are free play money, just for fun. They can't be bought, sold or cashed out.</p></div></div>`;balUI()}
 function open(k){const g=G[k];if(!g)return;if(cleanup){cleanup();cleanup=null}game=k;
-  root.innerHTML=`<div class="sn-wrap"><div class="sn-top"><button class="sn-back" data-lobby>‹ Lobby</button><div class="sn-logo" style="font-size:18px">${g.ic} ${g.name}</div><div class="sn-bal"><span data-bal></span><button data-fau aria-label="Free tokens">+</button></div></div><div class="sn-scroll" data-gel>${g.ui()}</div></div>`;
+  root.innerHTML=`<div class="sn-wrap"><div class="head"><button class="back" data-lobby>‹ Lobby</button><h2>${g.name}</h2><div class="money sn-bal"><span data-bal></span><button data-fau aria-label="Get free WordTokens">+</button></div></div><div class="sn-scroll" data-gel>${g.ui()}</div></div>`;
   balUI();cleanup=g.init(root.querySelector('[data-gel]'))||null}
 root.addEventListener('click',e=>{
   if(e.target.closest('[data-home]')){if(cleanup){cleanup();cleanup=null}snd('back');show('menu');return}
   if(e.target.closest('[data-lobby]')){snd('back');lobby();return}
-  const c=e.target.closest('.sn-card[data-g]');if(c){snd('tap');open(c.dataset.g);return}
+  const c=e.target.closest('.mode[data-g]');if(c){snd('tap');open(c.dataset.g);return}
   if(e.target.closest('[data-fau]')){snd('tap');modal(faucetUI(),true);return}});
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-claim]')){if(Date.now()<st.claim+FAU_MS)return;st.claim=Date.now();st.bal+=500;save();balUI();snd('coin');flash('+500');try{closeModal()}catch(x){}}
