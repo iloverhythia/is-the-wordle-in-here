@@ -95,7 +95,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .infh{max-height:46vh;overflow:auto;text-align:left;margin:6px 0 10px;display:flex;flex-direction:column;gap:6px}.infh details{background:color-mix(in srgb,currentColor 7%,transparent);border-radius:12px;padding:8px 10px}.infh summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}.infh summary::-webkit-details-marker{display:none}
 .infl{display:flex;gap:3px;flex-wrap:wrap}.infl b{width:24px;height:26px;display:grid;place-items:center;border-radius:5px;background:#f4ead2;color:#2a2010;font-size:14px}.infm{font-size:12px;opacity:.75}
 .infw{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}.infw p{width:100%;margin:0 0 4px;font-size:13px}.infw i{font-style:normal;font-size:12px;font-weight:700;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent)}.infw i.full{background:var(--gold,#ffd76a);color:#3a2a00}.infw em{font-size:13px;opacity:.7}
-.dsongs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 12px;max-height:48vh;overflow:auto;padding:2px}.dsongs button{min-height:44px;border-radius:10px;padding:6px 8px;font-weight:800;font-size:13.5px;color:inherit;background:color-mix(in srgb,currentColor 9%,transparent);border:2px solid transparent;text-align:left;line-height:1.2}.dsongs button.on{border-color:currentColor}.dsongs button:nth-child(-n+2){grid-column:span 1}
+.dsongs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 12px;max-height:48vh;overflow:auto;padding:2px}.dsongs button{min-height:44px;border-radius:10px;padding:6px 8px;font-weight:800;font-size:13.5px;color:inherit;background:color-mix(in srgb,currentColor 9%,transparent);border:2px solid transparent;text-align:left;line-height:1.2}.dsongs button.on{border-color:currentColor}.dsongs .dsh{grid-column:1/-1;margin:4px 0 -2px !important;line-height:1.2;font-size:12.5px;font-weight:800;opacity:.7;text-align:left}.dmy{display:flex;gap:4px;min-width:0}.dmy button:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dmy button:last-child{flex:none;width:38px;text-align:center}.dsongs button:nth-child(-n+2){grid-column:span 1}
 #volPill{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translate(-50%,-12px);opacity:0;pointer-events:none;z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(20,16,40,.88);color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 20px #0006;transition:opacity .2s,transform .2s}
 #volPill.on{opacity:1;transform:translate(-50%,0)}#volPill i{width:120px;height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}#volPill b{display:block;height:100%;background:#ffd76a}#volPill em{font-style:normal;min-width:38px;text-align:right}
 .timer.low{background:var(--coral);color:#2a0d06;animation:tpulse 1s ease-in-out infinite}@keyframes tpulse{50%{transform:scale(1.07)}}
@@ -1923,7 +1923,7 @@ function renderMenu(){const ts=totalStars();
   else body=`<div class="dlevels">${Array.from({length:10},(_,li)=>{const id=`${world}-${li}`,v=D.lv[id]||{},locked=ts<worldNeed(world);return `<button data-lv="${li}" ${locked?'disabled':''}><div class="t">${li+1}</div><span>${[0,1,2].map(k=>`<i class="${v.st&&v.st[k]?'on':''}">★</i>`).join('')}</span><small>${v.best?v.best+'%':'New'}</small></button>`}).join('')}</div>
   <p class="mgsub" style="font-size:13px;margin:0 0 12px">${ts<worldNeed(world)?`Collect ${worldNeed(world)} ★ to unlock this world.`:'★ finish the level · ★ grab all 3 gems · ★ finish within 15 attempts'}</p>
   <div class="dbtns"><button class="big" data-dx="endless">Endless<small>Best ${D.endless}m</small></button><button class="big" data-dx="daily">Daily<small>Best ${D.daily[today()]||0}%</small></button>
-  <button class="big ghost ${practice?'on':''}" data-dx="practice">Practice<small>${practice?'On · Z place, X remove':'Off'}</small></button><button class="big ghost" data-dx="skin">Customize<small>Letter and trail</small></button><button class="big ghost" data-dx="song" style="grid-column:1/-1">Music<small>${songSel()==='shuffle'?'Shuffle my songs':songSel()==='beats'?'Built-in beats':'♪ '+trackName(songSel())}</small></button><button class="big ghost" data-mine="1" style="grid-column:1/-1">Level editor<small>${MY.list.length?MY.list.length+' of your levels':'Build and share your own'}</small></button></div>`;
+  <button class="big ghost ${practice?'on':''}" data-dx="practice">Practice<small>${practice?'On · Z place, X remove':'Off'}</small></button><button class="big ghost" data-dx="skin">Customize<small>Letter and trail</small></button><button class="big ghost" data-dx="song" style="grid-column:1/-1">Music<small>${songSel()==='shuffle'?'Shuffle all songs':songSel()==='beats'?'Built-in beats':'♪ '+trackName(songSel())}</small></button><button class="big ghost" data-mine="1" style="grid-column:1/-1">Level editor<small>${MY.list.length?MY.list.length+' of your levels':'Build and share your own'}</small></button></div>`;
   requestAnimationFrame(()=>{const a=menu.querySelector('.tabs [aria-selected="true"]');if(a){const t=a.parentNode;t.scrollLeft=Math.max(0,a.offsetLeft-t.offsetLeft-(t.clientWidth-a.offsetWidth)/2)}});
   menu.innerHTML=`<div class="head"><button class="back" data-go="modes">‹ Back</button><h2>Word Dash</h2><span class="timer" style="margin-left:auto;min-width:0">★ ${ts}</span></div>${tabs}${body}`}
 menu.addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-lv],[data-dx],[data-mine],[data-my]');if(!b||b.disabled)return;sfx.tap();const d=b.dataset;
@@ -1946,17 +1946,33 @@ function decodeLevel(s){try{s=s.trim();if(!s.startsWith('WD1:'))return null;cons
   const o=j.o.filter(a=>Array.isArray(a)&&ok.has(a[0])&&isFinite(a[1])&&isFinite(a[2])&&a[1]>=0&&a[1]<5000&&a[2]>=0&&a[2]<14).slice(0,20000).map(a=>{const r=[a[0],Math.round(a[1]),Math.round(a[2]),typeof a[3]==='string'&&/^#[0-9a-f]{6}$/i.test(a[3])?a[3]:undefined];const p=cleanProps(a[4]);if(p)r[4]=p;return r});
   return {id:Date.now().toString(36),name:String(j.n||'Imported level').slice(0,24),o,ceil:cleanCeil(j.c),t:Date.now()}}catch(e){return null}}
 /* ---------- songs: your tracks, or the built-in generated beats ---------- */
-const TRACKS=[['fl2','FL2'],['garktag','Better Garktag Beat'],['seneca','Seneca · JPN'],['couch','Couch Solo'],['miami','Miami Hotline Vol. 3'],['sonata','Speedcore Sonata'],['home','Home'],['stain','Stain'],['war','Interstellar War'],['wassa','WASSA'],['gas','Gas Chambers'],['violentiam','Violentiam'],['batidao','No Batidão'],['obvious','Isn’t It Obvious']];
-const trackName=id=>(TRACKS.find(t=>t[0]===id)||[,''])[1];
+const TRACKS=[['fl2','FL2'],['garktag','Better Garktag Beat'],['seneca','Seneca · JPN'],['couch','Couch Solo'],['miami','Miami Hotline Vol. 3'],['sonata','Speedcore Sonata'],['home','Home'],['stain','Stain'],['war','Interstellar War'],['wassa','WASSA'],['gas','Gas Chambers'],['violentiam','Violentiam'],['batidao','No Batidão'],['obvious','Isn’t It Obvious'],['savemyself','I’ll Save Myself This Time']];
+const myTracks=()=>(D.mySongs||[]).map(m=>[m.id,m.name]);
+const allTracks=()=>[...TRACKS,...myTracks()];
+const trackName=id=>(allTracks().find(t=>t[0]===id)||[,''])[1];
 const songSel=()=>D.song||'shuffle';
 // the song is chosen once per level, so it stays the same from attempt to attempt
 function trackFor(c){if(!c)return null;if(c.track===undefined){const m=songSel();
-    c.track=m==='beats'?null:m==='shuffle'?TRACKS[c.endless||!c.info||c.info.seed==null?Math.floor(Math.random()*TRACKS.length):Math.abs(c.info.seed*7+(c.info.li||0))%TRACKS.length][0]:m}return c.track}
-function songModal(){const m=songSel();
-  modal(`<h2>Music</h2><p style="font-size:14px;opacity:.8">Pick the song for every level. Your own level songs still play on your levels.</p><div class="dsongs">
-    ${[['shuffle','🔀 Shuffle my songs'],['beats','🎛 Built-in beats'],...TRACKS.map(([id,n])=>[id,'♪ '+n])].map(([id,n])=>`<button data-act="dSong:${id}" class="${m===id?'on':''}">${n}</button>`).join('')}</div>
-    <button class="big ghost" data-act="close">Done</button>`,true)}
-ACTS.push(a=>{if(!a.startsWith('dSong:'))return false;D.song=a.slice(6);saveD();sfx.tap();songModal();renderMenu();return true});
+    const T=allTracks();c.track=m==='beats'?null:m==='shuffle'?T[c.endless||!c.info||c.info.seed==null?Math.floor(Math.random()*T.length):Math.abs(c.info.seed*7+(c.info.li||0))%T.length][0]:T.some(t=>t[0]===m)?m:null}return c.track}
+function songModal(){const m=songSel(),mine=myTracks();
+  modal(`<h2>Music</h2><p style="font-size:14px;opacity:.8">Pick the song for every level, or shuffle them. Add your own songs and they join the shuffle too.</p><div class="dsongs">
+    ${[['shuffle','🔀 Shuffle all songs'],['beats','🎛 Built-in beats']].map(([id,n])=>`<button data-act="dSong:${id}" class="${m===id?'on':''}">${n}</button>`).join('')}
+    ${mine.length?`<p class="dsh">Your songs</p>`+mine.map(([id,n])=>`<div class="dmy"><button data-act="dSong:${id}" class="${m===id?'on':''}">⭐ ${esc(n)}</button><button data-act="dSongDel:${id}" aria-label="Remove ${esc(n)}">✕</button></div>`).join(''):''}
+    <p class="dsh">Songs</p>${TRACKS.map(([id,n])=>`<button data-act="dSong:${id}" class="${m===id?'on':''}">♪ ${n}</button>`).join('')}</div>
+    <button class="big" data-act="dSongAdd">+ Add your own song</button><button class="big ghost" data-act="close">Done</button>`,true)}
+let songIn=null;
+function addSongs(){if(!songIn){songIn=document.createElement('input');songIn.type='file';songIn.accept='audio/*';songIn.multiple=true;songIn.hidden=true;document.body.appendChild(songIn);
+    songIn.addEventListener('change',async()=>{const fs=[...songIn.files];songIn.value='';let ok=0;
+      for(const f of fs){if(f.size>40e6){toast(esc(f.name)+' is too big (max 40 MB)');continue}
+        try{const x=ac||(ac=new (window.AudioContext||window.webkitAudioContext)());await x.decodeAudioData(await f.arrayBuffer());
+          const id='u:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await SONGS.put(id,f);
+          (D.mySongs=D.mySongs||[]).push({id,name:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,40)});ok++}
+        catch(e){toast("Couldn't read "+esc(f.name)+': is it an audio file?')}}
+      saveD();if(ok){toast(`Added ${ok} song${ok>1?'s':''} to your music`);sfx.good(3)}songModal();renderMenu()})}
+  songIn.click()}
+ACTS.push(a=>{if(a==='dSongAdd'){addSongs();return true}
+  if(a.startsWith('dSongDel:')){const id=a.slice(9);D.mySongs=(D.mySongs||[]).filter(m=>m.id!==id);if(D.song===id)D.song='shuffle';SONGS.del(id);saveD();sfx.tap();songModal();renderMenu();return true}
+  if(!a.startsWith('dSong:'))return false;D.song=a.slice(6);if(cur)cur.track=undefined;saveD();sfx.tap();songModal();renderMenu();return true});
 function skinModal(){const ts=totalStars();
   modal(`<h2>Customize</h2><p style="margin:0 0 8px">Letter on your tile</p><input id="dSkinCh" maxlength="1" value="${esc(D.skin.ch)}" style="width:64px;height:56px;text-align:center;font:400 28px 'Archivo Black';border-radius:12px;border:0;background:rgba(0,0,0,.15);text-transform:uppercase">
    <p style="margin:10px 0 0;font-size:13px;opacity:.7">Your tile uses the tile style you have on in the Shop.</p>
@@ -2520,7 +2536,7 @@ const music=(()=>{let tmr=null,nextT=0,stepN=0,bpm=120,song=null,a=null,out=null
       else{if(st===0)chord(pad,t,sp*16,.026,900,pump);if(sb>=2&&st%4===0)osc('sine',mtof(bn),t,sp*3,pump,.14);playLead(.035);if(st%2===0)hat(t,.02)}
       nextT+=sp;stepN++}}
   let srcN=null,srcG=null,tok=0,noTrack=false;const tbufs={};
-  const trackBuf=(id,x)=>tbufs[id]||(tbufs[id]=fetch('music/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>x.decodeAudioData(ab)).catch(()=>{delete tbufs[id];return null}));
+  const trackBuf=(id,x)=>id.startsWith('u:')?SONGS.buffer(id,x):tbufs[id]||(tbufs[id]=fetch('music/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>x.decodeAudioData(ab)).catch(()=>{delete tbufs[id];return null}));
   return {start(b,seed,off,sty0){this.stop();if(!settings.sound)return;const x=A();if(!x)return;if(x.state==='suspended')x.resume();
       const L=!sty0&&cur&&cur.info.my!=null?MY.list[cur.info.my]:null;
       const tk=!sty0&&!(L&&L.song)&&!noTrack?trackFor(cur):null;
