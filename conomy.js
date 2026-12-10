@@ -105,7 +105,35 @@ const css=`#conomy{padding:0;overflow:hidden}
 .ec-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.ec-badge{padding:10px;border-radius:12px;background:rgba(255,255,255,.06);font-size:12px;font-weight:700;opacity:.45}.ec-badge.on{opacity:1;background:rgba(255,255,255,.12)}.ec-badge b{display:block;font-size:14px}
 canvas.ec-cv{width:100%;height:70px;display:block}
 .ec-pet{font-size:84px;text-align:center;animation:ecb 2.4s ease-in-out infinite}@keyframes ecb{50%{transform:translateY(-6px)}}
-.ec-bar{height:10px;border-radius:99px;background:rgba(0,0,0,.2);overflow:hidden}.ec-bar i{display:block;height:100%;background:var(--card);border-radius:99px}`;
+.ec-bar{height:10px;border-radius:99px;background:rgba(0,0,0,.2);overflow:hidden}.ec-bar i{display:block;height:100%;background:var(--card);border-radius:99px}
+.ec-scene{position:relative;height:160px;border-radius:18px;background:rgba(0,0,0,.16);overflow:hidden;margin-bottom:12px;cursor:pointer;container-type:inline-size}
+.ec-ground{position:absolute;left:0;right:0;bottom:0;height:28px;background:rgba(0,0,0,.18)}.ec-ground.dirt{height:40px;background:rgba(110,70,35,.45)}
+.ec-water{position:absolute;right:0;bottom:0;width:55%;height:34px;background:rgba(110,170,255,.3);border-radius:40px 0 0 0}
+.ec-a{position:absolute;line-height:1;translate:-50% 0;pointer-events:none;transform-origin:50% 100%}.ec-a>span{display:inline-block;transform-origin:50% 90%}
+.ec-cap{position:absolute;top:12px;left:12px;right:12px;text-align:center;font:400 15px "Archivo Black",sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25);pointer-events:none}
+.ec-siren{position:absolute;inset:0;opacity:0;animation:eA-siren .4s linear infinite;pointer-events:none}
+.ec-card2{position:absolute;left:50%;bottom:36px;translate:-50% 0}.ec-card2 .t{--s:72px}
+@keyframes eA-siren{0%,100%{opacity:1;background:rgba(255,90,90,.28)}50%{opacity:1;background:rgba(90,140,255,.28)}}
+@keyframes eA-in{from{transform:translateX(var(--fx,40cqw))}}
+@keyframes eA-out{to{transform:translateX(var(--tx,40cqw));opacity:0}}
+@keyframes eA-run{from{transform:translateX(var(--tx))}to{transform:translateX(var(--tx2));opacity:0}}@keyframes eA-run2{to{transform:translateX(-20cqw);opacity:0}}
+@keyframes eA-walk{to{transform:translateX(var(--tx,40cqw))}}
+@keyframes eA-hop{50%{transform:translateY(-7px)}}
+@keyframes eA-bob{50%{transform:translateY(-5px)}}
+@keyframes eA-pop{0%{transform:scale(0)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes eA-fly{from{transform:translate(var(--fx),var(--fy)) scale(.5);opacity:0}25%{opacity:1}}
+@keyframes eA-arc{0%{transform:translate(0,20px) scale(.4);opacity:0}45%{transform:translate(-6cqw,-60px) scale(1.2);opacity:1}100%{transform:translate(-12cqw,20px) scale(1)}}
+@keyframes eA-swim{0%{transform:translateY(0);opacity:0}30%{opacity:1}100%{transform:translate(20cqw,0);opacity:0}}
+@keyframes eA-shake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes eA-chop{40%{transform:rotate(-35deg)}70%{transform:rotate(15deg)}}
+@keyframes eA-sweep{0%{transform:translateX(-24cqw)}50%{transform:translateX(24cqw)}100%{transform:translateX(0)}}
+@keyframes eA-float{from{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}to{opacity:0;transform:translate(var(--dx,0),-90px) scale(1)}}
+@keyframes eA-fade{from{opacity:0}}@keyframes eA-gone{to{opacity:0}}
+@keyframes eA-spark{0%{opacity:0;transform:scale(0)}50%{opacity:1;transform:scale(1.3) rotate(20deg)}100%{opacity:0;transform:scale(.6) rotate(40deg)}}
+@keyframes eA-drop{from{transform:translateY(-70px);opacity:0}}
+@keyframes eA-rise{from{transform:translateY(40px);opacity:0}}
+@keyframes eA-arrow{0%{transform:translateX(0);opacity:1}95%{opacity:1}100%{transform:translateX(var(--tx));opacity:0}}
+@keyframes eA-flipout{to{transform:rotateY(90deg)}}@keyframes eA-flipin{from{transform:rotateY(90deg)}}`;
 document.head.insertAdjacentHTML('beforeend',`<style>${css}</style>`);
 
 /* ---------- actions ---------- */
@@ -113,13 +141,55 @@ const ACTS=[['beg','Beg','🥺','#6d4fa0','#4b3482'],['search','Search','🔎','
  ['dig','Dig','⛏️','#8a5a2b','#6a421c'],['crime','Crime','🦹','#b8323f','#8a1f2b'],['post','Post','💻','#4f46e5','#3730a3'],['work','Work','💼','#0f766e','#0b5752'],
  ['highlow','High-Low','🔢','#a16207','#7a4a05'],['daily','Daily','📅','#c2410c','#9a3412'],['weekly','Weekly','🗓️','#be185d','#9d174d']];
 let res=null,tab='play',tick=0;
-const say=(ic,title,text,kind)=>{res={ic,title,text,kind};S.log.unshift(`${ic} <b>${title}</b> — ${text.replace(/<[^>]+>/g,'')}`);S.log.length=Math.min(40,S.log.length);S.stats.actions++;save();checkAch();render()};
+const say=(ic,title,text,kind)=>{const k=curAct;curAct=null;res={ic,title,text,kind,story:k&&!RM.matches?k:null};S.log.unshift(`${ic} <b>${title}</b> — ${text.replace(/<[^>]+>/g,'')}`);S.log.length=Math.min(40,S.log.length);S.stats.actions++;save();checkAch();render()};
 const cdLeft=k=>Math.max(0,Math.ceil(((S.cd[k]||0)-Date.now())/1000));
 const setCd=k=>S.cd[k]=Date.now()+CD[k]*1000;
 const lootRoll=tbl=>{const L=lucky()?1.6:1,tot=tbl.reduce((a,x)=>a+(x[2]?x[1]*L:x[1]),0);let r=rnd()*tot;for(const x of tbl){r-=x[2]?x[1]*L:x[1];if(r<0)return x[0]}return tbl[0][0]};
 const NPC=['Grandma Glossary','Mr. Semicolon','A friendly librarian','Dictionary Dan','Auntie Acronym','A passing poet','The Spelling Bee','Sir Serif','Lady Lowercase','Uncle Umlaut','A confused tourist','Your neighbour Nina'];
 const BEGNO=['“Get a job!”','“I only have exact change for the bus.”','“Sorry, I spent it all on vowels.”','“Ask me again in a sentence.”','“No. Next question.”','“I left my wallet in my other dictionary.”'];
-function act(k){
+/* ---------- story scenes: a short animated vignette before each result ---------- */
+let curAct=null,sceneEl=null,sceneT=0;
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const SDUR=2300;
+// one actor: emoji at x% / y px from the floor; `o` animates the wrapper (movement), `i` the emoji itself (bob, shake)
+const A=(e,x,y,sz,o='',i='',v='')=>`<span class="ec-a" style="left:${x}%;bottom:${y}px;font-size:${sz}px;${o?`animation:${o};`:''}${v}"><span${i?` style="animation:${i}"`:''}>${e}</span></span>`;
+const cap=(t,a,b)=>`<div class="ec-cap" style="animation:eA-fade .2s ${a?a+140:0}ms both${b?`,eA-gone .12s ${b}ms forwards`:''}">${t}</div>`;
+const sparks=(x,y,d)=>[[-12,30],[14,44],[2,-6]].map(([dx,dy],i)=>A('✨',x+dx,y+dy,18,`eA-spark .7s ${d+120+i*110}ms both`)).join('');
+function finale(ic,kind,x=50,y=34,d=1300){return A(ic,x,y,46,`eA-pop .45s ${d}ms both`,kind==='bad'?`eA-shake .18s ${d+450}ms 3`:'')+(kind==='good'?sparks(x,y,d):kind==='bad'?A('💢',x+9,y+40,18,`eA-pop .3s ${d+400}ms both`):'')}
+const PLACE={couch:'🛋️',library:'📚',mailbox:'📬',park:'🌳',attic:'🏚️',laundry:'🧺','bus stop':'🚏',dumpster:'🗑️',car:'🚗',pocket:'👖',fountain:'⛲',museum:'🏛️',sewer:'🕳️','haunted house':'👻'};
+function sceneHTML(r){const{story:k,ic,kind,title,text}=r;const bad=kind==='bad',plain=text.replace(/<[^>]+>/g,'');let h='',bg='';
+  if(k==='beg'){const who=title.replace(' felt generous','');
+    h=A('🧍',20,28,50)+A('🤲',29,40,22,'','eA-hop .5s 0s 3')+A('🚶',68,28,50,`eA-in .9s 0ms both${bad?',eA-gone .05s 1250ms forwards':''}`,'','--fx:45cqw')+cap('You hold out your hands…',0,750)+cap(`${who} walks by…`,800,1350);
+    h+=bad?A('💬',72,84,30,'eA-pop .3s 1250ms both')+A('🙅',68,28,50,'eA-pop .3s 1250ms both')+cap(plain,1400):[0,1,2,3].map(i=>A('🪙',27,60,22,`eA-fly .55s ${1150+i*130}ms both`,'','--fx:40cqw;--fy:0px')).join('')+cap('Coins!',1400)+sparks(26,52,1500)}
+  else if(k==='search'){const p=title.replace('You searched the ','');
+    h=A(PLACE[p]||'📦',50,26,64,'eA-fade .3s both')+A('🔎',50,62,30,'eA-sweep 1.1s 200ms both')+cap(`Searching the ${p}…`,0,1250)+finale(bad?ic:'💰',kind,62,84);}
+  else if(k==='fish'){bg='<div class="ec-water"></div>';const got=!(bad&&ic==='🎣');
+    h=A('🧍',14,28,50)+A('🎣',24,48,34,'','eA-chop .4s 0ms')+A('🔴',66,28,14,'eA-drop .4s 350ms both','eA-bob .5s 800ms 4')+cap('Casting your line…',0,700)+cap('Waiting for a bite…',750,1250)+A('❗',66,56,26,'eA-pop .25s 1050ms both')+A('💦',66,30,30,'eA-pop .3s 1250ms both,eA-gone .3s 1650ms forwards')+(got?A(ic,64,30,44,'eA-arc .7s 1300ms both')+(kind==='good'?sparks(60,60,1500):''):A('🐟',66,10,30,'eA-swim .9s 1300ms both')+cap('It got away!',1400))}
+  else if(k==='hunt'){const got=!(bad&&ic==='🏹');
+    h=A('🌳',72,24,66)+A('🌿',86,24,40,'','eA-shake .2s 900ms 3')+A('🧍',12,28,50,ic==='🐻'?'eA-run2 .7s 1500ms forwards':'')+A('🏹',22,40,32,ic==='🐻'?'eA-gone .1s 1500ms forwards':'')+A('➶',24,52,30,'eA-arrow .5s 450ms both','','--tx:48cqw')+cap('Aiming…',0,500)+cap('Fire!',500,1200)+(got?(ic==='🐻'?A('🐻',80,28,50,'eA-in .6s 1200ms both','','--fx:20cqw')+cap('RUN!',1300):A(ic,80,28,44,'eA-rise .5s 1250ms both')+(kind==='good'?sparks(80,40,1400):'')):A('💨',84,40,34,'eA-pop .3s 1200ms both')+cap('Missed!',1300))}
+  else if(k==='dig'){bg='<div class="ec-ground dirt"></div>';
+    h=A('🧍',26,40,50)+A('⛏️',38,48,34,'','eA-chop .35s 100ms 3')+[0,1,2,3,4].map(i=>A('🟫',44,44,12,`eA-float .7s ${200+i*170}ms both`,'',`--dx:${(i%2?1:-1)*(10+i*6)}px`)).join('')+cap('Digging…',0,1200)+(bad?finale('🪨','bad',52,34):A(ic,54,34,44,'eA-rise .6s 1250ms both')+(kind==='good'?sparks(54,44,1450):''))}
+  else if(k==='crime'){const caught=ic==='🚓',died=ic==='💀';    const ok=!caught&&!died;h=A('🏪',76,24,64)+A('🦹',14,28,48,'eA-walk 1.1s 0ms both'+(ok?',eA-run .6s 1500ms forwards':''),'eA-hop .28s 0ms 4','--tx:42cqw;--tx2:-20cqw')+cap(title.replace(/^You (chose|tried) to /,'Time to ')+'…',0,1200);
+    h+=caught?`<div class="ec-siren" style="animation-delay:1100ms"></div>`+A('🚓',80,26,48,'eA-in .5s 1100ms both','','--fx:40cqw')+cap('Busted!',1300):died?finale('💥','bad',58,40):A('💰',60,60,30,'eA-pop .3s 1150ms both,eA-run .6s 1500ms forwards','eA-hop .3s 1450ms 2','--tx:0px;--tx2:-66cqw')+cap('Clean getaway!',1350)}
+  else if(k==='post'){const boom=ic==='💥',n=boom?0:bad?2:kind==='good'?14:7;
+    h=A('💻',50,28,58,'','eA-hop .25s 100ms 3')+cap('Posting…',0,500)+cap(boom?'Uh oh…':'Likes rolling in…',550)+Array.from({length:n},(_,i)=>A(['❤️','👍','😂','🔥'][i%4],34+((i*37)%34),60,20,`eA-float 1s ${500+i*90}ms both`,'',`--dx:${(i%3-1)*14}px`)).join('')+(boom?finale('💥','bad',50,40,1100):kind==='good'?finale('🚀','good',72,60,1500):'')}
+  else if(k==='work'){const j=S.job!=null?JOBS[S.job]:['Job','💼'];
+    h=A('🏢',72,24,70)+A('🧍',10,28,46,'eA-walk .9s 0ms both,eA-gone .2s 900ms forwards','eA-hop .3s 0s 3','--tx:50cqw')+A('⏰',72,92,26,'eA-pop .3s 950ms both','eA-shake .15s 1250ms 3')+cap(`Clocking in as ${j[0]}…`,0,1000)+cap('Working hard…',1000,1500)+A('🧍',60,28,46,'eA-fade .2s 1500ms both')+finale(bad?'😮‍💨':'💵',kind,48,50,1600)}
+  else if(k==='highlow'){const m=plain.match(/number was (\d+)/),n=m?m[1]:'?';
+    h=`<div class="ec-card2" style="animation:eA-flipout .3s 800ms both"><i class="t">?</i></div><div class="ec-card2" style="animation:eA-flipin .3s 1100ms both"><i class="t">${n}</i></div>`+cap('Drawing the secret number…',0,1200)+(kind==='good'?sparks(50,40,1300):A('💢',60,90,20,'eA-pop .3s 1400ms both'))}
+  else if(k==='daily'||k==='weekly'){h=A(k==='weekly'?'🎁':'📦',50,28,64,'eA-gone .1s 1150ms forwards','eA-shake .2s 200ms 4')+cap(k==='weekly'?'Your weekly box is here…':'Your daily box is here…',0,1150)+A('🎉',36,50,30,'eA-pop .4s 1200ms both')+A('🎊',64,50,30,'eA-pop .4s 1250ms both')+finale('💰','good',50,34,1200)}
+  else if(k==='rob'){const tgt=title.replace(/^You robbed | had a padlock$| caught you$/g,'');
+    const ok=ic==='🦝';h=A('🏠',76,24,66)+A('🦝',12,28,44,'eA-walk 1s 0ms both'+(ok?',eA-run .6s 1500ms forwards':''),'eA-hop .25s 0s 4','--tx:44cqw;--tx2:-20cqw')+cap(`Sneaking up on ${tgt}…`,0,1200);
+    h+=ic==='🔒'?finale('🔒','bad',66,60):ic==='🚓'?`<div class="ec-siren" style="animation-delay:1100ms"></div>`+A('🚓',84,26,44,'eA-in .5s 1100ms both','','--fx:30cqw')+cap('Caught!',1300):A('💰',56,60,30,'eA-pop .3s 1150ms both,eA-run .6s 1500ms forwards','eA-hop .3s 1450ms 2','--tx:0px;--tx2:-64cqw')+cap('Got it!',1350)}
+  return `<div class="ec-scene" data-skip title="Tap to skip">${bg||'<div class="ec-ground"></div>'}${h}</div>`}
+function mountScene(){const ph=root.querySelector('[data-scene]');if(!ph)return;const r=res;
+  if(!sceneEl||sceneEl._r!==r){sceneEl=document.createElement('div');sceneEl.innerHTML=sceneHTML(r);sceneEl=sceneEl.firstChild;sceneEl._r=r;clearTimeout(sceneT);sceneT=setTimeout(()=>endScene(r),SDUR)}
+  ph.replaceWith(sceneEl)}
+root.addEventListener('click',e=>{if(e.target.closest('[data-skip]')&&res&&!res.done){clearTimeout(sceneT);endScene(res)}});
+function endScene(r){r.done=1;if(sceneEl&&sceneEl._r===r)sceneEl=null;if(res===r)render()}
+
+function act(k){curAct=k;try{return act0(k)}finally{curAct=null}}
+function act0(k){
   if(k==='daily'){const now=Date.now();if(now-S.daily<20*3600e3)return note('Daily is ready in '+hm(S.daily+20*3600e3-now));S.dstreak=now-S.daily<48*3600e3?S.dstreak+1:1;S.daily=now;
     const n=gain(1500+Math.min(30,S.dstreak)*150);xp(40);if(S.dstreak%7===0)add('banknote');return say('📅','Daily reward',`You got ${B}${fmt(n)}. Streak: ${S.dstreak} day${S.dstreak>1?'s':''}${S.dstreak%7===0?' · bonus 🧾 Bank Note!':''}`,'good')}
   if(k==='weekly'){const now=Date.now();if(now-S.weekly<7*24*3600e3)return note('Weekly is ready in '+hm(S.weekly+7*24*3600e3-now));S.weekly=now;const n=gain(12000);xp(150);add('scratch',3);return say('🗓️','Weekly reward',`You got ${B}${fmt(n)} and 🎟️×3 scratch cards!`,'good')}
@@ -156,7 +226,8 @@ function act(k){
 const shuffle=a=>a.map(x=>[rnd(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const hm=ms=>{const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m'};
 let pend=null;
-function choose(ic,q,opts,cb){pend=cb;modal(`<div class="ec-game"><div style="font-size:44px">${ic}</div><h2 style="margin:6px 0">${q}</h2><div class="ec-choice">${opts.map(o=>Array.isArray(o)?o:[o,'❔']).map(([v,i])=>`<button data-ecc="${v}"><span class="ic">${i}</span>${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>`,true)}
+function choose(ic,q,opts,cb){const k=curAct;pend=v=>{curAct=k;try{cb(v)}finally{curAct=null}};modal(`<div class="ec-game"><div style="font-size:44px">${ic}</div><h2 style="margin:6px 0">${q}</h2><div class="ec-choice">${opts.map(o=>Array.isArray(o)?o:[o,'❔']).map(([v,i])=>`<button data-ecc="${v}"><span class="ic">${i}</span>${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div><button class="big ghost" data-ecx style="margin-top:14px">Never mind</button></div>`,true)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-ecx]')){pend=null;try{closeModal()}catch(x){}snd('tap');return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ecc]');if(b&&pend){const f=pend;pend=null;try{closeModal()}catch(x){}snd('tap');f(b.dataset.ecc)}});
 
 /* ---------- work minigames ---------- */
@@ -171,7 +242,7 @@ function workShift(){const j=JOBS[S.job],kind=pick(['scramble','type','memory','
     setTimeout(()=>{const m=document.querySelector('[data-mem]');if(!m)return;m.textContent='❔ ❔ ❔ ❔';document.querySelector('[data-memopts]').innerHTML=`<div class="ec-choice" style="grid-template-columns:repeat(4,1fr)">${shuffle(E).map(x=>`<button data-mem2="${x}" style="font-size:28px">${x}</button>`).join('')}</div>`},2600);return}
   wg={kind,ans,t0:Date.now(),limit};modal(`<div class="ec-game"><h2 style="margin:0">${j[1]} ${j[0]} shift</h2>${html}<div class="ec-timer"><i data-wt style="width:100%"></i></div><button class="ec-btn g" data-wsub style="width:100%;padding:13px">Submit</button></div>`,true);
   setTimeout(()=>{const i=document.querySelector('[data-wa]');if(i)i.focus();const t=document.querySelector('[data-wt]');if(t){t.style.transitionDuration=limit+'ms';requestAnimationFrame(()=>t.style.width='0%')}},50)}
-function workDone(ok){const j=JOBS[S.job];setCd('work');S.shifts++;wg=null;try{closeModal()}catch(x){}const pay=gain(ok?j[3]+ri(0,j[3]*.2):Math.round(j[3]*.25));xp(ok?14:4);
+function workDone(ok){curAct='work';const j=JOBS[S.job];setCd('work');S.shifts++;wg=null;try{closeModal()}catch(x){}const pay=gain(ok?j[3]+ri(0,j[3]*.2):Math.round(j[3]*.25));xp(ok?14:4);
   say(j[1],ok?`Great shift as ${j[0]}`:`Sloppy shift as ${j[0]}`,`${ok?'Your boss is impressed.':'Your boss sighs.'} You earned ${B}${fmt(pay)}.`,ok?'good':'bad')}
 document.addEventListener('click',e=>{if(!wg)return;if(e.target.closest('[data-wsub]')){const v=(document.querySelector('[data-wa]')?.value||'').trim().toLowerCase().replace(/\s+/g,' ');workDone(v===wg.ans&&Date.now()-wg.t0<=wg.limit+400)}
   const m=e.target.closest('[data-mem2]');if(m&&wg.kind==='memory'){wg.got.push(m.dataset.mem2);m.disabled=true;m.style.opacity=.4;document.querySelector('[data-mem]').textContent=wg.got.join(' ')+' ❔'.repeat(4-wg.got.length);
@@ -226,12 +297,12 @@ function topHTML(){const p=Math.min(100,S.xp/needXp(S.lvl)*100),bon=[lucky()?'Lu
   <div class="ec-money"><div class="money" title="Wallet">${B}${fmt(S.wallet)}</div><div class="money" title="Bank"><small>Bank</small>${fmt(S.bank)}</div></div></div>
   <div class="ec-lv"><b>Lv ${S.lvl}</b><div class="ec-xp" title="${fmt(S.xp)}/${fmt(needXp(S.lvl))} XP"><i style="width:${p}%"></i></div><span>${bon?bon+' · ':''}Worth ${fmt(net())}</span></div>
   <div class="ec-tabs" role="tablist">${[['play','Earn'],['jobs','Jobs'],['shop','Shop'],['inv','Inventory'],['bank','Bank'],['craft','Craft'],['pets','Pets'],['stocks','Stocks'],['rob','Rob'],['lb','Leaderboard'],['prof','Profile']].map(([k,n])=>`<button data-ectab="${k}" role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`}
-const resHTML=()=>res?`<div class="ec-res ${res.kind||''}"><div class="ec-big">${res.ic}</div><div><b>${res.title}</b><p>${res.text}</p></div></div>`:'';
+const resHTML=()=>res&&res.story&&!res.done?'<div data-scene></div>':res?`<div class="ec-res ${res.kind||''}"><div class="ec-big">${res.ic}</div><div><b>${res.title}</b><p>${res.text}</p></div></div>`:'';
 function bodyHTML(){
   if(tab==='play')return resHTML()+`<div class="ec-acts">${ACTS.map(([k,n,ic,a,b])=>{const c=k==='daily'?Math.max(0,S.daily+20*3600e3-Date.now()):k==='weekly'?Math.max(0,S.weekly+7*24*3600e3-Date.now()):cdLeft(k)*1000;
       const need={fish:'rod',hunt:'bow',dig:'shovel',post:'laptop'}[k];const sub=need&&!has(need)?`Needs ${IT[need].ic}`:k==='work'?(S.job!=null?JOBS[S.job][0]:'Pick a job'):k==='daily'?`Streak ${S.dstreak}`:k==='weekly'?'Big reward':`${CD[k]}s cooldown`;
       return `<button class="ec-act${c?' wait':''}" data-eca="${k}"><i class="t" aria-hidden="true">${{highlow:'HL',daily:'DY',weekly:'WK'}[k]||n[0]}</i><div><b>${n}</b>${c?`<small>Ready in <span class="cd" data-cdk="${k}">${k==='daily'||k==='weekly'?hm(c):Math.ceil(c/1000)+'s'}</span></small>`:`<small>${sub}</small>`}</div></button>`}).join('')}</div>
-    <div class="ec-h">Activity</div><div class="ec-log">${S.log.slice(0,15).map(l=>`<div>${l}</div>`).join('')||'<div>Tap an action to start earning Wordbucks!</div>'}</div>`;
+    <div class="ec-h">Activity</div><div class="ec-log">${S.log.slice(res&&res.story&&!res.done?1:0,15).map(l=>`<div>${l}</div>`).join('')||'<div>Tap an action to start earning Wordbucks!</div>'}</div>`;
   if(tab==='jobs')return `<div class="ec-list">${JOBS.map(([n,ic,lv,pay],i)=>`<div class="ec-row"><span class="ic">${ic}</span><div class="tx"><b>${n}</b><small>Level ${lv}+ · ${B}${fmt(pay)} per shift</small></div>${S.job===i?'<span class="ec-btn g">Your job</span>':`<button class="ec-btn" data-ecjob="${i}" ${S.lvl<lv?'disabled':''}>${S.lvl<lv?'Level '+lv:'Apply'}</button>`}</div>`).join('')}</div>
     <p style="font-size:13px;opacity:.7">Each shift is a quick mini-game: unscramble, type, memory or maths. Do it right for full pay. Shifts worked: ${S.shifts}.${S.job!=null?' <button class="ec-btn n" data-ecquit>Quit job</button>':''}</p>`;
   if(tab==='shop')return `<div class="ec-list">${Object.entries(IT).filter(([,x])=>x.p).map(([k,x])=>`<div class="ec-row"><span class="ic">${x.ic}</span><div class="tx"><b>${x.n} ${S.inv[k]?`<span style="opacity:.6;font-size:12px">(own ${S.inv[k]})</span>`:''}</b><small>${x.d}</small></div><button class="ec-btn" data-ecbuy="${k}" ${S.wallet<x.p?'disabled':''}>${B}${fmt(x.p)}</button></div>`).join('')}</div>`;
@@ -259,7 +330,7 @@ function bodyHTML(){
     <p style="text-align:center;margin-top:16px"><button class="ec-btn r" data-ecreset>Start over</button></p><p style="font-size:12px;opacity:.55;text-align:center">Wordbucks are play money for this game only.</p>`;
   return ''}
 function render(){if(!root.classList.contains('on'))return;const sc=root.querySelector('.ec-body')?.scrollTop||0;
-  root.innerHTML=`<div class="ec-wrap">${topHTML()}<div class="ec-body">${bodyHTML()}</div></div>`;root.querySelector('.ec-body').scrollTop=sc;
+  root.innerHTML=`<div class="ec-wrap">${topHTML()}<div class="ec-body">${bodyHTML()}</div></div>`;root.querySelector('.ec-body').scrollTop=sc;mountScene();
   root.querySelectorAll('[data-ecchart]').forEach(c=>chart(c,c.dataset.ecchart))}
 function lightTick(){if(!root.classList.contains('on'))return;tick++;S.seen=Date.now();
   if(tab==='play'){let need=false;root.querySelectorAll('[data-cdk]').forEach(el=>{const k=el.dataset.cdk;if(k==='daily'||k==='weekly')return;const c=cdLeft(k);if(c)el.textContent=c+'s';else need=true});if(need)render()}
@@ -287,7 +358,7 @@ root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)retur
   if('ecrename' in d){const n=prompt('New name for your pet?',S.pet.name);if(n){S.pet.name=n.slice(0,20);save();render()}return}
   if(d.ecstk){const tk=d.ecstk,p=last(tk);let n=d.n==='-all'?-(S.stk[tk]||0):+d.n;if(n>0){if(S.wallet<p*n)return note('Not enough in your wallet');S.wallet-=Math.round(p*n);S.stk[tk]=(S.stk[tk]||0)+n}
     else{n=Math.min(-n,S.stk[tk]||0);if(!n)return;S.wallet+=Math.round(p*n);S.stk[tk]-=n}snd('coin');save();checkAch();render();return}
-  if(d.ecrob){if(cdLeft('rob')||S.wallet<1000)return;const b=S.bots.find(x=>x.n===d.ecrob);setCd('rob');
+  if(d.ecrob){if(cdLeft('rob')||S.wallet<1000)return;curAct='rob';const b=S.bots.find(x=>x.n===d.ecrob);setCd('rob');
     if(b.pad&&chance(.8)){b.pad=false;say('🔒',`${b.n} had a padlock`,'You fumbled with it and ran off empty-handed.','bad');return}
     if(chance(lucky()?.55:.42)){const n=Math.round(b.w*.2*(.1+rnd()*.4));b.w-=n;b.pad=chance(.3);S.stats.robs++;gain(n);xp(10);say('🦝',`You robbed ${b.n}`,`You stole ${B}${fmt(n)}!`,'good')}
     else{const f=Math.round(S.wallet*.15);S.wallet-=f;b.w+=f;xp(2);say('🚓',`${b.n} caught you`,`You paid them ${B}${fmt(f)}.`,'bad')}return}

@@ -340,7 +340,7 @@ function faucetUI(){const wait=st.claim+FAU_MS-Date.now();const list=((window.WO
   const w=pick(list);let s=w;for(let k=0;k<20&&s===w;k++)s=w.split('').sort(()=>rnd()-.5).join('');fau=w;
   return `<div class="sn-faucet"><h2 style="margin:0">Free WordTokens</h2>
    ${wait<=0?`<button class="big" data-claim style="width:100%">Claim ${TOK}500</button>`:`<div class="sn-lab">Next free 500 in ${Math.ceil(wait/60000)} min</div>`}
-   <div class="sn-lab" style="margin-top:8px">Or unscramble a word for ${TOK}100 (any time)</div><div class="scr">${s.toUpperCase().split('').map(c=>`<div class="t">${c}</div>`).join('')}</div><input data-ans maxlength="10" autocomplete="off" placeholder="Your answer"><button class="big alt" data-solve style="width:100%">Check</button>
+   <div class="sn-lab" style="margin-top:8px">Or unscramble a word for ${TOK}100 (any time)</div><div class="scr">${s.toUpperCase().split('').map(c=>`<div class="t">${c}</div>`).join('')}</div><input data-ans maxlength="10" autocomplete="off" placeholder="Your answer"><button class="big alt" data-solve style="width:100%">Check</button><button class="big ghost" data-fclose style="width:100%">Close</button>
    <p class="sn-note">WordTokens are play money. They can't be bought, sold or cashed out, and they don't affect your Word Rack coins.</p></div>`}
 
 /* ---------- screens ---------- */
@@ -359,8 +359,9 @@ root.addEventListener('click',e=>{
   const c=e.target.closest('.mode[data-g]');if(c){snd('tap');open(c.dataset.g);return}
   if(e.target.closest('[data-fau]')){snd('tap');modal(faucetUI(),true);return}});
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-fclose]')){snd('tap');try{closeModal()}catch(x){}return}
   if(e.target.closest('[data-claim]')){if(Date.now()<st.claim+FAU_MS)return;st.claim=Date.now();st.bal+=500;save();balUI();snd('coin');flash('+500');try{closeModal()}catch(x){}}
   if(e.target.closest('[data-solve]')){const i=document.querySelector('[data-ans]');if(!i)return;if(i.value.trim().toLowerCase()===fau){st.bal+=100;save();balUI();snd('coin');flash('+100');try{modal(faucetUI(),true)}catch(x){}}else{note('Not quite, try again');i.select()}}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-ans]'))document.querySelector('[data-solve]')?.click()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#sheet [data-fclose]')&&document.querySelector('#veil.on'))return closeModal();if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-ans]'))document.querySelector('[data-solve]')?.click()});
 return {open(){if(game&&G[game])open(game);else lobby()},_test:{st,G,KPAY:()=>null,slotEval,plinkoMults,WH,CASES,rnd}};
 })();
