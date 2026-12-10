@@ -17,8 +17,8 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 75% at 50% 30%,var(--hi) 0%,var(--bg) 48%,var(--bg2) 100%);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background .3s}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:calc(var(--pat)*.6);background-image:var(--patimg,linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%));background-size:var(--patsz,34px 34px);background-position:var(--patpos,0 0,17px 17px)}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;background:var(--specks),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(140% 100% at 50% 40%,transparent 50%,rgba(5,5,20,.4));background-size:100% 100%,160px 160px,100% 100%;z-index:0}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;will-change:transform;opacity:calc(var(--pat)*.6);background-image:var(--patimg,linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%));background-size:var(--patsz,34px 34px);background-position:var(--patpos,0 0,17px 17px)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;will-change:transform;background:var(--specks),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(140% 100% at 50% 40%,transparent 50%,rgba(5,5,20,.4));background-size:100% 100%,160px 160px,100% 100%;z-index:0}
 .screen{z-index:1}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 button:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
@@ -1998,6 +1998,15 @@ const me=(cls)=>avatarSVG(prof.av,prof.eq,cls);
 /* ---------- sound ---------- */
 let ac;
 // one volume for everything: every audio context sends its sound through a shared volume knob
+// ---------- smooth frames: every game canvas shares one pixel budget ----------
+// Retina screens at 2x turn a full-window canvas into ~5 million pixels a frame; cap the total and,
+// if a game still runs under ~50 fps, lower the budget a step (it stays lowered for this visit).
+const GFX={budget:2.4e6,min:.9e6,ts:[],last:0,
+  dpr(w,h){const base=Math.min(2,devicePixelRatio||1);return Math.max(1,Math.min(base,Math.sqrt(this.budget/Math.max(1,w*h))))},
+  frame(now){if(document.hidden){this.ts.length=0;return}if(this.last){const d=now-this.last;if(d<250)this.ts.push(d)}this.last=now;
+    if(this.ts.length>=90){const a=this.ts.slice().sort((x,y)=>x-y),med=a[45];this.ts.length=0;
+      if(med>20&&this.budget>this.min){this.budget=Math.max(this.min,this.budget*.65);dispatchEvent(new Event('resize'))}}}};
+window.GFX=GFX;
 const VOLS=[];const vol=()=>settings.vol??1;
 {const AC=window.AudioContext||window.webkitAudioContext;if(AC){const Wr=function(...a){const c=new AC(...a),g=c.createGain();g.gain.value=vol()**2;g.connect(c.destination);
     try{Object.defineProperty(c,'destination',{get:()=>g,configurable:true})}catch(e){}VOLS.push([c,g]);return c};Wr.prototype=AC.prototype;window.AudioContext=Wr;if(window.webkitAudioContext)window.webkitAudioContext=Wr}}
@@ -2516,7 +2525,11 @@ function fillSlots(r){const size=rackSize(L('rack'));while(r.length<size)r.push(
   for(let i=0;i<r.length;i++)if(!r[i]){const v=r.filter(t=>t&&VOW.includes(t.c)).length;r[i]={c:pickC(v<want?VF:CF,r),g:Math.random()*100<goldCh(L('gold'))}}return r}
 const countOf=r=>{const c={};r.forEach(t=>c[t.c]=(c[t.c]||0)+1);return c};
 const fits=(w,cnt)=>{const u={};for(const ch of w){u[ch]=(u[ch]||0)+1;if(u[ch]>(cnt[ch]||0))return false}return true};
-function findWords(r,limit){const cnt=countOf(r),out=[];for(const w of DLIST){if(w.length<=r.length&&fits(w,cnt)){out.push(w);if(limit&&out.length>=limit)break}}return out}
+// a full dictionary scan is ~10ms; the rack rarely changes between calls, so remember recent answers
+const FWC=new Map();
+function findWords(r,limit){const key=r.map(x=>x&&x.c!=null?x.c:x).join('')+'|'+(limit||0);const hit=FWC.get(key);if(hit)return hit.slice();
+  const cnt=countOf(r),out=[];for(const w of DLIST){if(w.length<=r.length&&fits(w,cnt)){out.push(w);if(limit&&out.length>=limit)break}}
+  if(FWC.size>60)FWC.delete(FWC.keys().next().value);FWC.set(key,out);return out.slice()}
 function newRack(keep){let r;for(let k=0;k<12;k++){r=fillSlots(keep?keep.slice():[]);if(findWords(r,4).length>=4)return r;keep=null}return r}
 function ensureRack(){if(!S.rack||S.rack.length!==rackSize(L('rack'))){const k=(S.rack||[]).slice(0,rackSize(L('rack')));S.rack=newRack(k.length?k:null)}}
 
@@ -2860,7 +2873,7 @@ function fromEditor(L){const objs=[],secs=[],trig=[];let mode='cube',speed=1;
 /* ---------- DOM ---------- */
 const cv=$('#dCanvas'),cx=cv.getContext('2d'),menu=$('#dMenu'),hud=$('#dHud'),edUI=$('#dEdit');
 let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}
+function resize(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;DPR=GFX.dpr(W,H);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
 addEventListener('resize',()=>{if(cur||ED.on){resize();if(ED.on)edDraw()}});
 let world=0,practice=false,tab='w';
 const totalStars=()=>Object.entries(D.lv).reduce((a,[k,v])=>a+(/^\d+-\d+$/.test(k)?(v.st||[]).filter(Boolean).length:0),0);
@@ -3112,7 +3125,7 @@ function win(){P.won=true;if(SIM)return;music.stop();sfx.level();const lv=cur.lv
 function burst(x,y,col,n,big){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(big?6:3)+Math.random()*(big?10:5);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col,sz:big?.35:.2})}}
 
 /* ---------- loop & render ---------- */
-function loop(now){if(!cur)return;raf=requestAnimationFrame(loop);
+function loop(now){if(!cur)return;raf=requestAnimationFrame(loop);GFX.frame(now);
   let dt=Math.min(.1,(now-last)/1000);last=now;if(paused)return;
   acc+=dt;while(acc>=DT){step();acc-=DT}
   if(P.mode==='wave'&&!P.dead){waveTr.push({x:P.x+.5,y:P.y+(P.z||1)/2});while(waveTr.length&&waveTr[0].x<P.x-14)waveTr.shift()}else if(waveTr.length&&!P.dead)waveTr=[];
@@ -3543,11 +3556,17 @@ const music=(()=>{let tmr=null,nextT=0,stepN=0,bpm=120,song=null,a=null,out=null
   const levelOut=(x,buf)=>{const g=x.createGain();g.gain.value=loud(buf)*.8;const lim=x.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=1;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;
     g.connect(lim);lim.connect(x.destination);g.__lim=lim;return g};
   let srcN=null,srcG=null,tok=0,noTrack=false;const tbufs={};
-  const trackBuf=(id,x)=>id.startsWith('u:')?SONGS.buffer(id,x).then(b=>b||SCL.down(id).then(bl=>bl?SONGS.put(id,bl).then(()=>SONGS.buffer(id,x)):null)):tbufs[id]||(tbufs[id]=fetch('music/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>x.decodeAudioData(ab)).catch(()=>{delete tbufs[id];return null}));
+  const trackBuf=(id,x)=>id.startsWith('u:')?SONGS.buffer(id,x).then(b=>b||SCL.down(id).then(bl=>bl?SONGS.put(id,bl).then(()=>SONGS.buffer(id,x)):null)):tbufs[id]||(tbufs[id]=fetch('music/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>x.decodeAudioData(ab)).catch(e=>{delete tbufs[id];trackWhy=(e===0?'download refused':(e&&e.name)||String(e));return null}));
+  // backup: stream the file through a plain audio element (no full download + decode)
+  let trackWhy='',elM=null,toldWhy=false;
+  const elPlay=(id,x,off)=>{const a=new Audio('music/'+id+'.mp3');a.loop=true;a.preload='auto';const n=x.createMediaElementSource(a),g=x.createGain();g.gain.value=.55;n.connect(g);g.connect(x.destination);
+    return new Promise((ok,no)=>{a.addEventListener('error',()=>no(new Error('audio element: '+((a.error&&a.error.code)||'?'))),{once:true});a.addEventListener('loadedmetadata',()=>{try{a.currentTime=(off||0)%(a.duration||1e9)}catch(e){}},{once:true});
+      a.play().then(()=>ok({a,n,g}),no)})};
   return {start(b,seed,off,sty0){this.stop();if(!settings.sound)return;const x=A();if(!x)return;if(x.state==='suspended')x.resume();
       const L=!sty0&&cur&&cur.info.my!=null?MY.list[cur.info.my]:null;
       const tk=!sty0&&!(L&&L.song)&&!noTrack?trackFor(cur):null;
-      if(tk){const my=++tok,t0=x.currentTime;trackBuf(tk,x).then(buf=>{if(my!==tok||!cur)return;if(!buf){noTrack=true;tmr=null;this.start(b,seed,(off||0)+x.currentTime-t0);noTrack=false;return}
+      if(tk){const my=++tok,t0=x.currentTime;trackBuf(tk,x).then(buf=>{if(my!==tok||!cur)return;if(!buf){const why=trackWhy;elPlay(tk,x,(off||0)+x.currentTime-t0).then(m=>{if(my!==tok||!cur){m.a.pause();m.n.disconnect();m.g.disconnect();return}elM=m;tmr=-1})
+          .catch(e=>{if(my!==tok||!cur)return;if(!toldWhy){toldWhy=true;try{toast('Song couldn’t load ('+why+' / '+((e&&e.message)||e)+') — playing the built-in beat')}catch(_){}}noTrack=true;tmr=null;this.start(b,seed,(off||0)+x.currentTime-t0);noTrack=false});return}
         srcG=levelOut(x,buf);srcN=x.createBufferSource();srcN.buffer=buf;srcN.loop=true;srcN.connect(srcG);
         srcN.start(0,((off||0)+x.currentTime-t0)%buf.duration);tmr=-1});tmr=-1;return}
       if(L&&L.song){const my=++tok,t0=x.currentTime;SONGS.buffer(L.id,x).then(buf=>{if(my!==tok||!cur)return;if(!buf){L.song=null;saveMY();return}
@@ -3560,7 +3579,7 @@ const music=(()=>{let tmr=null,nextT=0,stepN=0,bpm=120,song=null,a=null,out=null
       const cv=x.createConvolver();cv.buffer=ir();verb=x.createGain();verb.gain.value=.22;verb.connect(cv);cv.connect(out);
       const d=x.createDelay(1);d.delayTime.value=60/bpm*.75;const fb=x.createGain();fb.gain.value=.3;const dg=x.createGain();dg.gain.value=.25;dly=x.createGain();dly.connect(d);d.connect(fb);fb.connect(d);d.connect(dg);dg.connect(out);dly.connect(out);
       nextT=x.currentTime+.06;stepN=0;tmr=setInterval(sched,25);sched()},
-    stop(){tok++;if(srcN){try{srcN.stop()}catch(e){}srcN.disconnect();if(srcG.__lim)srcG.__lim.disconnect();srcG.disconnect();srcN=srcG=null}if(tmr){if(tmr!==-1)clearInterval(tmr);tmr=null}if(master){try{const m=master;m.gain.setTargetAtTime(0,A().currentTime,.04);setTimeout(()=>m.disconnect(),400)}catch(e){}master=null}},
+    stop(){tok++;if(elM){try{elM.a.pause();elM.n.disconnect();elM.g.disconnect()}catch(e){}elM=null}if(srcN){try{srcN.stop()}catch(e){}srcN.disconnect();if(srcG.__lim)srcG.__lim.disconnect();srcG.disconnect();srcN=srcG=null}if(tmr){if(tmr!==-1)clearInterval(tmr);tmr=null}if(master){try{const m=master;m.gain.setTargetAtTime(0,A().currentTime,.04);setTimeout(()=>m.disconnect(),400)}catch(e){}master=null}},
     unlock(){const x=A();if(x&&x.state==='suspended')x.resume();if(!tmr&&cur&&!P.dead&&!P.won&&settings.sound)this.start(cur.info.w.bpm,cur.info.seed||1,P.t)}};
 })();
 
@@ -3940,7 +3959,7 @@ const newP=(x,y)=>({x,y,vx:0,vy:0,onG:false,coy:0,buf:0,dj:0,cut:0,lock:0,wall:0
 
 /* ---------- DOM ---------- */
 const cv=$('#pCanvas'),cx=cv.getContext('2d'),menu=$('#pMenu'),hud=$('#pHud'),play=$('#pPlay');
-let W=0,H=0,DPR=1;const resize=()=>{DPR=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR};
+let W=0,H=0,DPR=1;const resize=()=>{const r=cv.getBoundingClientRect();W=r.width;H=r.height;DPR=GFX.dpr(W,H);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)};
 addEventListener('resize',()=>{if(G1)resize()});
 let world=0;
 const totalStars=()=>Object.values(D.lv).reduce((a,v)=>a+(v.st||[]).filter(Boolean).length,0);
@@ -4026,7 +4045,7 @@ function update(g,dt){const P=g.P,L=g.L;g.t+=dt;platsAt(L,g.t);
   if(g.endless){const E=g.endless;if(L.cols.length<P.x+50){E.need=L.cols.length+60;buildEndlessMore(E)}
     E.words.forEach(w=>{if(!w.done&&!w.miss&&L.objs.some(o=>o.t==='L'&&o.wid===w.id&&!o.gone&&o.x<P.x-30)){w.miss=1;say(g,'Missed '+w.w.toUpperCase())}})}
   if(g.msgT>0)g.msgT-=dt}
-function loop(now){if(!G1)return;raf=requestAnimationFrame(loop);const g=G1;let dt=Math.min(.1,(now-last)/1000);last=now;if(paused||g.done){draw(g);return}
+function loop(now){if(!G1)return;raf=requestAnimationFrame(loop);GFX.frame(now);const g=G1;let dt=Math.min(.1,(now-last)/1000);last=now;if(paused||g.done){draw(g);return}
   acc+=dt;while(acc>=DT&&!g.done){update(g,DT);acc-=DT}
   parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=18*dt;p.life-=dt*1.8});parts=parts.filter(p=>p.life>0);if(g.shake>0)g.shake-=dt;
   draw(g);hudTick(g)}
@@ -4316,7 +4335,7 @@ function buildLayers(T,W,H,top,bot,dpr){const cam=makeCam(W,H,top,bot),mk=()=>{c
 /* ---------- DOM ---------- */
 const cv=$('#pnCanvas'),cx=cv.getContext('2d'),menu=$('#pnMenu'),play=$('#pnPlay');
 let W=0,H=0,DPR=1,LY=null;
-function resize(){if(!G)return;DPR=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;
+function resize(){if(!G)return;const r=cv.getBoundingClientRect();W=r.width;H=r.height;DPR=GFX.dpr(W,H);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   const top=$('#pnHud').offsetHeight+10;LY=buildLayers(G.T,W,H,top,8,DPR)}
 addEventListener('resize',()=>{if(G)resize()});
 
@@ -4448,7 +4467,7 @@ function update(dt){const T=G.T;G.t+=dt;if(G.msgT>0){G.msgT-=dt;if(G.msgT<=0)hud
   const n=Math.max(1,Math.round(dt/DT));const h=dt/n;
   for(let k=0;k<n;k++){stepFlippers(h);for(const b of G.balls.slice()){stepBall(b,h);if(b.y>41.2&&!b.ramp)drained(b)}if(G.balls.length>1)ballBall()}
   if(G.saveT>0&&G.state==='play'&&!G.balls.some(b=>b.inLane))G.saveT-=dt}
-function loop(now){if(!G)return;raf=requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();if(G&&!paused)hudTick()}
+function loop(now){if(!G)return;raf=requestAnimationFrame(loop);GFX.frame(now);let dt=Math.min(.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();if(G&&!paused)hudTick()}
 
 /* ---------- dynamic drawing ---------- */
 function lampOn(l){if(!G)return .2;const t=G.t;switch(l.kind){case 'word':return G.word[l.i]?1:(G.word.findIndex(v=>!v)===l.i?.5+.5*Math.sin(t*8):0);case 'bx':return G.bx>=l.i+2?1:0;
