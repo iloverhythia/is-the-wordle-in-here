@@ -283,6 +283,8 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 #dePal .degrp{width:100%;display:flex;gap:6px;flex-wrap:wrap}#dePal .degrp button{width:auto;min-width:52px;height:42px;padding:0 12px;flex-direction:row;font-size:15px}#dePal .degrp button.on{border-color:var(--card)}
 #dePal .degrp button.warn{color:#ff9aa8}.dehelp{width:100%;margin:6px 2px;font-weight:700;font-size:13px;opacity:.75}
 .desel{width:100%;display:flex;align-items:center;gap:8px;font-size:14px}.desel small{opacity:.7;font-weight:700}
+.deside{position:absolute;right:10px;top:calc(max(12px,env(safe-area-inset-top)) + 54px);display:flex;flex-direction:column;gap:6px}.deside button{width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;font:800 18px Archivo;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border:2px solid transparent}.deside button small{font-size:9px;opacity:.8}.deside button[aria-pressed=true]{border-color:var(--card);background:rgba(255,255,255,.2)}.deside button:disabled{opacity:.35}
+#dePal .decats{width:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#dePal .decats button{width:auto;height:32px;padding:0 12px;flex-direction:row;font-size:13px;flex:none;border-radius:999px}#dePal .decats button[aria-selected=true]{background:rgba(255,255,255,.22);border-color:var(--card)}
 #dePal i{display:block;width:18px;height:18px;border-radius:4px}#dePal span{opacity:.8;white-space:nowrap}
 .decol{width:100%;display:flex;gap:6px}.decol button{width:34px!important;height:34px!important;border-radius:50%!important}
 .dmine{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.dmine .row{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px}
@@ -497,7 +499,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 <section class="screen" id="dash">
   <div id="dMenu"></div>
   <div id="dPlay" style="display:none"><canvas id="dCanvas"></canvas>
-    <div id="dEdit" style="display:none"><div class="detop"><button class="back" id="deBack">‹ Back</button><input id="deName" maxlength="24" aria-label="Level name"><div class="debtns"><button class="icon" id="deUndo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="small" id="deH" style="min-width:0">↕ Heights</button><button class="small" id="deSong" style="min-width:0">♪ Song</button><input type="file" id="deFile" accept="audio/*" hidden><button class="small" id="deSave" style="min-width:0">Save</button><button class="small" id="deTest" style="min-width:0">Play</button></div></div>
+    <div id="dEdit" style="display:none"><div class="detop"><button class="back" id="deBack">‹ Back</button><input id="deName" maxlength="24" aria-label="Level name"><div class="debtns"><button class="icon" id="deUndo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="small" id="deH" style="min-width:0">↕ Heights</button><button class="small" id="deSong" style="min-width:0">♪ Song</button><input type="file" id="deFile" accept="audio/*" hidden><button class="small" id="deSave" style="min-width:0">Save</button><button class="small" id="deTest" style="min-width:0">Play</button></div></div><div class="deside"><button id="deRedo" aria-label="Redo">↷</button><button id="deZin" aria-label="Zoom in">＋</button><button id="deZout" aria-label="Zoom out">−</button><button id="deSwipe" aria-pressed="false" aria-label="Swipe to place">〰</button><button id="deHere" aria-label="Play from here">▶︎<small>here</small></button></div>
       <div class="dehint">Drag the empty grid to scroll · Build places · Edit selects, moves, rotates, copies and pastes · Delete removes</div><div id="dePal"></div></div>
     <div id="dHud" style="display:none"><div class="r"><button class="icon" id="dPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button class="icon" id="dRe" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg></button><button class="icon" id="dCP" aria-label="Place checkpoint (Z)" title="Place checkpoint (Z)" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 9-6 9-6-9z"/></svg></button><button class="icon" id="dCPx" aria-label="Remove checkpoint (X)" title="Remove checkpoint (X)" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l6 9-6 9-6-9z"/><path d="M4 4l16 16" stroke-linecap="round"/></svg></button><div class="dmid"><span id="dTitle"></span><div class="dbar"><i id="dBar"></i></div></div><div class="timer" id="dPct">0%</div></div><div id="dWord"></div></div>
   </div>
@@ -2075,8 +2077,12 @@ function playWorld(wi,li){const info=levelInfo(wi,li);
 /* ---------- game state ---------- */
 let waveTr=[],cur=null,P=null,raf=0,last=0,acc=0,paused=false,hold=false,pressT=-1,simT=0,parts=[],trail=[],shake=0,checkpoints=[],tint={c:null,a:0,to:null};
 const newP=()=>({x:0,y:0,vy:0,grav:1,mode:'cube',speed:BASE,onG:true,rot:0,sec:null,dead:false,won:false,maxX:0,boost:0,tintC:null,t:0,dash:0,z:1});
+// playtest from a point in the editor: begin there with the gravity and size the portals before it would give
+function startP(){const p=newP(),sx=cur&&cur.info.startX;if(!sx)return p;p.x=sx;p.maxX=sx;
+  for(const o of cur.lv.objs){if(o.x>=sx)break;if(o.t==='G')p.grav=o.g;else if(o.t==='Z')p.z=o.mini?.5:1;else if(o.t==='k')o.got=true}
+  if(p.grav===-1){const s=cur.lv.secs.find(s=>s.x0<=sx&&s.x1>sx);p.y=Math.max(0,((s&&s.ceil)||14)-(p.z||1))}return p}
 function startLevel(info){const lv=buildLevel(info.seed,info.diff,info.w,info.len);cur={info,lv,att:0};begin()}
-function startCustom(i,fromEd){const L=MY.list[i];if(!L.o.length){toast('This level is empty');return}cur={info:{id:'my',w:WORLDS[0],name:L.name,my:i,fromEd,seed:7},lv:fromEditor(L),att:0};begin()}
+function startCustom(i,fromEd,startX){const L=MY.list[i];if(!L.o.length){toast('This level is empty');return}cur={info:{id:'my',w:WORLDS[0],name:L.name,my:i,fromEd,seed:7,startX:startX>0?startX:null},lv:fromEditor(L),att:0};begin()}
 // endless gets harder the farther you go: easy at the start, everything by ~1500m, then past the hardest worlds
 const endDiff=x=>Math.min(14,1+Math.max(0,x)/160+Math.max(0,x-1500)/400);
 const mkEndless=()=>{const g=Gen(Date.now()%1e9,1,{modes:MODES,feat:F8,len:0,gems:0});g.x=8;g.build(120);g.objs.sort((a,b)=>a.x-b.x);return g};
@@ -2090,7 +2096,7 @@ const practiceRun=()=>practice&&!cur.endless;
 function restart(full){
   if(cur.endless&&full){const g=mkEndless();cur.gen=g;cur.lv.objs=g.objs;cur.lv.secs=g.secs}
   if(full)cur.manualCP=false;
-  if(full||!practiceRun()||!checkpoints.length){checkpoints=[];resetObjs(-1e9);cur.lv.objs.forEach(o=>{if(o.t==='g')o.got=false});P=newP()}
+  if(full||!practiceRun()||!checkpoints.length){checkpoints=[];resetObjs(-1e9);cur.lv.objs.forEach(o=>{if(o.t==='g')o.got=false});P=startP()}
   else{const c=checkpoints[checkpoints.length-1];P=Object.assign({},c.p);resetObjs(c.p.x)}
   cur.lv.gs={};cur.lv.cs={};if(cur.lv.dyn)cur.lv.dyn.forEach(b=>{b.used=false;b.used2=0;b.touch=0});applyGroups();
   tint={c:P.tintC,a:P.tintC?1:0};
@@ -2191,7 +2197,7 @@ function die(){if(SIM){P.dead=true;return}if(P.dead)return;P.dead=true;shake=.35
   else if(!cur.info.my&&cur.info.my!==0&&!practiceRun()){const id=cur.info.id,pc=Math.min(99,Math.floor(P.maxX/cur.lv.len*100));D.lv[id]=D.lv[id]||{};D.lv[id].best=Math.max(D.lv[id].best||0,pc);if(cur.info.daily)D.daily[today()]=Math.max(D.daily[today()]||0,pc)}
   saveD();setTimeout(()=>{if(cur&&P.dead&&!paused)restart(false)},650)}
 function win(){P.won=true;if(SIM)return;music.stop();sfx.level();const lv=cur.lv;
-  if(cur.info.my!=null){const L=MY.list[cur.info.my];if(L&&!practiceRun()){L.ok=true;saveMY()}
+  if(cur.info.my!=null){const L=MY.list[cur.info.my];if(L&&!practiceRun()&&!cur.info.startX){L.ok=true;saveMY()}
     modal(`<h2>Level complete!</h2><p>${esc(cur.info.name)} · ${cur.att} attempt${cur.att>1?'s':''}${practiceRun()?' (practice)':''}</p><button class="big" data-act="dAgain">Play again</button><button class="big ghost" data-act="dQuit">${cur.info.fromEd?'Back to editor':'Back'}</button>`,true);return}
   const gems=lv.objs.filter(o=>o.t==='g'),gemOk=gems.length&&gems.every(o=>o.got);
   if(practiceRun()){modal(`<h2>Practice complete!</h2><p>Now try it for real, from the start with no checkpoints, to earn ★.</p><button class="big" data-act="dAgain">Try it for real</button><button class="big ghost" data-act="dQuit">Level select</button>`,true);practice=false;return}
@@ -2377,8 +2383,10 @@ const SONGS=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{
     blob:id=>tx('readonly',s=>s.get(id)).catch(()=>null),
     buffer(id,actx){if(!bufs[id])bufs[id]=tx('readonly',s=>s.get(id)).then(b=>b?b.arrayBuffer():null).then(ab=>ab?actx.decodeAudioData(ab):null).catch(()=>{delete bufs[id];return null});return bufs[id]}}})();
 /* ---------- level editor ---------- */
-const ED={on:false,i:0,cam:-2,tool:'b',tab:'build',step:1,ms:[],clip:(()=>{try{return JSON.parse(localStorage.getItem('wr-dash-clip'))||null}catch(e){return null}})(),col:TINTS[0],undo:[],drag:null};
-function edOpen(i){readPal();ED.on=true;ED.i=i;ED.undo=[];show('dash');menu.style.display='none';hud.style.display='none';$('#dPlay').style.display='';edUI.style.display='';resize();
+const mkUndo=()=>{const a=[];a.push=function(...v){ED.redo=[];return Array.prototype.push.apply(this,v)};return a};
+const ECATS=[['blocks','Blocks',['b','sl','bb','fb','bv','xc','lk','r1','r2','r3','r4']],['hazards','Hazards',['s','sd','sm','sf','sv','w','wm','cm']],['jump','Pads & rings',['py','pp','pb','oy','op','or','ob','og','ok','od','ky']],['portals','Portals',['Gu','Gd','Zm','Zn','T','Te',...MODES.map(m=>'P'+m)]],['speed','Speed',['S0.85','S1','S1.25','S1.5']],['fx','Triggers & extras',['C','Tm','Ta','Tc','g']]];
+const ED={on:false,i:0,cam:-2,camY:0,zoom:1,cat:'blocks',swipe:false,redo:[],tool:'b',tab:'build',step:1,ms:[],clip:(()=>{try{return JSON.parse(localStorage.getItem('wr-dash-clip'))||null}catch(e){return null}})(),col:TINTS[0],undo:mkUndo(),drag:null};
+function edOpen(i){readPal();ED.on=true;ED.i=i;ED.undo=mkUndo();ED.redo=[];ED.camY=0;show('dash');menu.style.display='none';hud.style.display='none';$('#dPlay').style.display='';edUI.style.display='';resize();
   const L=MY.list[i];$('#deName').value=L.name;songBtn();edPal();edDraw()}
 function edClose(){edSave();ED.on=false;edUI.style.display='none';$('#dPlay').style.display='none';menu.style.display='';tab='mine';renderMenu()}
 function edSave(){const L=MY.list[ED.i];if(!L)return;L.name=($('#deName').value||'Untitled').slice(0,24);L.t=Date.now();saveMY()}
@@ -2396,7 +2404,7 @@ function setSel(L,arr){ED.selSnap=null;if(arr.length===1){ED.ms=[];ED.sel={i:L.o
 const undoPush=L=>{ED.undo.push(JSON.stringify(L.o));if(ED.undo.length>80)ED.undo.shift()};
 function edPal(){const L=MY.list[ED.i],sl=sels(L),a=sl.length===1?sl[0]:null,n=sl.length;
   let h=`<div class="detabs" role="tablist">${[['build','Build'],['edit','Edit'],['del','Delete']].map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${ED.tab===k}">${n}</button>`).join('')}</div>`;
-  if(ED.tab==='build')h+=ETOOLS.filter(([t])=>t!=='e'&&t!=='x').map(([t,n])=>`<button data-tool="${t}" aria-pressed="${ED.tool===t}">${toolIcon(t)}<span>${n}</span></button>`).join('')+
+  if(ED.tab==='build')h+=`<div class="decats" role="tablist">${ECATS.map(([k,n])=>`<button role="tab" data-cat="${k}" aria-selected="${ED.cat===k}">${n}</button>`).join('')}</div>`+ETOOLS.filter(([t])=>(ECATS.find(c=>c[0]===ED.cat)||ECATS[0])[2].includes(t)).map(([t,n])=>`<button data-tool="${t}" aria-pressed="${ED.tool===t}">${toolIcon(t)}<span>${n}</span></button>`).join('')+
     (ED.tool==='C'?`<div class="decol">${TINTS.map(c=>`<button data-col="${c}" style="background:${c}" aria-pressed="${ED.col===c}"></button>`).join('')}</div>`:'');
   else if(ED.tab==='edit'){const clipN=ED.clip?ED.clip.length:0;
     const tools=`<button data-ed="box" class="${ED.box?'on':''}">▢ Select area</button><button data-ed="all">Select all</button><button data-ed="paste" class="${ED.pasting?'on':''}" ${clipN?'':'disabled'}>📋 Paste${clipN?' ('+clipN+')':''}</button>`;
@@ -2406,7 +2414,7 @@ function edPal(){const L=MY.list[ED.i],sl=sels(L),a=sl.length===1?sl[0]:null,n=s
       h+=`<div class="desel">${a?`${toolIcon(a[0])}<b>${esc(TNAME[a[0]]||a[0])}</b><small>x ${a[1]} · y ${a[2]}${r?' · '+r+'°':''}</small>`:`<b>${n} objects selected</b>`}</div>
       <div class="degrp"><button data-ed="mv:-1:0" aria-label="Move left">←</button><button data-ed="mv:0:1" aria-label="Move up">↑</button><button data-ed="mv:0:-1" aria-label="Move down">↓</button><button data-ed="mv:1:0" aria-label="Move right">→</button><button data-ed="step" class="${ED.step>1?'on':''}">Step ${ED.step}</button>
       ${anyRot?`<button data-ed="r:-90">⟲ 90</button><button data-ed="r:-15">⟲ 15</button><button data-ed="r:15">⟳ 15</button><button data-ed="r:90">⟳ 90</button>`:''}
-      <button data-ed="copy">⎘ Copy</button><button data-ed="cut">✂ Cut</button><button data-ed="dup">⧉ Duplicate</button>${a?'<button data-ed="props">⚙ Settings</button>':''}<button data-ed="del" class="warn">✕ Delete</button><button data-ed="desel">Deselect</button>${tools}</div>`}}
+      <button data-ed="fh">⇋ Flip</button><button data-ed="fv">⇵ Flip</button><button data-ed="copy">⎘ Copy</button><button data-ed="cut">✂ Cut</button><button data-ed="dup">⧉ Duplicate</button>${a?'<button data-ed="props">⚙ Settings</button>':''}<button data-ed="del" class="warn">✕ Delete</button><button data-ed="desel">Deselect</button>${tools}</div>`}}
   else h+=`<p class="dehelp">Tap an object to delete it, or drag across objects to wipe them.</p><div class="degrp">${n?`<button data-ed="del" class="warn">Delete selected${n>1?' ('+n+')':''}</button>`:''}<button data-ed="clear" class="warn">Clear whole level</button></div>`;
   $('#dePal').innerHTML=h}
 function edFree(L,x,y,skip){return x>=0&&y>=0&&y<=13&&!L.o.some((o,k)=>k!==skip&&o[1]===x&&o[2]===y)}
@@ -2427,15 +2435,20 @@ function edPaste(L,gx,gy){if(!ED.clip||!ED.clip.length)return;undoPush(L);let ge
   setSel(L,out);L.ok=false;saveMY();ED.pasting=false;toast(`Pasted ${out.length} object${out.length===1?'':'s'}${skipped?` · ${skipped} didn’t fit`:''}`);edPal();edDraw()}
 function edDelSel(L){const sl=sels(L);if(!sl.length)return;undoPush(L);const set=new Set(sl);L.o=L.o.filter(o=>!set.has(o));setSel(L,[]);L.ok=false;saveMY();edDraw()}
 function edRot(L,sl,d){undoPush(L);sl.forEach(a=>{if(TRIG(a[0]))return;const r=((((a[4]&&a[4].r)||0)+d)%360+360)%360;a[4]=Object.assign({},a[4],{r});if(!r)delete a[4].r});L.ok=false;saveMY();edDraw()}
+const FLIPH={r1:'r2',r2:'r1',r3:'r4',r4:'r3'},FLIPV={s:'sd',sd:'s',Gu:'Gd',Gd:'Gu'};
+function edFlip(L,sl,hz){const set=new Set(sl),x0=Math.min(...sl.map(a=>a[1])),x1=Math.max(...sl.map(a=>a[1])),y0=Math.min(...sl.map(a=>a[2])),y1=Math.max(...sl.map(a=>a[2]));
+  const np=sl.map(a=>hz?[x0+x1-a[1],a[2]]:[a[1],y0+y1-a[2]]);if(np.some(([x,y])=>L.o.some(o=>!set.has(o)&&o[1]===x&&o[2]===y))){toast('Something is in the way');return}
+  undoPush(L);sl.forEach((a,k)=>{a[1]=np[k][0];a[2]=np[k][1];const m=hz?FLIPH:FLIPV;if(m[a[0]])a[0]=m[a[0]];const r=a[4]&&a[4].r;if(r&&!TRIG(a[0])){a[4].r=hz?(360-r)%360:(540-r)%360;if(!a[4].r)delete a[4].r}});L.ok=false;saveMY();edPal();edDraw()}
 function edDup(L,sl){if(!sl.length)return;const keep=ED.clip;edCopy(L,sl);const x0=Math.min(...sl.map(a=>a[1])),x1=Math.max(...sl.map(a=>a[1])),y0=Math.min(...sl.map(a=>a[2]));
   edPaste(L,x1+1,y0);ED.clip=keep;try{localStorage.setItem('wr-dash-clip',JSON.stringify(keep))}catch(e){}edPal()}
-$('#dePal').addEventListener('click',e=>{const b=e.target.closest('[data-tool],[data-col],[data-tab],[data-ed]');if(!b||b.disabled)return;sfx.tap();const d=b.dataset,L=MY.list[ED.i];
+$('#dePal').addEventListener('click',e=>{const b=e.target.closest('[data-tool],[data-col],[data-tab],[data-ed],[data-cat]');if(!b||b.disabled)return;sfx.tap();const d=b.dataset,L=MY.list[ED.i];
   if(d.tab){ED.tab=d.tab;ED.pasting=false;if(d.tab==='build'){setSel(L,[]);edDraw()}}
-  else if(d.tool)ED.tool=d.tool;else if(d.col)ED.col=d.col;
+  else if(d.cat)ED.cat=d.cat;else if(d.tool)ED.tool=d.tool;else if(d.col)ED.col=d.col;
   else{const [k,x,y]=d.ed.split(':'),sl=sels(L),a=sl.length===1?sl[0]:null;
     if(k==='mv')return edMove(+x*ED.step,+y*ED.step);
     if(k==='step')ED.step=ED.step===1?5:1;
     else if(k==='r'&&sl.length)edRot(L,sl,+x);
+    else if((k==='fh'||k==='fv')&&sl.length)edFlip(L,sl,k==='fh');
     else if(k==='props'&&a)return propsModal(L.o.indexOf(a));
     else if(k==='copy'){if(edCopy(L,sl))toast(`Copied ${sl.length} object${sl.length===1?'':'s'} · tap 📋 Paste`)}
     else if(k==='cut'){if(edCopy(L,sl)){edDelSel(L);toast('Cut · tap 📋 Paste to put it somewhere')}}
@@ -2448,21 +2461,24 @@ $('#dePal').addEventListener('click',e=>{const b=e.target.closest('[data-tool],[
     else if(k==='clear'){modal(`<h2>Clear the whole level?</h2><p>Every object is removed. You can still undo.</p><button class="big" data-act="dEdClear">Clear level</button><button class="big ghost" data-act="close">Cancel</button>`,true);return}}
   edPal()});
 ACTS.push(a=>{if(a!=='dEdClear')return false;const L=MY.list[ED.i];ED.undo.push(JSON.stringify(L.o));L.o=[];(ED.sel=null,ED.ms=[]);L.ok=false;saveMY();close();edPal();edDraw();return true});
-function edView(){const ph=($("#dePal").offsetHeight||176)+20,S=Math.max(22,Math.min((H-ph-4)/11,W/16)),gy=H-ph;return {S,gy,X:x=>(x-ED.cam)*S,Y:y=>gy-y*S}}
-function edDraw(){const c=cx,L=MY.list[ED.i];c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);const {S,gy,X,Y}=edView();
+function edView(){const ph=($("#dePal").offsetHeight||176)+20,S=Math.max(22,Math.min((H-ph-4)/11,W/16))*ED.zoom,gy=H-ph,cy=ED.camY;return {S,gy,X:x=>(x-ED.cam)*S,Y:y=>gy-(y-cy)*S}}
+function edClampY(){const {S,gy}=edView();const vis=(gy-60)/S;ED.camY=Math.max(0,Math.min(ED.camY,Math.max(0,14.5-vis)))}
+function edZoom(f){const v0=edView(),mid=ED.cam+W/2/v0.S;ED.zoom=Math.max(.45,Math.min(2.2,ED.zoom*f));const v=edView();ED.cam=Math.max(-3,mid-W/2/v.S);edClampY();edDraw()}
+function edDraw(){const c=cx,L=MY.list[ED.i];c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);const {S,gy,X,Y}=edView();c.save();c.beginPath();c.rect(0,0,W,gy+20);c.clip();
   const lv=fromEditor(L),sx0=ED.cam-1,sx1=ED.cam+W/S+1;
   lv.secs.forEach(s=>{if(s.ceil==null||s.x1<sx0||s.x0>sx1)return;const x0=X(Math.max(s.x0,sx0)),x1=X(Math.min(s.x1,sx1));c.fillStyle=pal.slot;c.globalAlpha=.6;c.fillRect(x0,0,x1-x0,Y(s.ceil));c.globalAlpha=1;c.fillStyle=pal.line;c.fillRect(x0,Y(s.ceil)-1,x1-x0,2)});
-  c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;for(let x=Math.floor(sx0);x<sx1;x++){c.beginPath();c.moveTo(X(x),Y(14));c.lineTo(X(x),gy);c.stroke()}for(let y=1;y<=14;y++){c.beginPath();c.moveTo(0,Y(y));c.lineTo(W,Y(y));c.stroke()}
-  c.fillStyle=pal.slot;c.fillRect(0,gy,W,H-gy);c.fillStyle=pal.line;c.fillRect(0,gy-1,W,2);
-  c.fillStyle='rgba(255,255,255,.5)';c.font='700 11px Archivo';c.textAlign='center';for(let x=Math.ceil(sx0/10)*10;x<sx1;x+=10)c.fillText(x,X(x),gy+16);
+  c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;for(let x=Math.floor(sx0);x<sx1;x++){c.beginPath();c.moveTo(X(x),Y(14));c.lineTo(X(x),Y(0));c.stroke()}for(let y=1;y<=14;y++){c.beginPath();c.moveTo(0,Y(y));c.lineTo(W,Y(y));c.stroke()}
+  {const g0=Y(0);c.fillStyle=pal.slot;c.fillRect(0,g0,W,H-g0);c.fillStyle=pal.line;c.fillRect(0,g0-1,W,2)}
+  c.fillStyle='rgba(255,255,255,.5)';c.font='700 11px Archivo';c.textAlign='center';for(let x=Math.ceil(sx0/10)*10;x<sx1;x+=10)c.fillText(x,X(x),Y(0)+16);
   c.fillStyle=pal.card;c.fillRect(X(0),Y(14),2,14*S);
   [...lv.objs,...lv.dyn].forEach(o=>{if(o.x>sx1||o.x+(o.w||1)<sx0)return;if(o.t==='C')o.y=L.o.find(a=>a[0]==='C'&&a[1]===o.x)?.[2]||0;drawObjX(c,o,X,Y,S,1e9,true);
     if(o.grp&&!TRIG(o.t)){const q=pivot(o);c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.arc(X(q[0])+S*.32,Y(q[1])-S*.32,S*.17,0,7);c.fill();c.fillStyle='#fff';c.font=`700 ${.22*S}px Archivo`;c.textAlign='center';c.textBaseline='middle';c.fillText(o.grp,X(q[0])+S*.32,Y(q[1])-S*.32)}});
   c.strokeStyle='#fff';c.setLineDash([4,3]);c.lineWidth=2;sels(L).forEach(a=>c.strokeRect(X(a[1])+1,Y(a[2]+1)+1,S-2,S-2));c.setLineDash([]);
   if(ED.boxR){const r=ED.boxR,x0=Math.min(r[0],r[2]),x1=Math.max(r[0],r[2]),y0=Math.min(r[1],r[3]),y1=Math.max(r[1],r[3]);c.fillStyle='rgba(191,227,220,.15)';c.fillRect(X(x0),Y(y1+1),(x1-x0+1)*S,(y1-y0+1)*S);c.strokeStyle=pal.card;c.strokeRect(X(x0),Y(y1+1),(x1-x0+1)*S,(y1-y0+1)*S)}
   if(ED.pasting&&ED.clip&&ED.hover){c.globalAlpha=.45;c.fillStyle=pal.card;ED.clip.forEach(q=>c.fillRect(X(ED.hover.gx+q[1])+2,Y(ED.hover.gy+q[2]+1)+2,S-4,S-4));c.globalAlpha=1}
-  c.fillStyle=pal.line;c.fillRect(X(lv.len),Y(14),2,14*S);c.fillText('END',X(lv.len),Y(14.2))}
-function edAt(e){const r=cv.getBoundingClientRect(),{S,gy}=edView();return {gx:Math.floor((e.clientX-r.left)/S+ED.cam),gy:Math.floor((gy-(e.clientY-r.top))/S)}}
+  c.fillStyle=pal.line;c.fillRect(X(lv.len),Y(14),2,14*S);c.fillText('END',X(lv.len),Y(14.2));
+  if(ED.swipe&&ED.tab==='build'){c.fillStyle='rgba(255,255,255,.6)';c.textAlign='left';c.fillText('Swipe on: drag to place · turn it off (〰) or use the wheel to scroll',14,96)}c.restore();c.fillStyle=pal.slot;c.fillRect(0,gy+20,W,H)}
+function edAt(e){const r=cv.getBoundingClientRect(),{S,gy}=edView();return {gx:Math.floor((e.clientX-r.left)/S+ED.cam),gy:Math.floor((gy-(e.clientY-r.top))/S+ED.camY)}}
 function edPlace(gx,gy){const L=MY.list[ED.i];if(gx<0||gy<0||gy>13)return;const t=ED.tab==='edit'?'e':ED.tab==='del'?'x':ED.tool;if(t!=='e'){(ED.sel=null,ED.ms=[]);ED.selSnap=null}
   const idx=L.o.findIndex(a=>a[1]===gx&&a[2]===gy);
   if(t==='e'){if(idx<0)(ED.sel=null,ED.ms=[]);else{sfx.tap();if(!ED.sel||ED.sel.i!==idx)ED.selSnap=null;(ED.ms=[],ED.sel={i:idx})}edPal();edDraw();return}
@@ -2499,7 +2515,8 @@ ACTS.push(a=>{if(!a.startsWith('dPP'))return false;const L=MY.list[ED.i],o=ED.se
   if(k==='dPPr'){let r=(o[4]&&o[4].r)||0;r=val[0]==='+'||val[0]==='-'?r+ +val:+val;ppSet('r',((r%360)+360)%360)}
   else if(k==='dPPch')ppSet('ch',+val);else if(k==='dPPc')ppSet('ch',+val);else if(k==='dPPcol')ppSet('col',val);
   propsModal(ED.sel.i);return true});
-cv.addEventListener('pointerdown',e=>{if(!ED.on||cur)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const p=edAt(e);ED.drag={x:e.clientX,cam:ED.cam,moved:false,y:e.clientY,start:p};
+cv.addEventListener('pointerdown',e=>{if(!ED.on||cur)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const p=edAt(e);ED.drag={x:e.clientX,cam:ED.cam,camY:ED.camY,moved:false,y:e.clientY,start:p};
+  if(ED.swipe&&ED.tab==='build'&&e.isPrimary&&!ED.pinch){ED.drag.sw=1;ED.drag.u0=ED.undo.length;edPlace(p.gx,p.gy);return}
   if(ED.tab!=='edit'||ED.pasting)return;const L=MY.list[ED.i];
   if(ED.box||e.shiftKey){ED.drag.box=1;return}
   const a=L.o.find(o=>o[1]===p.gx&&o[2]===p.gy);if(a){const sl=sels(L);if(!sl.includes(a))setSel(L,[a]);ED.drag.obj=1;ED.drag.cell=p;ED.drag.snap=JSON.stringify(L.o);edPal();edDraw()}});
@@ -2508,13 +2525,14 @@ cv.addEventListener('pointermove',e=>{if(!ED.on||cur)return;const p=edAt(e);
   const dx=e.clientX-ED.drag.x;if(Math.abs(dx)>8||Math.abs(e.clientY-ED.drag.y)>8)ED.drag.moved=true;if(!ED.drag.moved)return;
   if(ED.drag.box){const s0=ED.drag.start;ED.boxR=[s0.gx,s0.gy,p.gx,p.gy];edDraw();return}
   if(ED.drag.obj){const L=MY.list[ED.i],c=ED.drag.cell,ddx=p.gx-c.gx,ddy=p.gy-c.gy;if((ddx||ddy)&&edMoveSel(L,sels(L),ddx,ddy,true)){ED.drag.cell=p;ED.drag.und=1;edPal();edDraw()}return}
-  if(ED.tab==='del'||e.buttons===1&&e.shiftKey&&ED.tab==='build'){edPlace(p.gx,p.gy)}else{ED.cam=Math.max(-3,ED.drag.cam-dx/edView().S);edDraw()}});
+  if(ED.drag.sw||ED.tab==='del'||e.buttons===1&&e.shiftKey&&ED.tab==='build'){edPlace(p.gx,p.gy)}else{const S=edView().S;ED.cam=Math.max(-3,ED.drag.cam-dx/S);ED.camY=ED.drag.camY+(e.clientY-ED.drag.y)/S;edClampY();edDraw()}});
 cv.addEventListener('pointerup',e=>{if(!ED.on||cur||!ED.drag)return;const L=MY.list[ED.i],d=ED.drag;ED.drag=null;
+  if(d.sw&&ED.undo.length>d.u0+1)ED.undo.splice(d.u0+1);
   if(d.und){ED.undo.push(d.snap);if(ED.undo.length>80)ED.undo.shift();saveMY()}
   if(d.box){const r=ED.boxR;ED.boxR=null;if(r&&d.moved){const x0=Math.min(r[0],r[2]),x1=Math.max(r[0],r[2]),y0=Math.min(r[1],r[3]),y1=Math.max(r[1],r[3]);
       const add=L.o.filter(o=>o[1]>=x0&&o[1]<=x1&&o[2]>=y0&&o[2]<=y1);setSel(L,e.shiftKey?[...new Set([...sels(L),...add])]:add);edPal();edDraw();return}}
-  if(!d.moved){const p=edAt(e);if(ED.tab==='edit'&&ED.pasting){edPaste(L,p.gx,p.gy);return}edPlace(p.gx,p.gy)}});
-cv.addEventListener('wheel',e=>{if(!ED.on||cur)return;e.preventDefault();ED.cam=Math.max(-3,ED.cam+(e.deltaX||e.deltaY)/40);edDraw()},{passive:false});
+  if(!d.moved&&!d.sw){const p=edAt(e);if(ED.tab==='edit'&&ED.pasting){edPaste(L,p.gx,p.gy);return}edPlace(p.gx,p.gy)}});
+cv.addEventListener('wheel',e=>{if(!ED.on||cur)return;e.preventDefault();if(e.ctrlKey||e.metaKey){edZoom(e.deltaY<0?1.12:1/1.12);return}ED.cam=Math.max(-3,ED.cam+(e.deltaX||e.deltaY)/40);edDraw()},{passive:false});
 function edKey(e){if(e.target.tagName==='INPUT'||veil.classList.contains('on'))return;
   const L=MY.list[ED.i],sl=sels(L),mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(mod&&k==='c'&&sl.length){e.preventDefault();edCopy(L,sl);toast(`Copied ${sl.length} object${sl.length===1?'':'s'}`);edPal();return}
@@ -2525,10 +2543,17 @@ function edKey(e){if(e.target.tagName==='INPUT'||veil.classList.contains('on'))r
   if(e.key==='Escape'&&(sl.length||ED.pasting)){ED.pasting=false;setSel(L,[]);edPal();edDraw();return}
   if(ED.tab==='edit'&&sl.length){const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(m){e.preventDefault();edMove(m[0]*ED.step,m[1]*ED.step);return}
     if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();edDelSel(L);edPal();return}}if(e.key==='ArrowRight'||e.key==='d'){ED.cam+=2;edDraw()}else if(e.key==='ArrowLeft'||e.key==='a'){ED.cam=Math.max(-3,ED.cam-2);edDraw()}
-  else if((e.key==='z'&&(e.ctrlKey||e.metaKey))){e.preventDefault();edUndo()}}
-function edUndo(){const L=MY.list[ED.i],u=ED.undo.pop();if(u){L.o=JSON.parse(u);(ED.sel=null,ED.ms=[]);ED.selSnap=null;saveMY();edPal();edDraw()}}
+  else if(mod&&(k==='y'||k==='z'&&e.shiftKey)){e.preventDefault();edRedo()}
+  else if(mod&&k==='z'){e.preventDefault();edUndo()}
+  else if(e.key==='+'||e.key==='='){edZoom(1.2)}else if(e.key==='-'){edZoom(1/1.2)}}
+function edRedo(){const L=MY.list[ED.i],u=ED.redo.pop();if(u){Array.prototype.push.call(ED.undo,JSON.stringify(L.o));L.o=JSON.parse(u);L.ok=false;(ED.sel=null,ED.ms=[]);ED.selSnap=null;saveMY();edPal();edDraw()}else toast('Nothing to redo')}
+function edUndo(){const L=MY.list[ED.i],u=ED.undo.pop();if(u){ED.redo.push(JSON.stringify(L.o));L.ok=false;L.o=JSON.parse(u);(ED.sel=null,ED.ms=[]);ED.selSnap=null;saveMY();edPal();edDraw()}}
 $('#deBack').addEventListener('click',()=>{sfx.back();edClose()});
 $('#deUndo').addEventListener('click',()=>{sfx.tap();edUndo()});
+$('#deRedo').addEventListener('click',()=>{sfx.tap();edRedo()});
+$('#deZin').addEventListener('click',()=>{sfx.tap();edZoom(1.25)});$('#deZout').addEventListener('click',()=>{sfx.tap();edZoom(1/1.25)});
+$('#deSwipe').addEventListener('click',e=>{sfx.tap();ED.swipe=!ED.swipe;e.currentTarget.setAttribute('aria-pressed',ED.swipe);if(ED.swipe&&ED.tab!=='build'){ED.tab='build';edPal()}toast(ED.swipe?'Swipe on: drag across the grid to place. Turn it off to scroll.':'Swipe off');edDraw()});
+$('#deHere').addEventListener('click',()=>{const L=MY.list[ED.i];if(!L.o.length){toast('This level is empty');return}const sl=sels(L);const sx=sl.length?Math.min(...sl.map(a=>a[1])):Math.max(0,Math.round(ED.cam+2));edSave();ED.on=false;edUI.style.display='none';startCustom(ED.i,true,sx)});
 $('#deSave').addEventListener('click',()=>{edSave();sfx.coin();toast('Saved')});
 $('#deTest').addEventListener('click',()=>{edSave();ED.on=false;edUI.style.display='none';startCustom(ED.i,true)});
 $('#deName').addEventListener('change',edSave);
