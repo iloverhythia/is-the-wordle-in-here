@@ -433,7 +433,11 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
   <button class="big" data-go="modes">Play</button>
   <div class="duo"><button class="big ghost" data-go="shop">Shop</button><button class="big ghost" data-go="avatar">Avatar</button></div>
   <div class="duo"><button class="big ghost" data-go="stats">Stats</button><button class="big ghost" data-go="settings">Settings</button></div>
+  <div class="duo"><button class="big ghost" data-go="sino">🎰 WordSINO</button></div>
 </div></section>
+
+<!-- WORDSINO -->
+<section class="screen" id="sino"></section>
 
 <!-- MODES -->
 <section class="screen" id="modes"><div class="col">
@@ -1132,7 +1136,7 @@ const sfx={
 
 /* ---------- navigation & shared ---------- */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-  ({menu:renderMenu,modes:renderModes,stats:renderStats,settings:renderSettings,shop:renderShop,avatar:renderAvatar,idle:()=>IDLE.open(),dash:()=>DASH.open(),plat:()=>PLAT.open(),pin:()=>PIN.open(),merge:()=>MERGE.open()}[id]||(()=>{}))();}
+  ({menu:renderMenu,modes:renderModes,stats:renderStats,settings:renderSettings,shop:renderShop,avatar:renderAvatar,idle:()=>IDLE.open(),dash:()=>DASH.open(),plat:()=>PLAT.open(),pin:()=>PIN.open(),merge:()=>MERGE.open(),sino:()=>window.SINO&&SINO.open()}[id]||(()=>{}))();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){sfx.back();show(b.dataset.go)}});
 const veil=$('#veil'),sheet=$('#sheet');
 // sideways tab strips (worlds): let a mouse wheel or a mouse drag scroll them on a PC
@@ -3970,8 +3974,10 @@ return {open(){norm();if(S.max<0)discover(0);while(!S.B.slice(0,slots()).some(Bo
   _test:{get S(){return S},LAYERS,doReset,GOALS,checkGoals,findWords,refreshWords,slowTick,lmult,glyph,merge,spawn,autoMerge,rate,nf,nfl,tick,render,INV0,NSCR,invName,buyAll,canBuy}};
 })();
 if(window.__exp)window.__DASH=DASH,window.__PLAT=PLAT,window.__IDLE=IDLE,window.__PIN=PIN,window.__MERGE=MERGE;
+window.modal=modal;window.closeModal=close;window.sfx=sfx;window.toast=toast;
 applyLook();applyCard();renderMenu();
 }
 </script>
+<script src="sino.js?v=1"></script>
 </body>
 </html>
