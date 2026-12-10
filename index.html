@@ -2001,6 +2001,12 @@ let ac;
 const VOLS=[];const vol=()=>settings.vol??1;
 {const AC=window.AudioContext||window.webkitAudioContext;if(AC){const Wr=function(...a){const c=new AC(...a),g=c.createGain();g.gain.value=vol()**2;g.connect(c.destination);
     try{Object.defineProperty(c,'destination',{get:()=>g,configurable:true})}catch(e){}VOLS.push([c,g]);return c};Wr.prototype=AC.prototype;window.AudioContext=Wr;if(window.webkitAudioContext)window.webkitAudioContext=Wr}}
+// inside an embedded frame (like the artifact viewer) autoplay is off: sound may only start during a tap or key press,
+// so every tap/key wakes all audio contexts, including ones made a moment later by a level that was still loading
+{const wake=()=>{if(!settings.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+    for(const [c] of VOLS){if(c.state==='suspended'){try{c.resume()}catch(e){}}}
+    if(ac&&!wake.done){try{const b=ac.createBuffer(1,1,22050),n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);n.start(0);wake.done=1}catch(e){}}};
+  for(const ev of ['pointerdown','pointerup','keydown','touchend'])addEventListener(ev,wake,{capture:true,passive:true})}
 function setVol(v){v=Math.round(Math.max(0,Math.min(1,v))*20)/20;settings.vol=v;if(v>0&&!settings.sound)settings.sound=true;save('wr-settings',settings);
   for(const [c,g] of VOLS){try{g.gain.setTargetAtTime(v*v,c.currentTime,.03)}catch(e){g.gain.value=v*v}}
   let el=document.getElementById('volPill');if(!el){el=document.createElement('div');el.id='volPill';document.body.appendChild(el)}
