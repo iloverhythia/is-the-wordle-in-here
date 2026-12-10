@@ -925,6 +925,38 @@ const ACC=[
 const SLOTS={hat:'Hats',glasses:'Glasses',face:'Face',neck:'Neck'};
 
 const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(a<0?v*(1+a):v+(255-v)*a)));return '#'+[n>>16,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
+/* ---------- generated skins: 50 named colours mixed with materials, moods, patterns and shapes ---------- */
+const SKC=[['Ruby','#d7263d'],['Crimson','#b3122e'],['Rose','#ff5d8f'],['Blush','#ffb3c6'],['Coral','#ff7f50'],['Salmon','#fa8072'],['Tangerine','#ff8c1a'],['Amber','#ffbf00'],['Honey','#e8b04a'],['Lemon','#f7e34b'],
+ ['Lime','#a6e22e'],['Moss','#6b8e23'],['Jade','#00a86b'],['Emerald','#1f9d55'],['Mint','#7fe0b5'],['Seafoam','#5fd3bc'],['Teal','#138d90'],['Aqua','#3fd0e0'],['Sky','#6ec6ff'],['Azure','#2f80ed'],
+ ['Cobalt','#1d4ed8'],['Navy','#1e2a5a'],['Indigo','#4b3fb3'],['Violet','#8a5cf0'],['Lavender','#b9a5f5'],['Orchid','#c86fd0'],['Plum','#7a2e6b'],['Magenta','#e0218a'],['Bubblegum','#ff8fd0'],['Cherry','#c2185b'],
+ ['Copper','#b8733a'],['Bronze','#8c6239'],['Sand','#e6c79c'],['Cocoa','#5a3a2a'],['Espresso','#3b2418'],['Olive','#7d7a2a'],['Sage','#9cb38a'],['Pine','#1f4d3a'],['Storm','#4a5868'],['Slate','#5d6d7e'],
+ ['Ash','#9aa3ad'],['Pearl','#ece9e1'],['Snow','#f7f9fc'],['Onyx','#1b1b22'],['Graphite','#33363d'],['Sunflower','#ffc928'],['Flamingo','#ff6f91'],['Peacock','#00797f'],['Wine','#6d1a36'],['Lightning','#39ff88']];
+const lumC=h=>{const n=parseInt(h.slice(1),16);return (.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255};
+const skPrice=i=>Math.round((120+i*16)/10)*10,skLv=i=>i<20?0:Math.min(30,2+Math.floor((i-20)/6));
+{const MAT=[
+  ['Gloss',c=>`linear-gradient(160deg,${shade(c,.35)},${c} 55%,${shade(c,-.2)})`],
+  ['Stripes',c=>`repeating-linear-gradient(135deg,${c} 0 7px,${shade(c,.22)} 7px 14px)`],
+  ['Dots',c=>`radial-gradient(circle,${shade(c,.4)} 1.6px,transparent 2.1px) 0 0/8px 8px,linear-gradient(${c},${shade(c,-.12)})`],
+  ['Wood',c=>wood(shade(c,.25),c,shade(c,-.1),shade(c,-.55))],
+  ['Gem',c=>`conic-gradient(from 45deg,${shade(c,.45)},${c},${shade(c,-.25)},${c},${shade(c,.45)})`],
+  ['Metal',c=>`linear-gradient(180deg,${shade(c,.55)},${c} 40%,${shade(c,-.3)} 60%,${shade(c,.3)})`],
+  ['Check',c=>`conic-gradient(${shade(c,.18)} 25%,${c} 0 50%,${shade(c,.18)} 0 75%,${c} 0) 0 0/12px 12px`],
+  ['Frost',c=>`linear-gradient(160deg,#ffffffd9,${shade(c,.62)} 50%,${shade(c,.38)})`],
+  ['Glow',c=>'linear-gradient(#22203a,#141224)'],
+  ['Matte',c=>`linear-gradient(${c},${shade(c,-.1)})`]];
+  for(let i=0;i<100;i++){const [cn,c]=SKC[i%50],[mn,mf]=MAT[(i+Math.floor(i/50)*5)%10],light=mn==='Frost'||lumC(c)>.62,glow=mn==='Glow';
+    TILES.push({id:'tg'+i,name:cn+' '+mn,price:skPrice(i),lv:skLv(i),bg:mf(c),edge:glow?'#0c0a18':shade(c,-.45),hi:glow?shade(c,.2)+'66':'rgba(255,255,255,.45)',
+      ink:glow?shade(c,.35):light?shade(c,-.78):'#fff',ts:glow?`0 0 6px ${c},0 0 14px ${c}`:light?'0 1px 0 #fff8':'0 -1px 0 #0006'})}
+  for(let i=0;i<100;i++){const [cn,c]=SKC[i%50],deep=i>=50,k=lumC(c)>.7?-.15:0;
+    THEMES.push(deep?{id:'thg'+i,name:cn+' Deep',price:skPrice(i),lv:skLv(i),bg:shade(c,-.55+k),bg2:shade(c,-.7+k),hi:shade(c,-.4+k),slot:shade(c,-.8),pat:.2}
+      :{id:'thg'+i,name:cn+' Dusk',price:skPrice(i),lv:skLv(i),bg:shade(c,-.3+k),bg2:shade(c,-.46+k),hi:shade(c,-.16+k),slot:shade(c,-.62+k)})}
+  // accessories: every hat, pair of glasses, face and neck item in 25 new colours
+  const nameOf=id=>ACC.find(a=>a.id===id).name;
+  for(const slot of ['hat','glasses','face','neck']){const bases=ACC.filter(a=>a.slot===slot&&!a.id.includes('~')).map(a=>a.id),nb=bases.length;
+    for(let i=0;i<100;i++){const b=bases[i%nb],[cn]=SKC[(Math.floor(i/nb)+(i%nb)*13)%50];ACC.push({id:b+'~'+cn.toLowerCase(),slot,name:cn+' '+nameOf(b).toLowerCase().replace(/^./,m=>m.toUpperCase()),price:skPrice(i),lv:skLv(i)})}}}
+// recolour an accessory: keep its light and shade, swap its colour
+const accTint=(fid,hex)=>{const n=parseInt(hex.slice(1),16),r=(n>>16)/255*1.7,g=((n>>8)&255)/255*1.7,b=(n&255)/255*1.7;
+  return `<filter id="${fid}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${[r,g,b].map(k=>`${.3*k} ${.59*k} ${.11*k} 0 0`).join(' ')} 0 0 0 1 0"/></filter>`};
 let uid=0;
 function avatarSVG(a,eq,cls=''){
   a=Object.assign({top:'hoodie',pattern:'solid'},a);
@@ -993,8 +1025,10 @@ function avatarSVG(a,eq,cls=''){
   // accessories, mapped onto the head
   const X=ACCART(hc);
   const T={hat:'matrix(.88 0 0 .88 6 -1.5)',glasses:'matrix(.88 0 0 .88 6 -.8)',face:'matrix(.88 0 0 1 6 -6.5)',neck:'matrix(.95 0 0 1 2.5 -3)'};
-  ['neck','face','glasses','hat'].forEach(s=>{if(eq&&eq[s]&&X[eq[s]])P.push(`<g transform="${T[s]}">${X[eq[s]]}</g>`)});
-  return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs>${defs}</defs><g clip-path="url(#${id})">${P.join('')}</g></svg>`;
+  let tdefs='';['neck','face','glasses','hat'].forEach(s=>{const v=eq&&eq[s];if(!v)return;const [b,cn]=String(v).split('~');if(!X[b])return;
+    if(cn){const c=SKC.find(q=>q[0].toLowerCase()===cn);if(c){tdefs+=accTint(id+'t'+s,c[1]);P.push(`<g transform="${T[s]}"><g filter="url(#${id}t${s})">${X[b]}</g></g>`);return}}
+    P.push(`<g transform="${T[s]}">${X[b]}</g>`)});
+  return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs>${defs}${tdefs}</defs><g clip-path="url(#${id})">${P.join('')}</g></svg>`;
 }
 function ACCART(hc){const line=(d,c='#1d1410',w=2.6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;return {
     freckles:'<g fill="#a0522d" opacity=".55"><circle cx="34" cy="58" r="1.1"/><circle cx="38" cy="61" r="1.1"/><circle cx="33" cy="62" r="1.1"/><circle cx="66" cy="58" r="1.1"/><circle cx="62" cy="61" r="1.1"/><circle cx="67" cy="62" r="1.1"/></g>',
@@ -1122,7 +1156,7 @@ function renderModes(){
   $('#modeTabs').innerHTML=[['rack','Word Rack'],['games','Word games'],['other','Other']].map(([k,v])=>`<button role="tab" aria-selected="${modeTab===k}" data-mt="${k}">${v}</button>`).join('');
   $('#modeList').style.display=modeTab==='rack'?'':'none';$('#gameList').style.display=modeTab==='games'?'':'none';$('#otherList').style.display=modeTab==='other'?'':'none';
   $('#otherList').innerHTML=`<button class="mode" data-other="mill"><div class="t">WM</div><div><b>Word Mill</b><span>Incremental · write words for ink, hire scribes, level up letters and publish books. Keeps going forever and earns while you're away.</span></div><div class="best">Progress<br><b style="font-size:13px">${IDLE.info()}</b></div></button>
-    <button class="mode" data-other="dash"><div class="t">WD</div><div><b>Word Dash</b><span>One-button runner · jump, fly, flip and zigzag through 100 levels in 10 worlds. Plus Endless and a Daily level.</span></div><div class="best">Stars<br><b style="font-size:13px">${DASH.info()}</b></div></button>
+    <button class="mode" data-other="dash"><div class="t">WD</div><div><b>Word Dash</b><span>One-button runner · jump, fly, flip and zigzag through 150 levels in 15 worlds. Plus Endless and a Daily level.</span></div><div class="best">Stars<br><b style="font-size:13px">${DASH.info()}</b></div></button>
     <button class="mode" data-other="plat"><div class="t">WP</div><div><b>Word Platformer</b><span>Run and jump · collect letters to spell the word, then reach the door. 40 levels in 5 worlds with springs, keys, enemies, double and wall jumps. Plus Endless.</span></div><div class="best">Stars<br><b style="font-size:13px">${PLAT.info()}</b></div></button>
     <button class="mode" data-other="pin"><div class="t">WB</div><div><b>Word Pinball</b><span>Three 3D pinball machines · spell words with drop targets, ride ramps, light multiball. Endless ranks and achievements.</span></div><div class="best">Rank<br><b style="font-size:13px">${PIN.info()}</b></div></button>
     <button class="mode" data-other="merge"><div class="t">WG</div><div><b>Word Merge</b><span>Merge idle · drag matching letters together to make the next one. After Z come Greek, Cyrillic, Hebrew, Arabic, Hindi, Thai, Japanese and more alphabets, forever. Lots of upgrades.</span></div><div class="best">Best<br><b style="font-size:13px">${MERGE.info()}</b></div></button>`;
@@ -1217,6 +1251,14 @@ const CARDC=[{id:'cc-theme',name:'Theme',price:0},{id:'cc-white',name:'White',c:
  {id:'cc-sky',name:'Sky',c:'#bcdcf7',price:60},{id:'cc-pink',name:'Pink',c:'#ffd1e0',price:60},{id:'cc-lemon',name:'Lemon',c:'#fff1a8',price:60},{id:'cc-lilac',name:'Lilac',c:'#dcd2ff',price:60},
  {id:'cc-peach',name:'Peach',c:'#ffd6b8',price:80},{id:'cc-coral',name:'Coral',c:'#ff9a85',price:100},{id:'cc-sage',name:'Sage',c:'#c9dbb2',price:100},{id:'cc-coal',name:'Charcoal',c:'#2b2b33',dark:1,price:150,lv:2}];
 const FIXED=['cs-wood','cs-chalk','cs-neon','cs-gold','cs-glass','cs-note'];
+for(let i=0;i<100;i++){const [cn,c]=SKC[i%50],pale=i<50,col=pale?shade(c,.55):c;CARDC.push({id:'ccg'+i,name:(pale?'Pale ':'')+cn,c:col,dark:lumC(col)<.5?1:0,price:Math.round((60+i*8)/10)*10,lv:skLv(i)})}
+{const SH=[['Square',0],['Soft',8],['Round',18],['Pill',40],['Slanted',6]],BD=[['Plain','none'],['Dashed','3px dashed #0005'],['Double','6px double #0004'],['Dotted','3px dotted #0006'],['Outlined','3px solid #0007']],
+  PT=[['',''],['Striped','repeating-linear-gradient(45deg,#ffffff38 0 8px,transparent 8px 16px),'],['Spotted','radial-gradient(circle,#0000001c 2px,transparent 2.6px) 0 0/12px 12px,'],['Grid','linear-gradient(#0000001a 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,#0000001a 1px,transparent 1px) 0 0/14px 14px,']];
+  let css='';
+  for(let i=0;i<100;i++){const [sn,r]=SH[i%5],[bn,bd]=BD[Math.floor(i/5)%5],[pn,pt]=PT[Math.floor(i/25)%4],tilt=sn==='Slanted'?'transform:rotate(-2deg);':'',shadow=i%3===0?'box-shadow:4px 4px 0 #0003;':'';
+    css+=`.cs-g${i}{border-radius:${r}px;padding:18px;border:${bd};${tilt}${shadow}background:${pt}linear-gradient(180deg,color-mix(in srgb,var(--cardc),#fff 30%),var(--cardc) 55%,color-mix(in srgb,var(--cardc),#000 4%))}`;
+    CARDS.push({id:'cs-g'+i,name:[bn==='Plain'?'':bn,pn,sn].filter(Boolean).join(' '),price:Math.round((90+i*10)/10)*10,lv:skLv(i)})}
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
 const LISTS={acc:()=>ACC,tile:()=>TILES,theme:()=>THEMES,card:()=>CARDS,ccol:()=>CARDC};
 function cardClass(style,col){const cc=CARDC.find(x=>x.id===col)||CARDC[0];return 'card '+style+(cc.dark&&!FIXED.includes(style)?' dark':'')}
 function applyCard(){const cc=CARDC.find(x=>x.id===prof.cardColor)||CARDC[0];document.documentElement.style.setProperty('--cardc',cc.c||'var(--card)');
@@ -1736,11 +1778,21 @@ const WORLDS=[
  {name:'Flap Fields',bpm:136,modes:['cube','ufo','ball'],feat:F7},
  {name:'Night Crawl',bpm:140,modes:['cube','spider','wave','ufo'],feat:F7},
  {name:'Iron Hop',bpm:144,modes:['robot','cube','ship','spider'],feat:F7},
- {name:'The Last Page',bpm:150,modes:['cube','ship','ball','ufo','wave','spider','robot'],feat:F7}];
+ {name:'The Last Page',bpm:150,modes:['cube','ship','ball','ufo','wave','spider','robot'],feat:F7},
+ {name:'Ink Storm',bpm:152,modes:['cube','ship','wave','robot'],feat:[...F7,'fake','crate','slope','comet']},
+ {name:'Glass Garden',bpm:155,modes:['cube','ball','ufo','spider'],feat:[...F7,'fake','fade','crate','slope','tunnel','size']},
+ {name:'Neon Archive',bpm:158,modes:['cube','ship','wave','ufo','robot'],feat:[...F7,'fade','key','comet','chain','size']},
+ {name:'Paper Inferno',bpm:162,modes:['cube','ship','ball','ufo','wave','spider','robot'],feat:F8},
+ {name:'The Final Draft',bpm:168,modes:['cube','ship','ball','ufo','wave','spider','robot'],feat:F8}];
 const TIPS=['','Yellow pads and rings launch you: tap while touching a ring to jump again. Pink ones are weaker. Land on a bounce block (yellow top) to spring up.',
  'FLY portal: hold to rise, let go to fall. Crumbling blocks (dashed) fall away a moment after you touch them. Triggers can now change the colours.','FLIP portal: tap to swap gravity. Blue rings and gravity portals swap gravity too, and saws are deadly.',
  'Speed portals change your pace. Red rings jump extra high, some blocks move into place, and some saws slide up and down.','ZIG portal: hold to go up, let go to go down.',
  'FLAP portal: tap to flap upward. Green rings swap gravity and jump. Purple dash rings: tap and keep holding to fly straight. Blue teleports send you to the orange exit.','SNAP portal: tap to snap straight to the other side.','HOP portal: hold longer to jump higher.','Everything at once. Good luck!'];
+TIPS.push('Crates smash when you run into them, and ghostly dashed spikes are only for show. Comets fly at you along the ground: jump over them. Slopes carry you up and down.',
+ 'Some spikes and blocks fade away as you get close: remember where they were. Watch for low tunnels with spikes on the ceiling, and pink MINI portals that shrink you.',
+ 'Grab the gold key to open the lock wall ahead. Rings come in chains: tap at each one to hop across the pit.',
+ 'Everything you have seen so far, all at once, and faster.',
+ 'The final chapter. Good luck.');
 const TRAILS=[['None',0],['Sparks',5],['Ribbon',20],['Letters',45],['Rainbow',90],['Stars',140]];
 const MODES=['cube','ship','ball','ufo','wave','spider','robot'];
 const LABEL={cube:'JUMP',ship:'FLY',ball:'FLIP',ufo:'FLAP',wave:'ZIG',spider:'SNAP',robot:'HOP'};
@@ -1762,7 +1814,7 @@ function Gen(seed,diff,opt){
     if(prev&&(prev.mode!==mode||prev.speed!==speed))O({t:'P',x:g.x,w:1,mode,speed,chg:prev.mode!==mode,sc:prev.speed!==speed,fast:speed>prev.speed});
     if(has('color')&&prev)O({t:'C',x:g.x,w:1,col:pk(TINTS)});
     const s={x0:g.x,x1:g.x+len,mode,ceil:CEIL[mode],speed};g.secs.push(s);return s};
-  const d=()=>Math.min(10,g.diff);
+  const d=()=>Math.min(14,g.diff);
   const gap=sp=>Math.max(3,4-d()*.12)*sp+R()*1.5;
   const gemDue=()=>g.gemsLeft>0&&g.x>=opt.len*(1-(g.gemsLeft)/(opt.gems+.6));
   const gem=(cx,cy)=>{circ('g',cx,cy,{i:opt.gems-g.gemsLeft});g.gemsLeft--};
@@ -1801,11 +1853,11 @@ function Gen(seed,diff,opt){
     else if(k==='tall'){blk(x,0,2,dd>6?3:2.5);g.x+=2;if(dd>4){spk(g.x+1.5,0);g.x+=2.5}}
     else if(k==='fake'){for(let i=0;i<2;i++)O({t:'s',x:x+i,y:0,w:1,fake:1});const n=ri(1,2);for(let i=0;i<n;i++)spk(x+4+i,0);g.x+=4+n}
     else if(k==='crate'){const h=ri(2,3),w=R()<.5?1:2;for(let i=0;i<w;i++)for(let j=0;j<h;j++)O({t:'x',x:x+i,y:j,w:1,h:1});if(dd>3&&R()<.5){spk(x+w+2,0);g.x+=1}g.x+=w+1}
-    else if(k==='key'){blk(x,0,4,1);circ('k',x+2,1.6);g.x+=4+ri(3,5);O({t:'L',x:g.x,y:0,w:1,h:6});g.x+=1;if(dd>4){spk(g.x+2,0);g.x+=3}}
+    else if(k==='key'){blk(x,0,4,1);circ('k',x+2,1.6);g.x+=4+ri(3,5);O({t:'L',x:g.x,y:0,w:1,h:6});g.x+=1;if(dd>4){const o=2+1.6*sp;spk(g.x+o,0);g.x+=o+1}}
     else if(k==='comet'){const n=dd>5&&R()<.5?2:1;let mx=x+3;for(let i=0;i<n;i++){const A=14,kk=.5+R()*.4,ox=mx+kk*A/(1+kk);O({t:'f',x:mx-1.5,w:3,ox,cy:.45,A,k:kk});mx+=6}g.x=mx}
     else if(k==='slope'){const tall=dd>4&&R()<.5;O({t:'r',x,y:0,w:2,h:1,d:1});if(tall){blk(x+2,0,2,1);O({t:'r',x:x+2,y:1,w:2,h:1,d:1});blk(x+4,0,3,2);O({t:'r',x:x+7,y:1,w:2,h:1,d:-1});blk(x+7,0,4,1);O({t:'r',x:x+11,y:0,w:2,h:1,d:-1});g.x+=13}
       else{blk(x+2,0,4,1);if(dd>2&&R()<.6)spk(x+3.5,1);O({t:'r',x:x+6,y:0,w:2,h:1,d:-1});g.x+=8}}
-    else if(k==='tunnel'){const L=ri(6,9);blk(x,2.6,L,3);for(let i=1;i<L-1;i+=ri(2,3))spk(x+i,1.6,true);if(dd>4){spk(x+L+1.5,0);g.x+=2}g.x+=L}
+    else if(k==='tunnel'){const L=ri(6,9);blk(x,2.6,L,3);for(let i=1;i<L-1;i+=ri(2,3))spk(x+i,1.6,true);if(dd>4){const o=2+1.6*sp;spk(x+L+o,0);g.x+=o+.5}g.x+=L}
     else if(k==='chain'){const n=ri(3,4);let cx2=x+2;for(let i=0;i<n*3+2;i++)spk(x+i,0);for(let i=0;i<n;i++){circ('o',cx2,2.2+(i%2)*.4,{k:i===0&&R()<.4?'p':'y'});cx2+=3.2}g.x+=n*3+2}
     else if(k==='grav'){const L=ri(8,11),green=has('green')&&R()<.5;
       if(R()<.4)O({t:'p',x:x+.5,y:0,w:1,k:'b'});else circ('o',x+1,2.2,{k:'b'});blk(x+2,5,L,.5);for(let i=3;i<L+1;i++)spk(x+i,0);
@@ -1835,7 +1887,7 @@ function Gen(seed,diff,opt){
     while(g.x<upto){
       const modes=opt.modes,last=g.secs[g.secs.length-1];
       let mode=!last?modes[0]:pk(modes);if(last&&modes.length>1&&mode===last.mode&&R()<.6)mode=pk(modes.filter(m=>m!==last.mode));
-      let speed=1;if(has('speed')&&last)speed=pk([1,1,1.25,1.25,1.5,.85]);
+      let speed=1;if(has('speed')&&last)speed=pk(d()>=11?[1.25,1.5,1.5,1.25,1.5,1]:d()>=8?[1,1.25,1.25,1.5,1.5,1]:[1,1,1.25,1.25,1.5,.85]);
       const len=Math.round((mode==='cube'||mode==='robot'?40:30)+R()*25);
       if(last&&CEIL[last.mode]!=null){g.x+=3}
       const s=sec(mode,len,speed);if(last&&(CEIL[mode]!=null||CEIL[last.mode]!=null||mode!==last.mode))g.x+=6*speed;
@@ -1854,7 +1906,7 @@ function finishLevel(g){
   const end=g.x+8;g.objs.sort((a,b)=>a.x-b.x);
   return {objs:g.objs,secs:g.secs,len:end}}
 function buildLevel(seed,diff,w,len){const g=Gen(seed,diff,{modes:w.modes,feat:w.feat,len,gems:3});g.x=8;g.build(len);return finishLevel(g)}
-const levelInfo=(wi,li)=>({id:`${wi}-${li}`,w:WORLDS[wi],wi,li,diff:wi*.95+li*.12+.2,len:Math.round(150+wi*14+li*9),seed:wi*1000+li*37+11});
+const levelInfo=(wi,li)=>({id:`${wi}-${li}`,w:WORLDS[wi],wi,li,diff:(wi<10?wi*.95:9.5+(wi-10)*.9)+li*.2+.2,len:Math.round(150+Math.min(wi,10)*14+Math.max(0,wi-10)*10+li*10),seed:wi*1000+li*37+11});
 
 /* ---------- editor level → playable ---------- */
 const ETOOLS=[['b','Block'],['sl','Slab'],['s','Spike'],['sd','Spike down'],['sm','Mini spike'],['w','Saw'],
@@ -1955,23 +2007,47 @@ const songSel=()=>D.song||'shuffle';
 function trackFor(c){if(!c)return null;if(c.track===undefined){const m=songSel();
     const T=allTracks();c.track=m==='beats'?null:m==='shuffle'?T[c.endless||!c.info||c.info.seed==null?Math.floor(Math.random()*T.length):Math.abs(c.info.seed*7+(c.info.li||0))%T.length][0]:T.some(t=>t[0]===m)?m:null}return c.track}
 function songModal(){const m=songSel(),mine=myTracks();
-  modal(`<h2>Music</h2><p style="font-size:14px;opacity:.8">Pick the song for every level, or shuffle them. Add your own songs and they join the shuffle too.</p><div class="dsongs">
+  modal(`<h2>Music</h2><p style="font-size:14px;opacity:.8">Pick the song for every level, or shuffle them. Add your own songs and they join the shuffle too${CLOUD.state==='on'?', and save to your Claude account (☁) so they play on your other devices':''}.</p><div class="dsongs">
     ${[['shuffle','🔀 Shuffle all songs'],['beats','🎛 Built-in beats']].map(([id,n])=>`<button data-act="dSong:${id}" class="${m===id?'on':''}">${n}</button>`).join('')}
-    ${mine.length?`<p class="dsh">Your songs</p>`+mine.map(([id,n])=>`<div class="dmy"><button data-act="dSong:${id}" class="${m===id?'on':''}">⭐ ${esc(n)}</button><button data-act="dSongDel:${id}" aria-label="Remove ${esc(n)}">✕</button></div>`).join(''):''}
+    ${mine.length?`<p class="dsh">Your songs</p>`+mine.map(([id,n])=>`<div class="dmy"><button data-act="dSong:${id}" class="${m===id?'on':''}">${(D.mySongs.find(x=>x.id===id)||{}).cloud?'☁':'⭐'} ${esc(n)}</button><button data-act="dSongDel:${id}" aria-label="Remove ${esc(n)}">✕</button></div>`).join(''):''}
     <p class="dsh">Songs</p>${TRACKS.map(([id,n])=>`<button data-act="dSong:${id}" class="${m===id?'on':''}">♪ ${n}</button>`).join('')}</div>
     <button class="big" data-act="dSongAdd">+ Add your own song</button><button class="big ghost" data-act="close">Done</button>`,true)}
+/* your songs in the cloud: each file is split into base64 pieces kept in your private save */
+const SCL=(()=>{const LIST='dashsongs',DATA='dashsongdata';let sizes=[700000,300000,120000];
+  const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob)});
+  const ok=()=>{try{return CLOUD.state==='on'&&CLOUD.list(LIST)}catch(e){return null}};
+  const key=id=>id.replace(/[^a-z0-9]/gi,'_');
+  async function up(id,blob,name){if(!ok())return false;const T=CLOUD.withT,L=CLOUD.list(LIST),Dt=CLOUD.list(DATA),data=await b64(blob);
+    for(const sz of sizes){try{const n=Math.ceil(data.length/sz);
+        for(let i=0;i<n;i++)await T(Dt.doc(key(id)+'_'+i).set({d:data.slice(i*sz,(i+1)*sz)}),30000);
+        await T(L.doc(key(id)).set({id,name,n,type:blob.type||'audio/mpeg',t:Date.now()}),10000);sizes=[sz];return true}catch(e){}}
+    return false}
+  async function down(id){if(!ok())return null;const T=CLOUD.withT;try{const m=await T(CLOUD.list(LIST).doc(key(id)).get(),10000);if(!m.exists)return null;const {n,type}=m.data();let d='';
+      for(let i=0;i<n;i++){const c=await T(CLOUD.list(DATA).doc(key(id)+'_'+i).get(),30000);if(!c.exists)return null;d+=c.data().d}
+      return await (await fetch('data:'+(type||'audio/mpeg')+';base64,'+d)).blob()}catch(e){return null}}
+  async function del(id){if(!ok())return;const T=CLOUD.withT;try{const m=await T(CLOUD.list(LIST).doc(key(id)).get(),10000);const n=m.exists?m.data().n:0;await T(CLOUD.list(LIST).doc(key(id)).delete(),10000);for(let i=0;i<n;i++)await T(CLOUD.list(DATA).doc(key(id)+'_'+i).delete(),10000)}catch(e){}}
+  // songs added on another device show up here too, and ones added offline get uploaded once you're connected
+  async function sync(){if(!ok())return;try{const snap=await CLOUD.withT(CLOUD.list(LIST).get(),15000);const have=new Set((D.mySongs||[]).map(m=>m.id));let ch=false;
+      for(const doc of snap.docs){const v=doc.data();if(v&&v.id&&!have.has(v.id)){(D.mySongs=D.mySongs||[]).push({id:v.id,name:String(v.name||'Song').slice(0,40),cloud:1});ch=true}}
+      const there=new Set(snap.docs.map(x=>x.data().id));
+      for(const m of D.mySongs||[]){if(there.has(m.id)){if(!m.cloud){m.cloud=1;ch=true}continue}
+        const blob=await SONGS.blob(m.id);if(blob&&await up(m.id,blob,m.name)){m.cloud=1;ch=true}}
+      if(ch){saveD();if(!cur)renderMenu()}}catch(e){}}
+  return {up,down,del,sync}})();
+setTimeout(()=>{try{CLOUD.ready(()=>SCL.sync())}catch(e){}},0);
 let songIn=null;
 function addSongs(){if(!songIn){songIn=document.createElement('input');songIn.type='file';songIn.accept='audio/*';songIn.multiple=true;songIn.hidden=true;document.body.appendChild(songIn);
     songIn.addEventListener('change',async()=>{const fs=[...songIn.files];songIn.value='';let ok=0;
       for(const f of fs){if(f.size>40e6){toast(esc(f.name)+' is too big (max 40 MB)');continue}
         try{const x=ac||(ac=new (window.AudioContext||window.webkitAudioContext)());await x.decodeAudioData(await f.arrayBuffer());
           const id='u:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await SONGS.put(id,f);
-          (D.mySongs=D.mySongs||[]).push({id,name:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,40)});ok++}
+          const ent={id,name:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,40)};(D.mySongs=D.mySongs||[]).push(ent);ok++;
+          saveD();SCL.up(id,f,ent.name).then(r=>{if(r){ent.cloud=1;saveD();toast('☁ '+esc(ent.name)+' saved to the cloud');if(songIn&&veil.classList.contains('on')&&$('.dsongs'))songModal()}})}
         catch(e){toast("Couldn't read "+esc(f.name)+': is it an audio file?')}}
       saveD();if(ok){toast(`Added ${ok} song${ok>1?'s':''} to your music`);sfx.good(3)}songModal();renderMenu()})}
   songIn.click()}
 ACTS.push(a=>{if(a==='dSongAdd'){addSongs();return true}
-  if(a.startsWith('dSongDel:')){const id=a.slice(9);D.mySongs=(D.mySongs||[]).filter(m=>m.id!==id);if(D.song===id)D.song='shuffle';SONGS.del(id);saveD();sfx.tap();songModal();renderMenu();return true}
+  if(a.startsWith('dSongDel:')){const id=a.slice(9);D.mySongs=(D.mySongs||[]).filter(m=>m.id!==id);if(D.song===id)D.song='shuffle';SONGS.del(id);SCL.del(id);saveD();sfx.tap();songModal();renderMenu();return true}
   if(!a.startsWith('dSong:'))return false;D.song=a.slice(6);if(cur)cur.track=undefined;saveD();sfx.tap();songModal();renderMenu();return true});
 function skinModal(){const ts=totalStars();
   modal(`<h2>Customize</h2><p style="margin:0 0 8px">Letter on your tile</p><input id="dSkinCh" maxlength="1" value="${esc(D.skin.ch)}" style="width:64px;height:56px;text-align:center;font:400 28px 'Archivo Black';border-radius:12px;border:0;background:rgba(0,0,0,.15);text-transform:uppercase">
@@ -2001,6 +2077,8 @@ let waveTr=[],cur=null,P=null,raf=0,last=0,acc=0,paused=false,hold=false,pressT=
 const newP=()=>({x:0,y:0,vy:0,grav:1,mode:'cube',speed:BASE,onG:true,rot:0,sec:null,dead:false,won:false,maxX:0,boost:0,tintC:null,t:0,dash:0,z:1});
 function startLevel(info){const lv=buildLevel(info.seed,info.diff,info.w,info.len);cur={info,lv,att:0};begin()}
 function startCustom(i,fromEd){const L=MY.list[i];if(!L.o.length){toast('This level is empty');return}cur={info:{id:'my',w:WORLDS[0],name:L.name,my:i,fromEd,seed:7},lv:fromEditor(L),att:0};begin()}
+// endless gets harder the farther you go: easy at the start, everything by ~1500m, then past the hardest worlds
+const endDiff=x=>Math.min(14,1+Math.max(0,x)/160+Math.max(0,x-1500)/400);
 const mkEndless=()=>{const g=Gen(Date.now()%1e9,1,{modes:MODES,feat:F8,len:0,gems:0});g.x=8;g.build(120);g.objs.sort((a,b)=>a.x-b.x);return g};
 function startEndless(){const g=mkEndless();cur={info:{id:'endless',w:WORLDS[9],seed:3},lv:{objs:g.objs,secs:g.secs,len:Infinity},endless:true,gen:g,att:0};begin()}
 let pal={};
@@ -2104,7 +2182,7 @@ function step(){if(P.dead||P.won)return;simT+=DT;P.t+=DT;if(cur.lv.trig)applyGro
   else if(m==='ship'||m==='ufo')P.rot=Math.atan2(P.vy,P.speed*2)*(m==='ship'?.8:.3);else if(m==='wave')P.rot=(P.vy>0?1:-1)*Math.PI/4;else P.rot=0;
   P.maxX=Math.max(P.maxX,P.x);
   if(practiceRun()&&!cur.manualCP&&P.x-cur.lastCP>14&&(P.onG||m==='ship'||m==='wave'||m==='ufo')){cur.lastCP=P.x;checkpoints.push({p:Object.assign({},P)})}
-  if(cur.endless){const g=cur.gen;g.diff=Math.min(10,1+P.x/180);if(g.x<P.x+60){g.build(g.x+40);g.objs.sort((a,b)=>a.x-b.x)}}
+  if(cur.endless){const g=cur.gen;g.diff=endDiff(P.x);if(g.x<P.x+60){g.build(g.x+40);g.objs.sort((a,b)=>a.x-b.x)}}
   if(!cur.endless&&P.x>=cur.lv.len)win();
 }
 let SIM=false;
@@ -2296,6 +2374,7 @@ const SONGS=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('s',mode),q=fn(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
   const bufs={};
   return {put:(id,blob)=>{delete bufs[id];return tx('readwrite',s=>s.put(blob,id))},del:id=>{delete bufs[id];return tx('readwrite',s=>s.delete(id)).catch(()=>{})},
+    blob:id=>tx('readonly',s=>s.get(id)).catch(()=>null),
     buffer(id,actx){if(!bufs[id])bufs[id]=tx('readonly',s=>s.get(id)).then(b=>b?b.arrayBuffer():null).then(ab=>ab?actx.decodeAudioData(ab):null).catch(()=>{delete bufs[id];return null});return bufs[id]}}})();
 /* ---------- level editor ---------- */
 const ED={on:false,i:0,cam:-2,tool:'b',tab:'build',step:1,ms:[],clip:(()=>{try{return JSON.parse(localStorage.getItem('wr-dash-clip'))||null}catch(e){return null}})(),col:TINTS[0],undo:[],drag:null};
@@ -2535,30 +2614,36 @@ const music=(()=>{let tmr=null,nextT=0,stepN=0,bpm=120,song=null,a=null,out=null
         playLead(sty==='step'?.04:.05)}
       else{if(st===0)chord(pad,t,sp*16,.026,900,pump);if(sb>=2&&st%4===0)osc('sine',mtof(bn),t,sp*3,pump,.14);playLead(.035);if(st%2===0)hat(t,.02)}
       nextT+=sp;stepN++}}
+  // every song plays at about the same loudness: measure it once, then boost quiet ones and tame loud ones (with a limiter so boosts never clip)
+  const loud=buf=>{if(buf.__g)return buf.__g;let sum=0,n=0;const st=Math.max(1,Math.floor(buf.length/400000));
+    for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i+=st){sum+=d[i]*d[i];n++}}
+    const rms=Math.sqrt(sum/Math.max(1,n))||.1;return buf.__g=Math.max(.25,Math.min(4,.27/rms))};
+  const levelOut=(x,buf)=>{const g=x.createGain();g.gain.value=loud(buf)*.8;const lim=x.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=1;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;
+    g.connect(lim);lim.connect(x.destination);g.__lim=lim;return g};
   let srcN=null,srcG=null,tok=0,noTrack=false;const tbufs={};
-  const trackBuf=(id,x)=>id.startsWith('u:')?SONGS.buffer(id,x):tbufs[id]||(tbufs[id]=fetch('music/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>x.decodeAudioData(ab)).catch(()=>{delete tbufs[id];return null}));
+  const trackBuf=(id,x)=>id.startsWith('u:')?SONGS.buffer(id,x).then(b=>b||SCL.down(id).then(bl=>bl?SONGS.put(id,bl).then(()=>SONGS.buffer(id,x)):null)):tbufs[id]||(tbufs[id]=fetch('music/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>x.decodeAudioData(ab)).catch(()=>{delete tbufs[id];return null}));
   return {start(b,seed,off,sty0){this.stop();if(!settings.sound)return;const x=A();if(!x)return;if(x.state==='suspended')x.resume();
       const L=!sty0&&cur&&cur.info.my!=null?MY.list[cur.info.my]:null;
       const tk=!sty0&&!(L&&L.song)&&!noTrack?trackFor(cur):null;
       if(tk){const my=++tok,t0=x.currentTime;trackBuf(tk,x).then(buf=>{if(my!==tok||!cur)return;if(!buf){noTrack=true;tmr=null;this.start(b,seed,(off||0)+x.currentTime-t0);noTrack=false;return}
-        srcG=x.createGain();srcG.gain.value=.8;srcG.connect(x.destination);srcN=x.createBufferSource();srcN.buffer=buf;srcN.loop=true;srcN.connect(srcG);
+        srcG=levelOut(x,buf);srcN=x.createBufferSource();srcN.buffer=buf;srcN.loop=true;srcN.connect(srcG);
         srcN.start(0,((off||0)+x.currentTime-t0)%buf.duration);tmr=-1});tmr=-1;return}
       if(L&&L.song){const my=++tok,t0=x.currentTime;SONGS.buffer(L.id,x).then(buf=>{if(my!==tok||!cur)return;if(!buf){L.song=null;saveMY();return}
-        srcG=x.createGain();srcG.gain.value=.85;srcG.connect(x.destination);srcN=x.createBufferSource();srcN.buffer=buf;srcN.loop=true;srcN.connect(srcG);
+        srcG=levelOut(x,buf);srcN=x.createBufferSource();srcN.buffer=buf;srcN.loop=true;srcN.connect(srcG);
         srcN.start(0,((off||0)+x.currentTime-t0)%buf.duration);tmr=-1});tmr=-1;return}
-      const wi=Math.max(0,cur&&cur.info?WORLDS.indexOf(cur.info.w):0),sty=sty0||STYLES[wi];bpm=sty==='step'?140:b;song=makeSong(seed|0,sty);
+      const wi=Math.max(0,cur&&cur.info?WORLDS.indexOf(cur.info.w):0),sty=sty0||STYLES[wi%STYLES.length];bpm=sty==='step'?140:b;song=makeSong(seed|0,sty);
       master=x.createGain();master.gain.value=.7;const comp=x.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.15;
       out=x.createGain();out.connect(comp);comp.connect(master);master.connect(x.destination);
       pump=x.createGain();pump.connect(out);
       const cv=x.createConvolver();cv.buffer=ir();verb=x.createGain();verb.gain.value=.22;verb.connect(cv);cv.connect(out);
       const d=x.createDelay(1);d.delayTime.value=60/bpm*.75;const fb=x.createGain();fb.gain.value=.3;const dg=x.createGain();dg.gain.value=.25;dly=x.createGain();dly.connect(d);d.connect(fb);fb.connect(d);d.connect(dg);dg.connect(out);dly.connect(out);
       nextT=x.currentTime+.06;stepN=0;tmr=setInterval(sched,25);sched()},
-    stop(){tok++;if(srcN){try{srcN.stop()}catch(e){}srcN.disconnect();srcG.disconnect();srcN=srcG=null}if(tmr){if(tmr!==-1)clearInterval(tmr);tmr=null}if(master){try{const m=master;m.gain.setTargetAtTime(0,A().currentTime,.04);setTimeout(()=>m.disconnect(),400)}catch(e){}master=null}},
+    stop(){tok++;if(srcN){try{srcN.stop()}catch(e){}srcN.disconnect();if(srcG.__lim)srcG.__lim.disconnect();srcG.disconnect();srcN=srcG=null}if(tmr){if(tmr!==-1)clearInterval(tmr);tmr=null}if(master){try{const m=master;m.gain.setTargetAtTime(0,A().currentTime,.04);setTimeout(()=>m.disconnect(),400)}catch(e){}master=null}},
     unlock(){const x=A();if(x&&x.state==='suspended')x.resume();if(!tmr&&cur&&!P.dead&&!P.won&&settings.sound)this.start(cur.info.w.bpm,cur.info.seed||1,P.t)}};
 })();
 
 return {music:{start:(b,seed,sty)=>music.start(b,seed,0,sty),stop:()=>music.stop()},open(){if(!cur&&!ED.on){menu.style.display='';hud.style.display='none';edUI.style.display='none';$('#dPlay').style.display='none';renderMenu()}},
-  info:()=>`★ ${totalStars()} / 300`,reload(){Object.assign(D,load(KEY,{}));MY=load(LKEY,{list:[]})},
+  info:()=>`★ ${totalStars()} / ${WORLDS.length*30}`,reload(){Object.assign(D,load(KEY,{}));MY=load(LKEY,{list:[]})},
   _test:{solve(info,maxNodes=300000,lvIn){SIM=true;readPal();const lv=lvIn||buildLevel(info.seed,info.diff,info.w,info.len);cur={info,lv,att:0};
     P=newP();simT=0;pressT=-1;hold=false;
     const M=lv.objs.filter(o=>'opgGTbZkx'.includes(o.t));
@@ -2571,7 +2656,7 @@ return {music:{start:(b,seed,sty)=>music.start(b,seed,0,sty),stop:()=>music.stop
       for(const h of (hold?[true,false]:[false,true])){rest(s);if(h&&!hold)pressT=simT;hold=h;for(let k=0;k<10&&!P.dead&&!P.won;k++)step();const r=dfs();if(r)return true;if(r===null)return null}
       return false};
     const r=dfs();SIM=false;parts=[];const out={ok:r,best:Math.round(best),len:Math.round(lv.len),nodes,objs:lv.objs.length};cur=null;return out},
-    endlessLevel(seed,len){const g=Gen(seed,1,{modes:MODES,feat:F8,len:0,gems:0});g.x=8;g.build(120);while(g.x<len){g.diff=Math.min(10,1+Math.max(0,g.x-60)/180);g.build(g.x+40)}g.objs.sort((a,b)=>a.x-b.x);return {objs:g.objs,secs:g.secs,len:g.x-10}},
+    endlessLevel(seed,len){const g=Gen(seed,1,{modes:MODES,feat:F8,len:0,gems:0});g.x=8;g.build(120);while(g.x<len){g.diff=endDiff(g.x-60);g.build(g.x+40)}g.objs.sort((a,b)=>a.x-b.x);return {objs:g.objs,secs:g.secs,len:g.x-10}},
     dailyInfo(day){const s=+day.replace(/-/g,''),R=rng(s);return {id:'daily',w:WORLDS[6+Math.floor(R()*4)],diff:5.5,len:280,seed:s,daily:true}},
     sim(lv,fn,n){SIM=true;readPal();cur={info:{},lv,att:0};P=newP();simT=0;pressT=-1;hold=false;for(let i=0;i<n&&!P.dead&&!P.won;i++){const h=fn(P,simT);if(h&&!hold)pressT=simT;hold=h;step()}const r={dead:!!P.dead,x:+P.x.toFixed(2),y:+P.y.toFixed(2),grav:P.grav,used:lv.objs.filter(o=>o.t==='o').map(o=>!!o.used)};SIM=false;parts=[];cur=null;return r},
     levelInfo,buildLevel,fromEditor,encodeLevel,decodeLevel,get P(){return P},get cur(){return cur},get MY(){return MY}}};
@@ -2582,7 +2667,7 @@ const CLOUD=(()=>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const KEYS=['wr-profile','wr-stats','wr-settings','wr-idle','wr-dash','wr-dash-levels','wr-plat','wr-pin','wr-merge'];
 const meta=load('wr-cloud',{synced:0,dirty:0});
-let db=null,col=null,state='off',timer=null,busy=false,pending=new Set(),avail=!!(window.claude&&window.claude.use);
+let db=null,col=null,uid=null,state='off',timer=null,busy=false,pending=new Set(),avail=!!(window.claude&&window.claude.use);const onReady=[];
 const setMeta=()=>{try{localStorage.setItem('wr-cloud',JSON.stringify(meta))}catch(e){}};
 const docId=k=>k.replace('wr-','');
 const withT=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
@@ -2603,11 +2688,11 @@ async function connect(){if(!avail)return;state='wait';paint();
   try{db=await withT(claude.use('db'),60000);const user=await withT(claude.use('user'),60000);
     if(!db||!user){state='out';paint();return}
     const id=await withT(user.id(),10000);if(!id){state='out';paint();return}
-    col=db.collection('data/users/'+id);
+    col=db.collection('data/users/'+id);uid=id;
     const m=await withT(col.doc('meta').get(),10000);
     const docs={};
     if(m.exists){docs.t=m.data().t||0;for(const k of KEYS){const s=await withT(col.doc(docId(k)).get(),10000);if(s.exists)docs[k]=s.data()}}
-    state='on';paint();
+    state='on';paint();onReady.forEach(f=>{try{f()}catch(e){}});
     if(!m.exists){KEYS.forEach(k=>pending.add(k));push();return}
     if(docs.t<=meta.synced){if(meta.dirty){KEYS.forEach(k=>pending.add(k));push()}return}
     // cloud is newer than what this device last synced
@@ -2622,7 +2707,8 @@ ACTS.push(a=>{if(a==='cloudUse'){close();applyRemote(CLOUD._docs);return true}
   if(a==='cloudKeep'){close();KEYS.forEach(k=>pending.add(k));push();return true}});
 addEventListener('pagehide',()=>{if(pending.size)push()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending.size)push()});
-return {mark,connect,paint,push:()=>{KEYS.forEach(k=>pending.add(k));push()},get state(){return state},avail};
+return {mark,connect,paint,push:()=>{KEYS.forEach(k=>pending.add(k));push()},get state(){return state},avail,withT,
+  list:n=>db&&uid?db.collection('data/users/'+uid+'/lists/'+n):null,ready:f=>{onReady.push(f);if(state==='on')f()}};
 })();
 $('#cloudBtn').addEventListener('click',()=>{sfx.tap();if(CLOUD.state==='on')CLOUD.push();else CLOUD.connect()});
 cloudMark=CLOUD.mark;CLOUD.paint();if(CLOUD.avail)setTimeout(()=>CLOUD.connect(),0);
