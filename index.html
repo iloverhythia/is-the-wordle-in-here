@@ -899,27 +899,50 @@ function xword(words,r,max=11,lim=99){
     if(opts.length){opts.sort((a,b)=>a.s-b.s);const o=opts[0];put(w,o.x,o.y,o.d)}}
   const b=box();
   return {w:b.x1-b.x0+1,h:b.y1-b.y0+1,words:P.map(p=>({w:p.w,cells:p.cells.map(k=>{const [x,y]=k.split(',').map(Number);return (y-b.y0)*(b.x1-b.x0+1)+(x-b.x0)})}))}}
-function wheelLevel(lv){
-  const r=RNG(lv*7919+13),L=lv<=4?4:lv<=15?5:lv<=40?6:lv<=90?7:8,want=Math.min(8,4+Math.floor(lv/6));
-  for(let t=0;t<400;t++){const base=BY[L][r()*BY[L].length|0];if(!base)continue;
-    const subs=[...new Set(COMMON.filter(w=>w.length>=3&&w.length<=L&&w!==base&&fits(w,base)))];
-    if(subs.length<Math.min(3,want-1)&&t<300)continue;
-    // longest words first, shuffled within a length
+// difficulty comes from IQ: d=IQ-100. Bigger d -> more letters, more letters to fill in, longer words
+const wwSpec=d=>({L:Math.min(9,4+Math.floor(d/30)),T:Math.round(11+d*.25),mn:d>=200?4:3});
+// used: base words already played (never repeated while fresh ones remain); last: the previous level's size
+function wheelLevel(d,seed,used=[],last=0){
+  const r=RNG(seed*7919+d*31+13),U=new Set(used);let {L:L0,T,mn}=wwSpec(d),best=null;
+  // if this many letters can't make a bigger puzzle than last time, try one more letter
+  let LM=9;while(LM>4&&!(BY[LM]||[]).length)LM--;L0=Math.min(L0,LM);
+  for(let L=L0;L<=LM;L++){if(best&&best.n>last)break;
+  const pool=BY[L].filter(w=>!U.has(w)),bases=pool.length?pool:BY[L];
+  for(let t=0;t<50;t++){const base=bases[r()*bases.length|0];
+    const subs=[...new Set(COMMON.filter(w=>w.length>=mn&&w.length<=L&&w!==base&&fits(w,base)))];
+    if(subs.length<3)continue;
     subs.sort((a,b)=>b.length-a.length||r()-.5);
-    const pickd=[base,...subs.slice(0,want*2)];
-    const X=xword(pickd,r,9,want);if(X.words.length<Math.min(want,3+Math.min(lv,3))&&t<300)continue;
-    let letters=base.split('');for(let i=letters.length-1;i>0;i--){const j=r()*(i+1)|0;[letters[i],letters[j]]=[letters[j],letters[i]]}
-    if(letters.join('')===base)letters.reverse();
-    const grid=Array(X.w*X.h).fill(null);X.words.forEach(o=>o.cells.forEach((c,i)=>grid[c]=o.w[i]));
-    return {lv,base,letters,cols:X.w,rows:X.h,grid,words:X.words}}
+    const X=xword([base,...subs.slice(0,24)],r,9,12);
+    // keep words (in placement order, so the grid stays joined) until the target size is reached
+    let n=0,k=0;while(k<X.words.length&&n<T){n+=X.words[k].w.length;k++}
+    const cand={base,X,k,n};
+    if(!best||(best.n<=last&&cand.n>best.n)||(cand.n>last&&Math.abs(cand.n-T)<Math.abs(best.n-T)))best=cand;
+    if(best.n>last&&best.n>=T)break}}
+  if(!best)return null;
+  const {base,X}=best,words=X.words.slice(0,best.k);
+  // re-box the kept words
+  let x0=1e9,x1=-1,y0=1e9,y1=-1;words.forEach(o=>o.cells.forEach(c=>{const x=c%X.w,y=c/X.w|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}));
+  const cols=x1-x0+1,rows=y1-y0+1;words.forEach(o=>o.cells=o.cells.map(c=>((c/X.w|0)-y0)*cols+(c%X.w-x0)));
+  let letters=base.split('');for(let i=letters.length-1;i>0;i--){const j=r()*(i+1)|0;[letters[i],letters[j]]=[letters[j],letters[i]]}
+  if(letters.join('')===base)letters.reverse();
+  const grid=Array(cols*rows).fill(null);words.forEach(o=>o.cells.forEach((c,i)=>grid[c]=o.w[i]));
+  return {base,letters,cols,rows,grid,words,size:best.n}
 }
-G.push({id:'wheel',name:'Word Wheel',icon:'WW',lvl:true,gen:wheelLevel,desc:'Swipe the letter ring to fill the crossword · endless levels',time:0,input:false,
-  how:'Swipe across the letters in the ring to spell words, then let go. Fill every word in the crossword to clear the level. Extra real words count as bonus words: every 3 of them earns a hint. Tap letters or type on a keyboard too. Your level is saved, and there is no last level.',
-  sv(){const m=W.stats.mg.wheel||(W.stats.mg.wheel={played:0,best:0,total:0});if(!m.lv)Object.assign(m,{lv:1,hints:3,found:[],bonus:[],shown:[],meter:0});return m},
+G.push({id:'wheel',name:'Word Wheel',icon:'WW',lvl:true,gen:wheelLevel,spec:wwSpec,desc:'Swipe the letter ring to fill the crossword · endless levels · raise your IQ',time:0,input:false,
+  how:'Swipe across the letters in the ring to spell words, then let go. Fill every word in the crossword to clear the level. Every level you beat raises your IQ, and the higher your IQ, the harder the next level: more letters, longer words and a bigger crossword. At the top sizes a timer starts and gets shorter each level; run out of time and you lose 5 IQ. Extra real words are bonus words: every 3 earns a hint.',
+  sv(){const m=W.stats.mg.wheel||(W.stats.mg.wheel={played:0,best:0,total:0});if(!m.lv)Object.assign(m,{lv:1,hints:3,found:[],bonus:[],shown:[],meter:0});
+    if(m.iq==null){m.iq=100+Math.min(150,(m.lv-1)*3);m.P=null}if(!m.used)m.used=[];return m},
   start(c){const m=this.sv();m.played++;W.saveStats();this.load(c)},
-  load(c){const m=this.sv();this.P=wheelLevel(m.lv);this.cur=[];this.done=false;
-    if(m.flv!==m.lv){Object.assign(m,{flv:m.lv,found:[],bonus:[],shown:[]});W.saveStats()}
-    c.label('LEVEL '+m.lv.toLocaleString('en-US'));this.draw(c)},
+  load(c){const m=this.sv();this.cur=[];this.done=false;if(this.tid){clearInterval(this.tid);this.tid=0}
+    if(!m.P||m.P.lv!==m.lv){const d=m.iq-100,P=wheelLevel(d,m.lv*977+m.used.length,m.used,m.last||0);P.lv=m.lv;
+      // past the biggest puzzles: a timer that gets shorter every level instead
+      P.time=P.size>(m.last||0)?(m.tl||0):Math.max(30,(m.tl||240)-4);
+      m.P=P;Object.assign(m,{found:[],bonus:[],shown:[],hu:0,left:P.time});W.saveStats()}
+    this.P=m.P;c.label('LEVEL '+m.lv.toLocaleString('en-US')+' · IQ '+m.iq);
+    if(this.P.time){c.timer(W.fmt(m.left));this.tid=c.every(()=>{if(this.done||c.over)return;m.left--;c.timer(W.fmt(Math.max(0,m.left)));if(m.left<=10&&m.left>0)W.sfx.tick();if(m.left%5===0)W.saveStats();if(m.left<=0)this.timeout(c)},1000)}else c.timer('');
+    this.draw(c)},
+  timeout(c){const m=this.sv();this.done=true;clearInterval(this.tid);this.tid=0;m.iq=Math.max(100,m.iq-5);m.P=null;W.saveStats();W.sfx.bad();
+    c.say('Out of time · IQ −5 · new puzzle','bad');c.later(()=>{if(!c.over)this.load(c)},1600)},
   open(i){const m=this.sv();return m.shown.includes(i)||this.P.words.some(o=>m.found.includes(o.w)&&o.cells.includes(i))},
   draw(c){const P=this.P,m=this.sv(),n=P.letters.length,R=38;this.body=c.body;if(!this.rz){this.rz=()=>this.fit();addEventListener('resize',this.rz)}
     c.body.innerHTML=`<div class="ww"><div class="wwg" style="--c:${P.cols};--r:${P.rows}">${P.grid.map((ch,i)=>ch?`<div class="wwc${this.open(i)?' on':''}" data-c="${i}" style="grid-column:${i%P.cols+1};grid-row:${(i/P.cols|0)+1}">${this.open(i)?U(ch):''}</div>`:'').join('')}</div>
@@ -958,14 +981,18 @@ G.push({id:'wheel',name:'Word Wheel',icon:'WW',lvl:true,gen:wheelLevel,desc:'Swi
     c.say(U(w)+' (Not a word)','bad');W.sfx.bad();this.line()},
   flash(o,cls='shake'){requestAnimationFrame(()=>o.cells.forEach((k,j)=>{const e=this.body.querySelector(`[data-c="${k}"]`);if(e){e.classList.remove('got','shake');void e.offsetWidth;e.style.animationDelay=j*40+'ms';e.classList.add(cls)}}))},
   check(c){const m=this.sv();if(!this.P.grid.every((ch,i)=>!ch||this.open(i))||this.done)return;this.done=true;
-    const bonus=150+m.lv*10;c.add(bonus,0);m.total=(m.total||0)+1;m.best=Math.max(m.best,m.lv);const was=m.lv;m.lv++;m.found=[];m.shown=[];m.bonus=[];W.saveStats();W.reward(bonus,this.P.words.length,false);
-    c.say(`Level ${was.toLocaleString('en-US')} cleared! (+${bonus})`);
+    if(this.tid){clearInterval(this.tid);this.tid=0}
+    const P=this.P,gain=3+(m.hu?0:1)+(m.bonus.length>=2?1:0)+(P.time?2:0),bonus=150+(m.iq-100)*5;
+    c.add(bonus,0);m.total=(m.total||0)+1;m.best=Math.max(m.best,m.lv);const was=m.lv;m.lv++;m.iq+=gain;m.iqBest=Math.max(m.iqBest||0,m.iq);
+    m.used.push(P.base);if(m.used.length>4000)m.used.splice(0,1000);m.last=P.size;m.tl=P.time||0;m.P=null;m.found=[];m.shown=[];m.bonus=[];W.saveStats();W.reward(bonus,P.words.length,false);
+    c.label('LEVEL '+m.lv.toLocaleString('en-US')+' · IQ '+m.iq);
+    c.say(`Level ${was.toLocaleString('en-US')} cleared! +${gain} IQ (+${bonus})`);
     c.later(()=>{if(!c.over)this.load(c)},1400)},
   hint(c){const m=this.sv();if(this.done)return;if(m.hints<=0)return c.say('No hints left · find 3 bonus words for one','bad');
     const shut=this.P.grid.map((ch,i)=>ch&&!this.open(i)?i:-1).filter(i=>i>=0);if(!shut.length)return;
     // reveal the first hidden letter of the shortest unfinished word
     const o=this.P.words.filter(o=>o.cells.some(k=>!this.open(k))).sort((a,b)=>a.w.length-b.w.length)[0];const k=o.cells.find(k=>!this.open(k));
-    m.hints--;m.shown.push(k);
+    m.hints--;m.hu=(m.hu||0)+1;m.shown.push(k);
     this.P.words.forEach(o=>{if(!m.found.includes(o.w)&&o.cells.every(q=>this.open(q)))m.found.push(o.w)});W.saveStats();W.sfx.tap();this.draw(c);this.check(c)},
   onClick(e,c){const b=e.target.closest('[data-ww]');if(!b)return;const a=b.dataset.ww;
     if(a==='go')return this.submit(c);if(a==='clr'){this.cur=[];this.tapMode=false;return this.line()}
@@ -2198,7 +2225,7 @@ function renderModes(){
     <button class="mode" data-other="merge"><div class="t">WG</div><div><b>Word Merge</b><span>Merge idle · drag matching letters together to make the next one. After Z come Greek, Cyrillic, Hebrew, Arabic, Hindi, Thai, Japanese and more alphabets, forever. Lots of upgrades.</span></div><div class="best">Best<br><b style="font-size:13px">${MERGE.info()}</b></div></button>`;
   $('#modeList').innerHTML=MODES.map(m=>`<button class="mode" data-mode="${m.id}"><div class="t">${m.badge}</div><div><b>${m.name}</b><span>${m.desc}</span></div><div class="best">${m.inf?'Total words':'Best'}<br><b style="font-size:16px">${m.inf?prof.inf.total:stats[m.id].best}</b></div></button>`).join('');
 }
-function renderGames(){$('#gameList').innerHTML=GAMES.games.map(g=>`<button class="gcard" data-game="${g.id}"><div class="t">${g.icon}</div><b>${g.name}</b><span>${g.desc}</span><i>${g.lvl?'Level '+(((stats.mg[g.id]||{}).lv)||1):'Best '+((stats.mg[g.id]||{}).best||0)}</i></button>`).join('')}
+function renderGames(){$('#gameList').innerHTML=GAMES.games.map(g=>`<button class="gcard" data-game="${g.id}"><div class="t">${g.icon}</div><b>${g.name}</b><span>${g.desc}</span><i>${g.lvl?'Level '+(((stats.mg[g.id]||{}).lv)||1)+' · IQ '+(((stats.mg[g.id]||{}).iq)||100):'Best '+((stats.mg[g.id]||{}).best||0)}</i></button>`).join('')}
 $('#gameList').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)GAMES.open(b.dataset.game)});
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b){modeTab=b.dataset.mt;sfx.tap();renderModes()}});
 $('#otherList').addEventListener('click',e=>{if(e.target.closest('[data-other=mill]')){sfx.tap();show('idle')}if(e.target.closest('[data-other=dash]')){sfx.tap();show('dash')}if(e.target.closest('[data-other=plat]')){sfx.tap();show('plat')}if(e.target.closest('[data-other=pin]')){sfx.tap();show('pin')}if(e.target.closest('[data-other=merge]')){sfx.tap();show('merge')}});
