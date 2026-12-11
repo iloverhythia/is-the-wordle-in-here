@@ -335,7 +335,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .abc button small{position:absolute;left:14px;top:50%;transform:translateY(-50%);font:800 12px Archivo;opacity:.5}.abc button.done{background:rgba(47,181,138,.5);opacity:.6}
 .card .ava{width:66px;height:66px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .card .w{font:800 15px/1.05 Archivo;letter-spacing:0}
-.card .s{font:400 clamp(24px,7.4vw,32px)/1 "Archivo Black";font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-block;transform-origin:left center}
+.card>div:not(.ava){flex:1;min-width:0}.card .s{font:400 clamp(24px,7.4vw,32px)/1 "Archivo Black";font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-block;transform-origin:left center}
 .card .s.pulse{animation:spulse .45s cubic-bezier(.3,1.6,.5,1)}@keyframes spulse{40%{transform:scale(1.07)}}
 .cardwrap{position:relative;width:min(100%,370px);margin-top:clamp(36px,15vh,150px);filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}.cardwrap .card{margin-top:0;width:100%}
 .ptpop{position:absolute;right:14px;top:-6px;z-index:4;pointer-events:none;font:400 18px/1 "Archivo Black";color:#1d1b3a;background:#ffd76a;padding:6px 10px;border-radius:99px;box-shadow:0 3px 0 #c99a2e,0 6px 14px rgba(0,0,0,.25);animation:ptpop calc(1.6s * var(--sp)) cubic-bezier(.22,.61,.36,1) forwards}
@@ -594,7 +594,7 @@ let shown=0,raf;
 function upd(){
   $('#mgLbl').textContent=cur.label!=null?cur.label:'WORDS: '+cur.count;
   cancelAnimationFrame(raf);const from=shown,to=cur.score,t0=performance.now(),D=900*W.SP();
-  const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;shown=Math.round(from+(to-from)*e);$('#mgScore').textContent='SCORE: '+W.pad(shown);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
+  const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;shown=Math.round(from+(to-from)*e);$('#mgScore').textContent='SCORE: '+W.pad(shown);W.fitS&&W.fitS($('#mgScore'));if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
 }
 function open(g){
   cleanup();cur={g,score:0,count:0,label:null,clean:[],over:false,running:false};shown=0;
@@ -2057,7 +2057,9 @@ const veil=$('#veil'),sheet=$('#sheet');
   document.addEventListener('pointerup',()=>{if(dr&&dr.moved){const t=dr.t;t.addEventListener('click',e=>{e.stopPropagation();e.preventDefault()},{capture:true,once:true});setTimeout(()=>{dr=null},0)}else dr=null});}
 const modal=(html,mid)=>{sheet.innerHTML=html;veil.classList.toggle('mid',!!mid);veil.classList.add('on')};
 const close=()=>veil.classList.remove('on');
-const pad=n=>String(n).padStart(4,'0');
+const pad=n=>n<1e4?String(n).padStart(4,'0'):n.toLocaleString('en-US');
+// shrink the score text so big numbers stay inside the card
+function fitS(el){if(!el)return;const n=el.textContent.length;if(el._n===n)return;el.style.fontSize='';const w=el.parentElement.clientWidth,sw=el.scrollWidth;if(w)el._n=n;if(w&&sw>w)el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*w/sw*.98).toFixed(1)+'px'}
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 let toastT;
 function toast(t){const el=$('#toast');el.innerHTML=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)}
@@ -2275,7 +2277,7 @@ function layout(){
   const ts=Math.min(64,Math.floor((w-g*(n-1))/n));$('#rack').classList.toggle('wide',L>10);if(L>10)$('#rack').style.maxWidth=(n*ts+(n-1)*g)+'px';else $('#rack').style.maxWidth='';
   document.documentElement.style.setProperty('--ts',ts+'px');document.documentElement.style.setProperty('--g',g+'px');
 }
-addEventListener('resize',()=>G&&layout());
+addEventListener('resize',()=>{document.querySelectorAll('.card .s').forEach(e=>{e._n=0;fitS(e)});G&&layout()});
 function render(instant,dur=280,spin){dur*=SP();
   const before={};
   if(!instant)document.querySelectorAll('#game .t[data-tile]').forEach(t=>before[t.dataset.tile]=t.getBoundingClientRect());
@@ -2289,9 +2291,9 @@ function render(instant,dur=280,spin){dur*=SP();
     if(dx||dy){t.style.zIndex=5;t.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:dur,easing:'cubic-bezier(.22,.61,.36,1)'}).onfinish=()=>t.style.zIndex=''}});
 }
 function updCard(){
-  if(G.mode.inf){$('#wordsLbl').textContent='TOTAL WORDS: '+prof.inf.total;$('#scoreLbl').textContent='SCORE: '+pad(G.shown);
+  if(G.mode.inf){$('#wordsLbl').textContent='TOTAL WORDS: '+prof.inf.total;$('#scoreLbl').textContent='SCORE: '+pad(G.shown);fitS($('#scoreLbl'));
     $('#info').textContent=`This set: ${G.found.length} of ${G.possible} words`;}
-  else{$('#wordsLbl').textContent='WORDS: '+G.found.length;$('#scoreLbl').textContent='SCORE: '+pad(G.shown);$('#info').textContent=''}
+  else{$('#wordsLbl').textContent='WORDS: '+G.found.length;$('#scoreLbl').textContent='SCORE: '+pad(G.shown);fitS($('#scoreLbl'));$('#info').textContent=''}
 }
 function place(id,at){if(!G.running||G.over||G.slots.includes(id)||G.slots.length>=SLOTN(G.mode.len))return;
   if(at==null||at>G.slots.length)G.slots.push(id);else G.slots.splice(at,0,id);sfx.tap();render()}
@@ -2359,7 +2361,7 @@ function ptPop(p,sel='#cardwrap'){const e=document.createElement('div');e.classN
 let raf;
 function countUp(){cancelAnimationFrame(raf);const from=G.shown,to=G.score,t0=performance.now();
   const el=$('#scoreLbl');
-  const D=1300*SP();const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;G.shown=Math.round(from+(to-from)*e);el.textContent='SCORE: '+pad(G.shown);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+  const D=1300*SP();const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;G.shown=Math.round(from+(to-from)*e);el.textContent='SCORE: '+pad(G.shown);fitS(el);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 $('#enterBtn').onclick=submit;
 $('#shuffleBtn').onclick=()=>{if(!G||G.over)return;shuffle(G.home);sfx.tap();render(false,450,true)};
 $('#quitBtn').onclick=()=>{if(!G)return;
@@ -2434,7 +2436,7 @@ function reward(score,count,beat){
   return `<div class="rew"><span>+${xp} XP</span><span>${COIN}+${coins+bonus}</span></div>${prof.level>lv0?`<div class="pill" style="margin-top:6px">Level up! Level ${prof.level} · ${COIN}+${bonus} bonus</div>`:''}
     <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;margin:6px 0 14px"><span>Lv ${prof.level}</span><div class="bar" style="flex:1"><i id="rwBar" style="width:${sp}%"></i></div><span>${prof.xp}/${need(prof.level)}</span></div>`;
 }
-let GAMES={games:[],open(){}};try{GAMES=installGames({$,DICT,DLIST,COMMON:(WORDS.common||WORDS.s6+' '+WORDS.s7).split(' '),SEEDS,sfx,modal,close,show,toast,pad,fmt,me,settings,stats,SP,
+let GAMES={games:[],open(){}};try{GAMES=installGames({$,DICT,DLIST,COMMON:(WORDS.common||WORDS.s6+' '+WORDS.s7).split(' '),SEEDS,sfx,modal,close,show,toast,pad,fitS,fmt,me,settings,stats,SP,
   saveStats:()=>save('wr-stats',stats),reward,ptPop,applyCard,paused:()=>veil.classList.contains('on'),later:(f,ms)=>setTimeout(f,ms),onAct:f=>ACTS.push(f)})}catch(e){console.error(e)}
 /* ---------- Word Mill: incremental word game ---------- */
 const IDLE=(()=>{
