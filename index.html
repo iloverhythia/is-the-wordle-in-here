@@ -305,7 +305,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .mgword{font:400 clamp(28px,9vw,44px)/1.1 "Archivo Black";letter-spacing:.06em;text-align:center;word-break:break-all}
 .mgsub{opacity:.85;font-weight:700;text-align:center}
 .mgmsg{height:24px;font:800 15px Archivo;text-align:center;white-space:nowrap}
-.mgmsg span{display:inline-block;animation:floatup calc(2s * var(--sp)) cubic-bezier(.22,.61,.36,1) forwards;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mgmsg span{pointer-events:none;display:inline-block;animation:floatup calc(2s * var(--sp)) cubic-bezier(.22,.61,.36,1) forwards;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 .mgmsg .bad{color:#ff9d9d}
 .mgform{display:flex;gap:8px;width:100%;margin:6px 0 4px}
 .mgform input{flex:1;min-width:0;min-height:52px;border-radius:12px;border:0;padding:0 14px;font:400 20px "Archivo Black";letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.25);color:#fff;outline:none}
@@ -324,6 +324,18 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .wsg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.wsg .t{width:100%;height:auto;aspect-ratio:1;cursor:pointer;font-size:calc(var(--s)*.5)}
 .wso{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .lgrid{display:grid;grid-template-columns:repeat(4,auto);gap:8px}
+.ww{--z:30px;--rg:200px;width:100%;margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.wwg{display:grid;grid-template-columns:repeat(var(--c),var(--z));grid-template-rows:repeat(var(--r),var(--z));gap:3px}
+.wwc{border-radius:calc(var(--z)*.18);background:rgba(0,0,0,.24);box-shadow:inset 0 2px 4px rgba(0,0,0,.25);display:grid;place-items:center;font:400 calc(var(--z)*.56)/1 "Archivo Black";color:var(--tink);text-shadow:var(--tts)}
+.wwc.on{background:var(--tbg);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.wwc.got{animation:wwgot calc(.5s * var(--sp)) cubic-bezier(.3,1.6,.5,1) backwards}@keyframes wwgot{0%{transform:scale(.4);opacity:0}}
+.wwc.shake{animation:wwsh .4s}@keyframes wwsh{30%{transform:translateY(-5px)}60%{transform:translateY(2px)}}
+.wwp{min-height:30px;font:400 24px/30px "Archivo Black";letter-spacing:.08em}
+.wwr{position:relative;width:var(--rg);aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,currentColor 10%,transparent);cursor:pointer;flex:none}
+.wwr svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.wwr polyline{fill:none;stroke:var(--enter);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.wwr .t{position:absolute;--s:clamp(26px,calc(var(--rg)*.24),56px);transform:translate(-50%,-50%);transition:transform .12s}
+.wwr .t.sel{transform:translate(-50%,-50%) scale(1.12);box-shadow:0 0 0 3px var(--enter)}
+.wwb [hidden]{display:none}.wwb .go{background:var(--enter);color:#1d1b3a}.wwb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.wwb button{min-height:36px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);font:800 14px Archivo}
 .hive{display:flex;flex-direction:column;align-items:center;gap:6px}.hive>div{display:flex;gap:8px;align-items:center}
 .rain{position:relative;width:100%;flex:1;min-height:260px;border-radius:14px;background:rgba(0,0,0,.16);overflow:hidden}
 .rain span{position:absolute;font:400 17px "Archivo Black";background:var(--card);color:#14201f;padding:4px 9px;border-radius:8px;transform:translateX(-50%);box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .25s,opacity .25s}
@@ -862,7 +874,112 @@ G.push({id:'abc',name:'ABC Order',icon:'AZ',desc:'Tap the words in alphabetical 
   onClick(e,c){const b=e.target.closest('[data-w]');if(b)this.tap(b.dataset.w,c)},
   onKey(k,c){if(/^[1-5]$/.test(k))this.tap(this.ws[+k-1],c);else return false}});
 
-W.GAMES=G;
+/* 19 Word Wheel: swipe the ring of letters to fill a crossword, endless levels */
+const RNG=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const fits=(w,bag)=>{const c={};for(const ch of bag)c[ch]=(c[ch]||0)+1;for(const ch of w){if(!c[ch])return false;c[ch]--}return true};
+// greedy crossword: each word must cross one already placed, no touching side by side
+function xword(words,r,max=11,lim=99){
+  const cell=new Map(),P=[],K=(x,y)=>x+','+y;
+  const ok=(w,x,y,d)=>{const dx=d?0:1,dy=d?1:0;let cross=0;
+    if(cell.has(K(x-dx,y-dy))||cell.has(K(x+dx*w.length,y+dy*w.length)))return -1;
+    for(let i=0;i<w.length;i++){const cx=x+dx*i,cy=y+dy*i,c=cell.get(K(cx,cy));
+      if(c){if(c.ch!==w[i]||c.d.has(d))return -1;cross++}
+      else if(cell.has(K(cx+dy,cy+dx))||cell.has(K(cx-dy,cy-dx)))return -1}
+    return cross};
+  const put=(w,x,y,d)=>{const dx=d?0:1,dy=d?1:0,cells=[];for(let i=0;i<w.length;i++){const k=K(x+dx*i,y+dy*i);const c=cell.get(k)||{ch:w[i],d:new Set()};c.d.add(d);cell.set(k,c);cells.push(k)}P.push({w,cells})};
+  const box=()=>{let a=1e9,b=-1e9,c=1e9,e=-1e9;for(const k of cell.keys()){const [x,y]=k.split(',').map(Number);a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);e=Math.max(e,y)}return {x0:a,x1:b,y0:c,y1:e}};
+  put(words[0],0,0,0);
+  for(const w of words.slice(1)){if(P.length>=lim)break;const opts=[];
+    for(const p of P)p.cells.forEach((k,i)=>{const [px,py]=k.split(',').map(Number),c=cell.get(k);if(c.d.size>1)return;const d=c.d.has(0)?1:0;
+      for(let j=0;j<w.length;j++)if(w[j]===p.w[i]){const x=d?px:px-j,y=d?py-j:py,n=ok(w,x,y,d);if(n<1)continue;
+        put(w,x,y,d);const b=box();P.pop();
+        // undo the trial placement
+        for(let q=0;q<w.length;q++){const kk=K(x+(d?0:q),y+(d?q:0)),cc=cell.get(kk);cc.d.delete(d);if(!cc.d.size)cell.delete(kk)}
+        const W2=b.x1-b.x0+1,H2=b.y1-b.y0+1;if(W2>max||H2>max)continue;opts.push({x,y,d,s:W2*H2-n*6+Math.abs(W2-H2)*2+r()*3})}});
+    if(opts.length){opts.sort((a,b)=>a.s-b.s);const o=opts[0];put(w,o.x,o.y,o.d)}}
+  const b=box();
+  return {w:b.x1-b.x0+1,h:b.y1-b.y0+1,words:P.map(p=>({w:p.w,cells:p.cells.map(k=>{const [x,y]=k.split(',').map(Number);return (y-b.y0)*(b.x1-b.x0+1)+(x-b.x0)})}))}}
+function wheelLevel(lv){
+  const r=RNG(lv*7919+13),L=lv<=4?4:lv<=15?5:lv<=40?6:lv<=90?7:8,want=Math.min(8,4+Math.floor(lv/6));
+  for(let t=0;t<400;t++){const base=BY[L][r()*BY[L].length|0];if(!base)continue;
+    const subs=[...new Set(COMMON.filter(w=>w.length>=3&&w.length<=L&&w!==base&&fits(w,base)))];
+    if(subs.length<Math.min(3,want-1)&&t<300)continue;
+    // longest words first, shuffled within a length
+    subs.sort((a,b)=>b.length-a.length||r()-.5);
+    const pickd=[base,...subs.slice(0,want*2)];
+    const X=xword(pickd,r,9,want);if(X.words.length<Math.min(want,3+Math.min(lv,3))&&t<300)continue;
+    let letters=base.split('');for(let i=letters.length-1;i>0;i--){const j=r()*(i+1)|0;[letters[i],letters[j]]=[letters[j],letters[i]]}
+    if(letters.join('')===base)letters.reverse();
+    const grid=Array(X.w*X.h).fill(null);X.words.forEach(o=>o.cells.forEach((c,i)=>grid[c]=o.w[i]));
+    return {lv,base,letters,cols:X.w,rows:X.h,grid,words:X.words}}
+}
+G.push({id:'wheel',name:'Word Wheel',icon:'WW',lvl:true,gen:wheelLevel,desc:'Swipe the letter ring to fill the crossword · endless levels',time:0,input:false,
+  how:'Swipe across the letters in the ring to spell words, then let go. Fill every word in the crossword to clear the level. Extra real words count as bonus words: every 3 of them earns a hint. Tap letters or type on a keyboard too. Your level is saved, and there is no last level.',
+  sv(){const m=W.stats.mg.wheel||(W.stats.mg.wheel={played:0,best:0,total:0});if(!m.lv)Object.assign(m,{lv:1,hints:3,found:[],bonus:[],shown:[],meter:0});return m},
+  start(c){const m=this.sv();m.played++;W.saveStats();this.load(c)},
+  load(c){const m=this.sv();this.P=wheelLevel(m.lv);this.cur=[];this.done=false;
+    if(m.flv!==m.lv){Object.assign(m,{flv:m.lv,found:[],bonus:[],shown:[]});W.saveStats()}
+    c.label('LEVEL '+m.lv.toLocaleString('en-US'));this.draw(c)},
+  open(i){const m=this.sv();return m.shown.includes(i)||this.P.words.some(o=>m.found.includes(o.w)&&o.cells.includes(i))},
+  draw(c){const P=this.P,m=this.sv(),n=P.letters.length,R=38;this.body=c.body;if(!this.rz){this.rz=()=>this.fit();addEventListener('resize',this.rz)}
+    c.body.innerHTML=`<div class="ww"><div class="wwg" style="--c:${P.cols};--r:${P.rows}">${P.grid.map((ch,i)=>ch?`<div class="wwc${this.open(i)?' on':''}" data-c="${i}" style="grid-column:${i%P.cols+1};grid-row:${(i/P.cols|0)+1}">${this.open(i)?U(ch):''}</div>`:'').join('')}</div>
+      <div class="wwp" aria-live="polite">${U(this.cur.map(i=>P.letters[i]).join(''))}</div>
+      <div class="wwr"><svg viewBox="0 0 100 100" aria-hidden="true"><polyline/></svg>${P.letters.map((ch,i)=>{const a=i/n*Math.PI*2-Math.PI/2;return `<div class="t${this.cur.includes(i)?' sel':''}" data-l="${i}" style="left:${50+R*Math.cos(a)}%;top:${50+R*Math.sin(a)}%">${U(ch)}</div>`}).join('')}</div>
+      <div class="wwb"><button data-ww="go" class="go" hidden>Go</button><button data-ww="clr" hidden>Clear</button><button data-ww="mix" aria-label="Shuffle letters">Shuffle</button><button data-ww="hint">Hint · ${m.hints}</button><button data-ww="bonus">Bonus ${m.bonus.length} · ${m.meter}/3</button></div></div>`;
+    this.wire(c);this.fit();this.line()},
+  // size the grid and ring to the space the screen actually has
+  fit(){const b=this.body,ww=b&&b.querySelector('.ww');if(!ww)return;const P=this.P,H=b.clientHeight-8,Wd=Math.min(b.clientWidth,560)-16,free=Math.max(160,H-30-36-40);
+    const ring=Math.max(104,Math.min(250,Wd*.8,free*.46)),gh=free-ring,z=Math.max(12,Math.min(40,(Wd-3*(P.cols-1))/P.cols,(gh-3*(P.rows-1))/P.rows));
+    ww.style.setProperty('--z',z.toFixed(1)+'px');ww.style.setProperty('--rg',ring.toFixed(0)+'px');
+    const over=ww.offsetHeight-b.clientHeight;if(over>0&&!this.fitting){this.fitting=1;const k=Math.max(.6,1-over/Math.max(1,ring+P.rows*z));
+      ww.style.setProperty('--z',Math.max(12,z*k).toFixed(1)+'px');ww.style.setProperty('--rg',Math.max(100,ring*k).toFixed(0)+'px');this.fitting=0}},
+  line(){const ring=this.ringEl;if(!ring)return;const pts=this.cur.map(i=>{const t=ring.querySelector(`[data-l="${i}"]`);return parseFloat(t.style.left)+','+parseFloat(t.style.top)});if(this.tip&&pts.length)pts.push(this.tip);ring.querySelector('polyline').setAttribute('points',pts.join(' '));
+    ring.querySelectorAll('[data-l]').forEach(t=>t.classList.toggle('sel',this.cur.includes(+t.dataset.l)));this.body.querySelector('[data-ww=go]').hidden=!(this.tapMode&&this.cur.length);this.body.querySelector('[data-ww=clr]').hidden=!this.cur.length;
+    this.body.querySelector('.wwp').textContent=U(this.cur.map(i=>this.P.letters[i]).join(''))},
+  wire(c){const ring=this.ringEl=c.body.querySelector('.wwr');let drag=false,moved=false;
+    const hit=e=>{const r=ring.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;let best=null,bd=12;
+      ring.querySelectorAll('[data-l]').forEach(t=>{const d=Math.hypot(parseFloat(t.style.left)-x,parseFloat(t.style.top)-y);if(d<bd){bd=d;best=+t.dataset.l}});return {i:best,p:x.toFixed(1)+','+y.toFixed(1)}};
+    // drag: add new letters, slide back onto the previous one to undo
+    const add=i=>{if(i==null)return;const k=this.cur.indexOf(i);if(k<0){this.cur.push(i);W.sfx.tap()}else if(k===this.cur.length-2)this.cur.pop()};
+    ring.onpointerdown=e=>{if(c.over||this.done)return;const h=hit(e);if(h.i==null)return;e.preventDefault();ring.setPointerCapture(e.pointerId);drag=true;moved=false;
+      if(!this.tapMode)this.cur=[];
+      if(this.tapMode&&this.cur[this.cur.length-1]===h.i){this.cur.pop();this.down=-1}else{this.down=this.cur.includes(h.i)?-1:h.i;add(h.i)}this.line()};
+    ring.onpointermove=e=>{if(!drag)return;const h=hit(e);this.tip=h.p;if(h.i!=null&&h.i!==this.cur[this.cur.length-1]){moved=true;add(h.i)}this.line()};
+    ring.onpointerup=ring.onpointercancel=()=>{if(!drag)return;drag=false;this.tip=null;
+      if(moved)return this.submit(c);
+      // a tap: keep building the word, the Go button sends it
+      this.tapMode=this.cur.length>0;this.line()}},
+  submit(c){const w=this.cur.map(i=>this.P.letters[i]).join('');this.cur=[];this.tapMode=null;this.tip=null;if(w.length<3){this.line();return}
+    const m=this.sv(),o=this.P.words.find(o=>o.w===w);
+    if(o){if(m.found.includes(w)){c.say(U(w)+' (Already found)','bad');this.line();this.flash(o);return}
+      m.found.push(w);W.saveStats();c.add(score(w,60));c.say(U(w)+' (+'+score(w,60)+')');this.draw(c);this.flash(o,'got');this.check(c);return}
+    if(DICT.has(w)){if(m.bonus.includes(w)){c.say(U(w)+' (Bonus word already found)','bad');return this.line()}
+      m.bonus.push(w);m.meter++;let t='Bonus word: '+U(w)+' (+'+score(w,20)+')';if(m.meter>=3){m.meter=0;m.hints++;t+=' · +1 hint'}W.saveStats();c.add(score(w,20));c.say(t);this.draw(c);return}
+    c.say(U(w)+' (Not a word)','bad');W.sfx.bad();this.line()},
+  flash(o,cls='shake'){requestAnimationFrame(()=>o.cells.forEach((k,j)=>{const e=this.body.querySelector(`[data-c="${k}"]`);if(e){e.classList.remove('got','shake');void e.offsetWidth;e.style.animationDelay=j*40+'ms';e.classList.add(cls)}}))},
+  check(c){const m=this.sv();if(!this.P.grid.every((ch,i)=>!ch||this.open(i))||this.done)return;this.done=true;
+    const bonus=150+m.lv*10;c.add(bonus,0);m.total=(m.total||0)+1;m.best=Math.max(m.best,m.lv);const was=m.lv;m.lv++;m.found=[];m.shown=[];m.bonus=[];W.saveStats();W.reward(bonus,this.P.words.length,false);
+    c.say(`Level ${was.toLocaleString('en-US')} cleared! (+${bonus})`);
+    c.later(()=>{if(!c.over)this.load(c)},1400)},
+  hint(c){const m=this.sv();if(this.done)return;if(m.hints<=0)return c.say('No hints left · find 3 bonus words for one','bad');
+    const shut=this.P.grid.map((ch,i)=>ch&&!this.open(i)?i:-1).filter(i=>i>=0);if(!shut.length)return;
+    // reveal the first hidden letter of the shortest unfinished word
+    const o=this.P.words.filter(o=>o.cells.some(k=>!this.open(k))).sort((a,b)=>a.w.length-b.w.length)[0];const k=o.cells.find(k=>!this.open(k));
+    m.hints--;m.shown.push(k);
+    this.P.words.forEach(o=>{if(!m.found.includes(o.w)&&o.cells.every(q=>this.open(q)))m.found.push(o.w)});W.saveStats();W.sfx.tap();this.draw(c);this.check(c)},
+  onClick(e,c){const b=e.target.closest('[data-ww]');if(!b)return;const a=b.dataset.ww;
+    if(a==='go')return this.submit(c);if(a==='clr'){this.cur=[];this.tapMode=false;return this.line()}
+    if(a==='mix'){const P=this.P;let s;do{s=shuf(P.letters)}while(s.join('')===P.letters.join('')&&new Set(s).size>1);P.letters=s;this.cur=[];W.sfx.tap();this.draw(c)}
+    else if(a==='hint')this.hint(c);
+    else if(a==='bonus'){const m=this.sv();W.modal(`<h2>Bonus words</h2><p>${m.bonus.length?m.bonus.map(w=>U(w)).join(' · '):'None yet. Any real word from these letters that isn’t in the crossword counts.'}</p><p style="opacity:.75;font-size:13px">Every 3 bonus words earns a hint.</p><button class="big" data-act="close">OK</button>`)}},
+  onKey(k,c){if(this.done)return false;const P=this.P;
+    if(/^[a-z]$/i.test(k)){const ch=k.toLowerCase(),i=P.letters.findIndex((x,j)=>x===ch&&!this.cur.includes(j));if(i<0){W.sfx.bad();return}this.cur.push(i);this.tapMode=true;W.sfx.tap();this.line()}
+    else if(k==='Backspace'){this.cur.pop();this.line()}
+    else if(k==='Enter'){this.submit(c)}
+    else if(k===' '){this.onClick({target:{closest:()=>({dataset:{ww:'mix'}})}},c)}
+    else return false}});
+
+W.GAMES=G;window.WR_GAMES=G;
 return {games:G,open:id=>open(G.find(g=>g.id===id))};
 }
 
@@ -2081,7 +2198,7 @@ function renderModes(){
     <button class="mode" data-other="merge"><div class="t">WG</div><div><b>Word Merge</b><span>Merge idle · drag matching letters together to make the next one. After Z come Greek, Cyrillic, Hebrew, Arabic, Hindi, Thai, Japanese and more alphabets, forever. Lots of upgrades.</span></div><div class="best">Best<br><b style="font-size:13px">${MERGE.info()}</b></div></button>`;
   $('#modeList').innerHTML=MODES.map(m=>`<button class="mode" data-mode="${m.id}"><div class="t">${m.badge}</div><div><b>${m.name}</b><span>${m.desc}</span></div><div class="best">${m.inf?'Total words':'Best'}<br><b style="font-size:16px">${m.inf?prof.inf.total:stats[m.id].best}</b></div></button>`).join('');
 }
-function renderGames(){$('#gameList').innerHTML=GAMES.games.map(g=>`<button class="gcard" data-game="${g.id}"><div class="t">${g.icon}</div><b>${g.name}</b><span>${g.desc}</span><i>Best ${(stats.mg[g.id]||{}).best||0}</i></button>`).join('')}
+function renderGames(){$('#gameList').innerHTML=GAMES.games.map(g=>`<button class="gcard" data-game="${g.id}"><div class="t">${g.icon}</div><b>${g.name}</b><span>${g.desc}</span><i>${g.lvl?'Level '+(((stats.mg[g.id]||{}).lv)||1):'Best '+((stats.mg[g.id]||{}).best||0)}</i></button>`).join('')}
 $('#gameList').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)GAMES.open(b.dataset.game)});
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b){modeTab=b.dataset.mt;sfx.tap();renderModes()}});
 $('#otherList').addEventListener('click',e=>{if(e.target.closest('[data-other=mill]')){sfx.tap();show('idle')}if(e.target.closest('[data-other=dash]')){sfx.tap();show('dash')}if(e.target.closest('[data-other=plat]')){sfx.tap();show('plat')}if(e.target.closest('[data-other=pin]')){sfx.tap();show('pin')}if(e.target.closest('[data-other=merge]')){sfx.tap();show('merge')}});
