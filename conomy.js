@@ -50,7 +50,7 @@ const CD={beg:25,search:20,fish:35,hunt:35,dig:35,crime:40,post:45,work:60,highl
 const fresh=()=>({wallet:250,bank:0,bankMax:2500,xp:0,lvl:1,inv:{},cd:{},job:null,shifts:0,pet:null,deaths:0,daily:0,dstreak:0,weekly:0,
   luck:0,xpb:0,stk:{},px:null,pxT:0,stats:{earned:0,actions:0,fishC:0,huntC:0,digC:0,robs:0,robbed:0,crafts:0},ach:[],bots:null,log:[]});
 let S=Object.assign(fresh(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(window.WR_HOLD)return;try{localStorage.setItem(KEY,JSON.stringify(S));window.WR_MARK&&WR_MARK(KEY)}catch(e){}};
 if(!S.bots)S.bots=BOTS.map((n,i)=>({n,w:ri(200,4000)*(i+1),pad:chance(.3)}));
 if(!S.px){S.px={};STOCKS.forEach(([t,,p])=>S.px[t]=[p])}
 if(S.px[STOCKS[0][0]].length<2)S.pxT=Date.now()-40*15000;

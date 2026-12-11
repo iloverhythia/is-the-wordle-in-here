@@ -3,7 +3,7 @@ window.SINO=(()=>{
 const KEY='wr-sino',$=s=>document.querySelector(s);
 const st=Object.assign({bal:1000,claim:0,stats:{bets:0,wag:0,won:0,big:0},hist:[]},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
 if(!isFinite(st.bal)||st.bal<0)st.bal=1000;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{if(window.WR_HOLD)return;try{localStorage.setItem(KEY,JSON.stringify(st));window.WR_MARK&&WR_MARK(KEY)}catch(e){}};
 const rnd=()=>{const a=new Uint32Array(2);crypto.getRandomValues(a);return (a[0]*2**21+(a[1]>>>11))/2**53};
 const ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});

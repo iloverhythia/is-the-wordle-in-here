@@ -420,6 +420,9 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .buy{background:#ffd76a;color:#3a2600}
 .buy.no{background:rgba(255,255,255,.12);color:rgba(255,255,255,.6)}
 .equip{background:rgba(255,255,255,.18)}
+.big.lab-go{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b0a1a,#1a0f3a);color:#fff;box-shadow:0 6px 0 #05040c,0 0 24px rgba(176,77,255,.45);border:1px solid rgba(125,170,255,.4)}
+.big.lab-go span{background:linear-gradient(90deg,#3de2ff,#b04dff,#ff3df2,#3de2ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:labgo 5s linear infinite;letter-spacing:.06em}
+@keyframes labgo{to{background-position:300% 0}}
 .equipped{background:var(--card);color:#14201f}
 .lock{background:rgba(0,0,0,.25);color:rgba(255,255,255,.7);cursor:default}
 .subtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
@@ -451,11 +454,13 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
   <div class="duo"><button class="big ghost" data-go="shop">Shop</button><button class="big ghost" data-go="avatar">Avatar</button></div>
   <div class="duo"><button class="big ghost" data-go="stats">Stats</button><button class="big ghost" data-go="settings">Settings</button></div>
   <div class="duo"><button class="big ghost" data-go="sino">🎰 WordSINO</button><button class="big ghost" data-go="conomy">💰 WordConomy</button></div>
+  <button class="big lab-go" data-go="lab"><span>📦 CRATE LAB</span></button>
 </div></section>
 
 <!-- WORDSINO -->
 <section class="screen" id="sino"></section>
 <section class="screen" id="conomy"></section>
+<section class="screen" id="lab"></section>
 
 <!-- MODES -->
 <section class="screen" id="modes"><div class="col">
@@ -2110,6 +2115,8 @@ function ACCART(hc){const line=(d,c='#1d1410',w=2.6)=>`<path d="${d}" fill="none
 /* ---------- storage ---------- */
 const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k))||{})}catch(e){return d}};
 let NOSAVE=false,cloudMark=null;
+// WordSINO, WordConomy and Crate Lab live in their own files: they call this after saving so the cloud copy follows
+window.WR_MARK=k=>{try{if(!NOSAVE&&cloudMark)cloudMark(k)}catch(e){}};
 // past Infinite sets are unlimited; only if the browser's storage is ever full do the oldest ones make room
 const save=(k,v)=>{if(NOSAVE)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){
     const h=v&&v.inf&&v.inf.hist;if(Array.isArray(h)&&h.length){let n=0;while(h.length>1){h.length=Math.floor(h.length*.9);n++;try{localStorage.setItem(k,JSON.stringify(v));try{toast('Storage full: made room by removing your oldest past sets')}catch(_){}break}catch(_){}}}}
@@ -2127,6 +2134,8 @@ const newProfile=()=>({v2:1,inf:{total:0,score:0,seed:null,letters:null,found:[]
   av:{skin:SKIN[2],face:'oval',eyes:'dot',mouth:'smirk',hair:'messy',hairColor:HAIRC[1],shirt:PAL[1],bg:PAL[5],top:'hoodie',pattern:'dots',cheeks:false}});
 const prof=load('wr-profile',newProfile());
 const saveP=()=>save('wr-profile',prof);
+// lets Crate Lab (lab.js) read and set the tile you play with
+window.WR_TILE={get:()=>prof.tile,set(id){prof.tile=id;saveP();applyLook()},refresh:()=>{try{applyLook()}catch(e){}}};
 if(!prof.v5){prof.v5=1;prof.theme='dusk'}
 prof.cardStyle=prof.cardStyle||'cs-torn';prof.cardColor=prof.cardColor||'cc-theme';
 ['teal','dusk','antique','cs-torn','cs-ticket','cc-theme'].forEach(x=>{if(!prof.owned.includes(x))prof.owned.push(x)});
@@ -2142,8 +2151,10 @@ const TORN=(()=>{const pts=[];let x=0;while(x<100){pts.push(`${x.toFixed(1)}% ${
   pts.push('100% 3px');const bot=[];x=100;while(x>0){bot.push(`${x.toFixed(1)}% calc(100% - ${(Math.random()*5+(Math.random()<.25?3:0)).toFixed(1)}px)`);x-=Math.random()*2.4+.8}bot.push('0% calc(100% - 3px)');
   return `polygon(${pts.concat(bot).join(',')})`})();
 document.documentElement.style.setProperty('--torn',TORN);
+// the tile you play with: a shop tile, or one you got from a Crate Lab case
+function curTile(){return TILES.find(t=>t.id===prof.tile)||(window.LAB&&LAB.tile(prof.tile))||TILES[0]}
 function applyLook(){
-  const th=THEMES.find(t=>t.id===prof.theme)||THEMES[0],tl=TILES.find(t=>t.id===prof.tile)||TILES[0],r=document.documentElement.style;
+  const th=THEMES.find(t=>t.id===prof.theme)||THEMES[0],tl=curTile(),r=document.documentElement.style;
   r.setProperty('--bg',th.bg);r.setProperty('--bg2',th.bg2);r.setProperty('--hi',th.hi);r.setProperty('--slot',th.slot);const lift=(c,k)=>`color-mix(in srgb,${c},#fff ${k}%)`;r.setProperty('--pat',th.pat||.07);r.setProperty('--card',th.card||lift(th.hi,72));r.setProperty('--enter',th.enter||lift(th.hi,62));r.setProperty('--btn',th.btn||lift(th.hi,62));r.setProperty('--btnE',th.btnE||lift(th.bg,25));r.setProperty('--btnI',th.btnI||'#1d1b3a');r.setProperty('--specks',SPECKS);
   if(th.pimg){r.setProperty('--patimg',th.pimg);r.setProperty('--patsz',th.psz);r.setProperty('--patpos',th.ppos)}else['--patimg','--patsz','--patpos'].forEach(k=>r.removeProperty(k));
   r.setProperty('--tbg',tl.bg);r.setProperty('--tedge',tl.edge);r.setProperty('--thi',tl.hi);r.setProperty('--tink',tl.ink);r.setProperty('--tts',tl.ts);
@@ -2200,7 +2211,7 @@ const sfx={
 
 /* ---------- navigation & shared ---------- */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-  ({menu:renderMenu,modes:renderModes,stats:renderStats,settings:renderSettings,shop:renderShop,avatar:renderAvatar,idle:()=>IDLE.open(),dash:()=>DASH.open(),plat:()=>PLAT.open(),pin:()=>PIN.open(),merge:()=>MERGE.open(),sino:()=>window.SINO&&SINO.open(),conomy:()=>window.CONOMY&&CONOMY.open()}[id]||(()=>{}))();}
+  ({menu:renderMenu,modes:renderModes,stats:renderStats,settings:renderSettings,shop:renderShop,avatar:renderAvatar,idle:()=>IDLE.open(),dash:()=>DASH.open(),plat:()=>PLAT.open(),pin:()=>PIN.open(),merge:()=>MERGE.open(),sino:()=>window.SINO&&SINO.open(),conomy:()=>window.CONOMY&&CONOMY.open(),lab:()=>window.LAB&&LAB.open()}[id]||(()=>{}))();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){sfx.back();show(b.dataset.go)}});
 const veil=$('#veil'),sheet=$('#sheet');
 // sideways tab strips (worlds): let a mouse wheel or a mouse drag scroll them on a PC
@@ -2328,7 +2339,7 @@ const FIXED=['cs-wood','cs-chalk','cs-neon','cs-gold','cs-glass','cs-note'];
 SKINGEN.ccol.forEach(([name,c],i)=>CARDC.push({id:'ccg'+i,name,c,dark:lumC(c)<.5?1:0,price:Math.round((60+i*8)/10)*10,lv:skLv(i)}));
 {let css='';SKINGEN.cards.forEach(([name,body,extra],i)=>{css+=`.cs-g${i}{${body}}`+(extra?extra.replace(/&/g,'.cs-g'+i):'');CARDS.push({id:'cs-g'+i,name,price:Math.round((90+i*10)/10)*10,lv:skLv(i)})});
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
-const LISTS={acc:()=>ACC,tile:()=>TILES,theme:()=>THEMES,card:()=>CARDS,ccol:()=>CARDC};
+const LISTS={labtile:()=>window.LAB?LAB.tiles():[],acc:()=>ACC,tile:()=>TILES,theme:()=>THEMES,card:()=>CARDS,ccol:()=>CARDC};
 function cardClass(style,col){const cc=CARDC.find(x=>x.id===col)||CARDC[0];return 'card '+style+(cc.dark&&!FIXED.includes(style)?' dark':'')}
 function applyCard(){const cc=CARDC.find(x=>x.id===prof.cardColor)||CARDC[0];document.documentElement.style.setProperty('--cardc',cc.c||'var(--card)');
   document.querySelectorAll('[data-card]').forEach(e=>e.className=cardClass(prof.cardStyle,prof.cardColor))}
@@ -2336,7 +2347,7 @@ const miniCard=(style,col)=>{const cc=CARDC.find(x=>x.id===col)||CARDC[0];return
 let shopTab='acc',shopSlot='hat';
 function itemState(it,kind){
   const owned=it.price===0||prof.owned.includes(it.id);
-  const on=kind==='acc'?prof.eq[it.slot]===it.id:kind==='tile'?prof.tile===it.id:kind==='card'?prof.cardStyle===it.id:kind==='ccol'?prof.cardColor===it.id:prof.theme===it.id;
+  const on=kind==='acc'?prof.eq[it.slot]===it.id:kind==='tile'||kind==='labtile'?prof.tile===it.id:kind==='card'?prof.cardStyle===it.id:kind==='ccol'?prof.cardColor===it.id:prof.theme===it.id;
   if(on)return `<button class="equipped" data-eq="${it.id}" data-kind="${kind}">${kind==='acc'?'Take off':'Equipped'}</button>`;
   if(owned)return `<button class="equip" data-eq="${it.id}" data-kind="${kind}">${kind==='acc'?'Wear':'Use'}</button>`;
   if(it.lv&&prof.level<it.lv)return `<button class="lock" disabled>Level ${it.lv}</button>`;
@@ -2353,7 +2364,7 @@ function renderShop(){
     return `<div class="item ${prof.eq[a.slot]===a.id?'eq':''}"><div class="pv">${avatarSVG(prof.av,eq,'avs')}</div><b>${a.name}</b>${itemState(a,'acc')}</div>`});
   else if(shopTab==='card'&&shopSlot==='style')items=CARDS.map(t=>`<div class="item ${prof.cardStyle===t.id?'eq':''}"><div class="pv">${miniCard(t.id,prof.cardColor)}</div><b>${t.name}</b>${itemState(t,'card')}</div>`);
   else if(shopTab==='card')items=CARDC.map(t=>`<div class="item ${prof.cardColor===t.id?'eq':''}"><div class="pv">${miniCard(FIXED.includes(prof.cardStyle)?'cs-torn':prof.cardStyle,t.id)}</div><b>${t.name}</b>${itemState(t,'ccol')}</div>`);
-  else if(shopTab==='tile')items=TILES.map(t=>`<div class="item ${prof.tile===t.id?'eq':''}"><div class="pv"><div class="tiles">${'ABC'.split('').map(c=>`<div class="t" style="${tileStyle(t)}">${c}</div>`).join('')}</div></div><b>${t.name}</b>${itemState(t,'tile')}</div>`);
+  else if(shopTab==='tile')items=(window.LAB?LAB.tiles():[]).map(t=>`<div class="item ${prof.tile===t.id?'eq':''}" style="box-shadow:0 0 0 2px ${t.rc}"><div class="pv"><div class="tiles">${'ABC'.split('').map(c=>`<div class="t" style="${tileStyle(t)}">${c}</div>`).join('')}</div></div><b>${t.name}</b><small style="font-size:11px;opacity:.75;font-weight:700">Crate Lab · ${t.sub}</small>${itemState(t,'labtile')}</div>`).concat(TILES.map(t=>`<div class="item ${prof.tile===t.id?'eq':''}"><div class="pv"><div class="tiles">${'ABC'.split('').map(c=>`<div class="t" style="${tileStyle(t)}">${c}</div>`).join('')}</div></div><b>${t.name}</b>${itemState(t,'tile')}</div>`));
   else items=THEMES.map(t=>`<div class="item ${prof.theme===t.id?'eq':''}"><div class="pv" style="position:relative;background:radial-gradient(120% 90% at 50% 35%,${t.hi},${t.bg} 50%,${t.bg2})">${t.pimg&&t.pimg!=='none'?`<i style="position:absolute;inset:0;pointer-events:none;background-image:${t.pimg};background-size:${t.psz};background-position:${t.ppos};opacity:${Math.min(.5,(t.pat||.07)*.9)}"></i>`:''}<div class="tiles" style="position:relative"><div class="t" style="--s:30px;background:${t.slot};box-shadow:inset 0 3px 6px #0005"></div><div class="t" style="--s:30px;font-size:17px">A</div><div class="t" style="--s:30px;font-size:17px">B</div></div></div><b>${t.name}</b>${itemState(t,'theme')}</div>`);
   $('#shopGrid').innerHTML=items.join('');
 }
@@ -2368,7 +2379,7 @@ $('#shop').addEventListener('click',e=>{
 });
 function equip(it,kind,force){
   if(kind==='acc')prof.eq[it.slot]=(!force&&prof.eq[it.slot]===it.id)?null:it.id;
-  else if(kind==='tile')prof.tile=it.id;else if(kind==='card')prof.cardStyle=it.id;else if(kind==='ccol')prof.cardColor=it.id;else prof.theme=it.id;
+  else if(kind==='tile'||kind==='labtile')prof.tile=it.id;else if(kind==='card')prof.cardStyle=it.id;else if(kind==='ccol')prof.cardColor=it.id;else prof.theme=it.id;
   saveP();applyLook();applyCard();renderShop();
 }
 
@@ -2930,7 +2941,7 @@ function Gen(seed,diff,opt){
       // no floor spike right under a ceiling spike: you hop down over those
       for(let i=4;i<L-3;i+=2)if(!dn.some(q=>Math.abs(q-(x+i))<1.6))spk(x+i,0);if(gemDue())gem(x+L/2,1.5);O({t:'G',x:x+L,w:1,g:1,y:0});g.x+=L+4}
     else if(k==='dash'){const n=ri(7,9);circ('o',x+1.2,1.7,{k:'d'});for(let i=0;i<n;i++)spk(x+2+i,0);if(dd>6)for(let i=1;i<n-1;i+=3)spk(x+2+i,3.4,true);g.x+=n+3}
-    else if(k==='tele'){O({t:'T',x,w:1,y:0,tx:x,ty:3.3});blk(x+3,0,2,3);if(gemDue())gem(x+4,4.6);g.x+=6}
+    else if(k==='tele'){O({t:'T',x,w:1,y:0,tx:x,ty:3.3});blk(x+1.6,0,3.4,3);if(gemDue())gem(x+3.3,4.6);g.x+=6} // you come out right above the block, so you land on top of it
     else if(k==='slam'){O({t:'p',x,y:0,w:1,k:'y'});circ('o',x+2.5,3.6,{k:'k'});for(let i=0;i<3;i++)spk(x+6+i,0);g.x+=9}
     else if(k==='tall'){blk(x,0,2,dd>6?3:2.5);g.x+=2;if(dd>4){spk(g.x+1.5,0);g.x+=2.5}}
     else if(k==='fake'){for(let i=0;i<2;i++)O({t:'s',x:x+i,y:0,w:1,fake:1});const n=ri(1,2);for(let i=0;i<n;i++)spk(x+4+i,0);g.x+=4+n}
@@ -3185,7 +3196,7 @@ const endDiff=x=>Math.min(14,1+Math.max(0,x)/160+Math.max(0,x-1500)/400);
 const mkEndless=()=>{const g=Gen(Date.now()%1e9,1,{modes:MODES,feat:F8,len:0,gems:0});g.x=8;g.build(120);g.objs.sort((a,b)=>a.x-b.x);return g};
 function startEndless(){const g=mkEndless();cur={info:{id:'endless',w:WORLDS[9],seed:3},lv:{objs:g.objs,secs:g.secs,len:Infinity},endless:true,gen:g,att:0};begin()}
 let pal={};
-function readPal(){const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();const tl=TILES.find(t=>t.id===prof.tile)||TILES[0],hx=(tl.bg.slice(tl.bg.lastIndexOf('gradient(')).match(/#[0-9a-f]{6}/gi)||['#b9975c','#9d7c45','#866839']);
+function readPal(){const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();const tl=curTile(),hx=(tl.bg.slice(tl.bg.lastIndexOf('gradient(')).match(/#[0-9a-f]{6}/gi)||['#b9975c','#9d7c45','#866839']);
   pal={slot:v('--slot')||'#272036',line:v('--enter')||'#aeadf2',card:v('--card')||'#bfe3dc',t1:hx[0],t2:hx[1]||hx[0],t3:hx[2]||hx[0],edge:tl.edge,ink:tl.ink}}
 function begin(){readPal();show('dash');menu.style.display='none';edUI.style.display='none';hud.style.display='';$('#dPlay').style.display='';resize();restart(true)}
 function resetObjs(fromX){cur.lv.objs.forEach(o=>{if(o.x<fromX)return;o.used=false;o.used2=0;o.touch=0;if(o.t==='k')o.got=false;if(!practiceRun()&&o.t==='g')o.got=false})}
@@ -3851,7 +3862,7 @@ return {busy:()=>!!(cur&&!paused&&$('#dash').classList.contains('on')),levels:WO
 /* ---------- Cloud save (Claude account, artifact only) ---------- */
 const CLOUD=(()=>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const KEYS=['wr-profile','wr-stats','wr-settings','wr-idle','wr-dash','wr-dash-levels','wr-plat','wr-pin','wr-merge'];
+const KEYS=['wr-profile','wr-stats','wr-settings','wr-idle','wr-dash','wr-dash-levels','wr-plat','wr-pin','wr-merge','wr-sino','wr-conomy','wr-lab'];
 const meta=load('wr-cloud',{synced:0,dirty:0});
 let db=null,col=null,uid=null,state='off',timer=null,busy=false,pending=new Set(),avail=!!(window.claude&&window.claude.use);const onReady=[];
 const setMeta=()=>{try{localStorage.setItem('wr-cloud',JSON.stringify(meta))}catch(e){}};
@@ -3869,7 +3880,7 @@ async function push(){if(!col||busy||!pending.size)return;
     await withT(col.doc('meta').set({t}),10000);meta.synced=t;meta.dirty=0;setMeta();state='on'}
   catch(e){ks.forEach(k=>pending.add(k));state='err'}
   busy=false;paint();if(pending.size&&state==='on'&&!timer)timer=setTimeout(()=>{timer=null;push()},2500)}
-function applyRemote(docs){NOSAVE=true;KEYS.forEach(k=>{const d=docs[k];if(d&&typeof d.json==='string'){try{JSON.parse(d.json);localStorage.setItem(k,d.json)}catch(e){}}});
+function applyRemote(docs){NOSAVE=true;window.WR_HOLD=true;KEYS.forEach(k=>{const d=docs[k];if(d&&typeof d.json==='string'){try{JSON.parse(d.json);localStorage.setItem(k,d.json)}catch(e){}}});
   meta.synced=docs.t;meta.dirty=0;setMeta();location.reload()}
 const hasLocal=()=>KEYS.some(k=>localStorage.getItem(k)!=null);
 async function connect(){if(!avail)return;state='wait';paint();
@@ -4237,7 +4248,7 @@ function begin(g){G1=g;Object.assign(g,{t:0,hearts:3,inv:0,coins:0,gems:0,got:[]
   if(DASH.music)DASH.music.start(g.endless?134:WORLDS[g.wi].bpm,(g.wi||0)*97+(g.li||0)*13+5,g.endless?'electro':WORLDS[g.wi].style);
   cancelAnimationFrame(raf);last=performance.now();acc=0;paused=false;raf=requestAnimationFrame(loop)}
 function quit(){cancelAnimationFrame(raf);if(DASH.music)DASH.music.stop();G1=null;play.style.display='none';menu.style.display='';renderMenu()}
-let pal={};function readPal(){const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();const tl=TILES.find(t=>t.id===prof.tile)||TILES[0],hx=(tl.bg.slice(tl.bg.lastIndexOf('gradient(')).match(/#[0-9a-f]{6}/gi)||['#b9975c','#9d7c45','#866839']);
+let pal={};function readPal(){const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();const tl=curTile(),hx=(tl.bg.slice(tl.bg.lastIndexOf('gradient(')).match(/#[0-9a-f]{6}/gi)||['#b9975c','#9d7c45','#866839']);
   pal={slot:v('--slot')||'#272036',line:v('--enter')||'#aeadf2',card:v('--card')||'#bfe3dc',t1:hx[0],t2:hx[1]||hx[0],t3:hx[2]||hx[0],edge:tl.edge,ink:tl.ink}}
 function hurt(g,why){const P=g.P;if(g.inv>0&&why!=='fall')return;g.hearts--;g.deaths++;sfx.bad();burst(P.x+PW/2,P.y+PH/2,pal.t1,24);g.shake=.3;
   if(g.hearts<=0){return fail(g)}
@@ -5135,8 +5146,8 @@ window.modal=modal;window.closeModal=close;window.sfx=sfx;window.toast=toast;
 applyLook();applyCard();renderMenu();
 }
 </script>
-<script src="sino.js?v=5"></script>
-<script src="lab.js?v=1"></script>
-<script src="conomy.js?v=4"></script>
+<script src="sino.js?v=6"></script>
+<script src="lab.js?v=3"></script>
+<script src="conomy.js?v=5"></script>
 </body>
 </html>
