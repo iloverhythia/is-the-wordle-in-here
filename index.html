@@ -420,9 +420,6 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
 .buy{background:#ffd76a;color:#3a2600}
 .buy.no{background:rgba(255,255,255,.12);color:rgba(255,255,255,.6)}
 .equip{background:rgba(255,255,255,.18)}
-.big.lab-go{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b0a1a,#1a0f3a);color:#fff;box-shadow:0 6px 0 #05040c,0 0 24px rgba(176,77,255,.45);border:1px solid rgba(125,170,255,.4)}
-.big.lab-go span{background:linear-gradient(90deg,#3de2ff,#b04dff,#ff3df2,#3de2ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:labgo 5s linear infinite;letter-spacing:.06em}
-@keyframes labgo{to{background-position:300% 0}}
 .equipped{background:var(--card);color:#14201f}
 .lock{background:rgba(0,0,0,.25);color:rgba(255,255,255,.7);cursor:default}
 .subtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
@@ -454,7 +451,7 @@ h3{font:800 15px Archivo;margin:18px 0 8px;opacity:.85}
   <div class="duo"><button class="big ghost" data-go="shop">Shop</button><button class="big ghost" data-go="avatar">Avatar</button></div>
   <div class="duo"><button class="big ghost" data-go="stats">Stats</button><button class="big ghost" data-go="settings">Settings</button></div>
   <div class="duo"><button class="big ghost" data-go="sino">🎰 WordSINO</button><button class="big ghost" data-go="conomy">💰 WordConomy</button></div>
-  <button class="big lab-go" data-go="lab"><span>📦 CRATE LAB</span></button>
+  <button class="big ghost" data-go="lab">📦 Crate Lab</button>
 </div></section>
 
 <!-- WORDSINO -->
@@ -5147,7 +5144,7 @@ applyLook();applyCard();renderMenu();
 }
 </script>
 <script src="sino.js?v=6"></script>
-<script src="lab.js?v=3"></script>
+<script src="lab.js?v=4"></script>
 <script src="conomy.js?v=5"></script>
 </body>
 </html>
