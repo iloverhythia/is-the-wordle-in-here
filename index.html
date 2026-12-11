@@ -944,7 +944,7 @@ G.push({id:'wheel',name:'Word Wheel',icon:'WW',lvl:true,gen:wheelLevel,spec:wwSp
   timeout(c){const m=this.sv();this.done=true;clearInterval(this.tid);this.tid=0;m.iq=Math.max(100,m.iq-5);m.P=null;W.saveStats();W.sfx.bad();
     c.say('Out of time · IQ −5 · new puzzle','bad');c.later(()=>{if(!c.over)this.load(c)},1600)},
   open(i){const m=this.sv();return m.shown.includes(i)||this.P.words.some(o=>m.found.includes(o.w)&&o.cells.includes(i))},
-  draw(c){const P=this.P,m=this.sv(),n=P.letters.length,R=38;this.body=c.body;if(!this.rz){this.rz=()=>this.fit();addEventListener('resize',this.rz)}
+  draw(c){const P=this.P,m=this.sv(),n=P.letters.length,R=38;this.body=c.body;if(this.endDrag)this.endDrag(false);if(!this.rz){this.rz=()=>this.fit();addEventListener('resize',this.rz)}
     c.body.innerHTML=`<div class="ww"><div class="wwg" style="--c:${P.cols};--r:${P.rows}">${P.grid.map((ch,i)=>ch?`<div class="wwc${this.open(i)?' on':''}" data-c="${i}" style="grid-column:${i%P.cols+1};grid-row:${(i/P.cols|0)+1}">${this.open(i)?U(ch):''}</div>`:'').join('')}</div>
       <div class="wwp" aria-live="polite">${U(this.cur.map(i=>P.letters[i]).join(''))}</div>
       <div class="wwr"><svg viewBox="0 0 100 100" aria-hidden="true"><polyline/></svg>${P.letters.map((ch,i)=>{const a=i/n*Math.PI*2-Math.PI/2;return `<div class="t${this.cur.includes(i)?' sel':''}" data-l="${i}" style="left:${50+R*Math.cos(a)}%;top:${50+R*Math.sin(a)}%">${U(ch)}</div>`}).join('')}</div>
@@ -959,17 +959,29 @@ G.push({id:'wheel',name:'Word Wheel',icon:'WW',lvl:true,gen:wheelLevel,spec:wwSp
   line(){const ring=this.ringEl;if(!ring)return;const pts=this.cur.map(i=>{const t=ring.querySelector(`[data-l="${i}"]`);return parseFloat(t.style.left)+','+parseFloat(t.style.top)});if(this.tip&&pts.length)pts.push(this.tip);ring.querySelector('polyline').setAttribute('points',pts.join(' '));
     ring.querySelectorAll('[data-l]').forEach(t=>t.classList.toggle('sel',this.cur.includes(+t.dataset.l)));
     this.body.querySelector('.wwp').textContent=U(this.cur.map(i=>this.P.letters[i]).join(''))},
-  wire(c){const ring=this.ringEl=c.body.querySelector('.wwr');let drag=false,moved=false;
+  wire(c){const ring=this.ringEl=c.body.querySelector('.wwr');let drag=null;
     const hit=e=>{const r=ring.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;let best=null,bd=12;
       ring.querySelectorAll('[data-l]').forEach(t=>{const d=Math.hypot(parseFloat(t.style.left)-x,parseFloat(t.style.top)-y);if(d<bd){bd=d;best=+t.dataset.l}});return {i:best,p:x.toFixed(1)+','+y.toFixed(1)}};
     // drag: add new letters, slide back onto the previous one to undo
     const add=i=>{if(i==null)return;const k=this.cur.indexOf(i);if(k<0){this.cur.push(i);W.sfx.tap()}else if(k===this.cur.length-2)this.cur.pop()};
-    ring.onpointerdown=e=>{if(c.over||this.done)return;const h=hit(e);if(h.i==null)return;e.preventDefault();ring.setPointerCapture(e.pointerId);drag=true;moved=false;
+    // the drag is followed on the whole window, so letting go anywhere (even off the ring or outside the page) always ends it
+    const end=send=>{if(!drag)return;const d=drag;drag=null;this.endDrag=null;
+      removeEventListener('pointermove',move,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);
+      removeEventListener('blur',lost);document.removeEventListener('visibilitychange',lost);document.documentElement.removeEventListener('pointerleave',lost);
+      try{if(ring.hasPointerCapture&&ring.hasPointerCapture(d.id))ring.releasePointerCapture(d.id)}catch(_){}
+      this.tip=null;if(send&&d.moved&&!c.over&&!this.done)this.submit(c);else{this.cur=[];this.line()}};
+    const move=e=>{if(!drag||e.pointerId!==drag.id)return;
+      // the button was let go somewhere we couldn't see (outside the page): finish the word now
+      if(e.pointerType==='mouse'&&!(e.buttons&1))return end(true);
+      const h=hit(e);this.tip=h.p;if(h.i!=null&&h.i!==this.cur[this.cur.length-1]){drag.moved=true;add(h.i)}this.line()};
+    const up=e=>{if(drag&&e.pointerId===drag.id)end(e.type==='pointerup')};
+    const lost=()=>end(true);
+    ring.onpointerdown=e=>{if(c.over||this.done)return;if(this.endDrag)this.endDrag(false);const h=hit(e);if(h.i==null)return;e.preventDefault();
+      drag={id:e.pointerId,moved:false};this.endDrag=end;try{ring.setPointerCapture(e.pointerId)}catch(_){}
+      addEventListener('pointermove',move,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+      addEventListener('blur',lost);document.addEventListener('visibilitychange',lost);document.documentElement.addEventListener('pointerleave',lost);
       this.cur=[];add(h.i);this.line()};
-    ring.onpointermove=e=>{if(!drag)return;const h=hit(e);this.tip=h.p;if(h.i!=null&&h.i!==this.cur[this.cur.length-1]){moved=true;add(h.i)}this.line()};
-    ring.onpointerup=ring.onpointercancel=()=>{if(!drag)return;drag=false;this.tip=null;
-      // drag only: a tap without dragging does nothing
-      if(moved)return this.submit(c);this.cur=[];this.line()}},
+    ring.ondragstart=e=>e.preventDefault()},
   submit(c){const w=this.cur.map(i=>this.P.letters[i]).join('');this.cur=[];this.tip=null;if(w.length<3){this.line();return}
     const m=this.sv(),o=this.P.words.find(o=>o.w===w);
     if(o){if(m.found.includes(w)){c.say(U(w)+' (Already found)','bad');this.line();this.flash(o);return}
