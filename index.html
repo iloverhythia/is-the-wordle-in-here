@@ -2130,7 +2130,15 @@ stats.mg=stats.mg||{};
 const newProfile=()=>({v2:1,inf:{total:0,score:0,seed:null,letters:null,found:[]},xp:0,level:1,coins:100,v3:1,cardStyle:'cs-torn',cardColor:'cc-theme',owned:['antique','wood','dusk','teal','meadow','cs-torn','cs-ticket','cc-theme'],tile:'antique',theme:'dusk',eq:{hat:null,glasses:null,face:null,neck:null},
   av:{skin:SKIN[2],face:'oval',eyes:'dot',mouth:'smirk',hair:'messy',hairColor:HAIRC[1],shirt:PAL[1],bg:PAL[5],top:'hoodie',pattern:'dots',cheeks:false}});
 const prof=load('wr-profile',newProfile());
-const saveP=()=>save('wr-profile',prof);
+// Coins can never turn into "not a number": a change that would break them is ignored, and a broken saved
+// amount is put back from the last good one this device saved.
+function guardCoins(){let v=Number(prof.coins);
+  if(prof.coins==null||!Number.isFinite(v)){const raw=localStorage.getItem('wr-coins-ok'),b=Number(raw);
+    // one-time repair for the save that broke on 11 Dec 2026: the last good amount seen (1038) plus the level 43 bonus (1075)
+    v=raw!=null&&Number.isFinite(b)?b:!prof.cfix?2113:0;prof.cfix=1}
+  Object.defineProperty(prof,'coins',{get:()=>v,set:n=>{n=Number(n);if(Number.isFinite(n))v=Math.max(0,Math.round(n));else console.warn('Ignored a broken coin amount',n)},enumerable:true,configurable:true})}
+guardCoins();
+const saveP=()=>{try{localStorage.setItem('wr-coins-ok',String(prof.coins))}catch(e){}save('wr-profile',prof)};
 // lets Crate Lab (lab.js) read and set the tile you play with
 window.WR_TILE={get:()=>prof.tile,set(id){prof.tile=id;saveP();applyLook()},refresh:()=>{try{applyLook()}catch(e){}}};
 if(!prof.v5){prof.v5=1;prof.theme='dusk'}
@@ -2586,7 +2594,7 @@ sheet.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
   if(a==='again'){const m=G.mode;close();prepare(m)}
   if(a==='menu'){G=null;close();show('menu')}
   if(a==='yesReset'){MODES.forEach(m=>stats[m.id]=blank());save('wr-stats',stats);close();toast('Stats reset')}
-  if(a==='yesAll'){MODES.forEach(m=>stats[m.id]=blank());save('wr-stats',stats);Object.keys(prof).forEach(k=>delete prof[k]);Object.assign(prof,newProfile());saveP();applyLook();close();toast('Everything reset')}
+  if(a==='yesAll'){MODES.forEach(m=>stats[m.id]=blank());save('wr-stats',stats);Object.keys(prof).forEach(k=>delete prof[k]);Object.assign(prof,newProfile());guardCoins();saveP();applyLook();close();toast('Everything reset')}
 });
 
 function reward(score,count,beat){
