@@ -3461,8 +3461,6 @@ function draw(){const c=cx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
   parts.forEach(p=>{c.globalAlpha=Math.max(0,p.life);c.fillStyle=p.col;const s2=p.sz*S;c.fillRect(X(p.x)-s2/2,Y(p.y)-s2/2,s2,s2)});c.globalAlpha=1;
   if(D.hb&&practiceRun())drawHitboxes(c,X,Y,S,sx0,sx1);
   c.setTransform(DPR,0,0,DPR,0,0);delete c.fillText;
-  // the screen pulses a little on every beat of the level's song
-  if(!P.dead&&!P.won&&settings.anim!=='off'){const bpm=(cur.info.w&&cur.info.w.bpm)||130,ph=(P.t*bpm/60)%1,pu=(1-ph)**4;if(pu>.02){c.globalAlpha=pu*.07;c.fillStyle=pal.line;c.fillRect(0,0,W,H);c.globalAlpha=pu*.6;c.fillRect(0,gy-2,W,4);c.globalAlpha=1}}
   if(mirFlash>0){c.globalAlpha=mirFlash*.45;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.globalAlpha=1}}
 // practice helper: outlines of what can hurt you (red), what you stand on (blue) and what you can tap (teal)
 function drawHitboxes(c,X,Y,S,sx0,sx1){const o=cur.lv.objs,z=P.z||1;c.save();c.lineWidth=2;
