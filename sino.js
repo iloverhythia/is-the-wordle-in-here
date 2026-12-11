@@ -532,5 +532,5 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-claim]')){if(Date.now()<st.claim+FAU_MS)return;st.claim=Date.now();st.bal+=500;save();balUI();snd('coin');flash('+500');try{closeModal()}catch(x){}}
   if(e.target.closest('[data-solve]')){const i=document.querySelector('[data-ans]');if(!i)return;if(i.value.trim().toLowerCase()===fau){st.bal+=100;save();balUI();snd('coin');flash('+100');try{modal(faucetUI(),true)}catch(x){}}else{note('Not quite, try again');i.select()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#sheet [data-fclose]')&&document.querySelector('#veil.on'))return closeModal();if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-ans]'))document.querySelector('[data-solve]')?.click()});
-return {open(){if(game&&G[game])open(game);else lobby()},_test:{st,G,KPAY:()=>null,slotEval,plinkoMults,WH,CASES,rnd,limboRoll,vpEval,baccaratDeal,scratchCard,raceSim,deck,VIP,CHAL,chals}};
+return {open(){if(game&&G[game])open(game);else lobby()},ext:{G,BADGE,CATOF,st,save,take,balUI,snd,note,flash,TOK,fmt,fx,rnd,ri,pick,modal:(h,c)=>{try{modal(h,c)}catch(e){}}},_test:{st,G,KPAY:()=>null,slotEval,plinkoMults,WH,CASES,rnd,limboRoll,vpEval,baccaratDeal,scratchCard,raceSim,deck,VIP,CHAL,chals}};
 })();
